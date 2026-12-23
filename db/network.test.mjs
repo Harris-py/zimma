@@ -1,0 +1,25 @@
+import { PGlite } from '@electric-sql/pglite'; import fs from 'node:fs'; import assert from 'node:assert/strict';
+const db=new PGlite(); let n=0; const ok=s=>{n++;console.log('ok',s)}; const U='authenticated';
+await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$; grant usage on schema auth,public to anon,authenticated;`);
+for(const f of ['schema.sql','incidents.sql','family.sql','network.sql']) await db.exec(fs.readFileSync(new URL('./'+f,import.meta.url),'utf8'));
+const uid=k=>`00000000-0000-4000-8000-${String(k).padStart(12,'0')}`; for(let k=1;k<=12;k++) await db.query('insert into auth.users values($1)',[uid(k)]);
+const as=async(role,u,q,p)=>{await db.exec(`reset role; select set_config('app.uid','${u??''}',false); set role ${role}`);try{return (await db.query(q,p)).rows}finally{await db.exec('reset role')}};
+const no=(...a)=>assert.rejects(as(...a)); const [V,E1,E2,A,B,FAR,CTRL,X]=[1,2,3,4,5,6,7,8].map(uid); const F={};
+for(const [u,name,lat] of [[A,'Hospital A',31.52],[B,'Hospital B',31.55],[FAR,'Far Hospital',33.6]]){F[u]=(await db.query(`insert into facilities(name,kind,city,lat,lng) values($1,'public','Lahore',$2,74.3) returning id`,[name,lat])).rows[0].id; await db.query('insert into staff(user_id,facility_id) values($1,$2)',[u,F[u]]);}
+await db.query('insert into dispatchers values($1)',[CTRL]); for(const [u,s,lat] of [[E1,'1122',31.51],[E2,'Edhi',31.53]]) await db.query('insert into units(user_id,service,label,lat,lng,on_duty) values($1,$2,$3,$4,74.3,true)',[u,s,'Unit',lat]);
+const feed=async u=>as(U,u,'select * from network_feed()'); const lat=31.50437,lng=74.30291;
+const i=(await as(U,V,`select report('phone_sensor',$1,$2) i`,[lat,lng]))[0].i; for(const u of [A,E1,CTRL]) assert.equal((await feed(u)).length,0); ok('nobody is alerted during "Are you OK?"');
+await db.query(`update incidents set created_at=now()-interval '40 s' where id=$1`,[i]); await db.query('select tick()');
+for(const u of [A,B,E1,E2,CTRL]){const f=await feed(u); assert.equal(f.length,1); assert.equal(f[0].incident_id,i);} ok('one accident appears for both hospitals, both ambulances and the control room');
+assert.equal((await feed(FAR)).length,0); assert.equal((await feed(X)).length,0); await no('anon',null,'select * from network_feed()'); ok('far hospitals, strangers and the public see nothing');
+assert.equal(Number((await feed(A))[0].lat),31.5); assert.equal(Number((await feed(CTRL))[0].lat),31.50437); ok('hospitals see the area; the control room sees the exact spot');
+await as(U,E2,'select respond($1,true)',[i]); assert.equal((await feed(A))[0].unit,'Edhi Unit'); assert.equal((await feed(B))[0].status,'assigned'); assert.equal(Number((await feed(E2))[0].lat),31.50437); ok('one ambulance accepts: every hospital sees who is going');
+const ask=(u,t)=>as(U,u,`select crew_request($1,'{neurosurgery}',1,'adult','head injury','airway',$2) r`,[i,t]);
+await no(U,E2,`select crew_request($1,'{neurosurgery}',1,'adult','x','y',$2)`,[i,[F[A]]]); await as(U,E2,`select scene($1,'on_scene')`,[i]); await no(U,E1,`select crew_request($1,'{neurosurgery}',1,'adult','x','y',$2)`,[i,[F[A]]]); ok('only the crew at the scene can describe the patient');
+const r=(await ask(E2,[F[A],F[B]]))[0].r; assert.deepEqual((await feed(B))[0].needs,['neurosurgery']); await no(U,E2,'select crew_leave($1)',[i]);
+await as(U,A,`select answer($1,false,'no neurosurgeon')`,[r]); await as(U,B,`select answer($1,true,null,'Dr Sara')`,[r]); const f=(await feed(A))[0]; assert.equal(f.hospital,'Hospital B'); assert.equal(f.confirmed_by,'Dr Sara'); ok('one hospital accepts with a named doctor; the whole network sees it');
+assert.equal((await as(U,A,'select * from targets where facility_id=$1',[F[B]])).length,0); assert.ok(!('reason' in f)); assert.equal((await as(U,E2,'select * from crew_see($1)',[i])).length,2); ok('hospitals do not see each other\'s refusals; the crew does');
+await as(U,E2,'select crew_leave($1)',[i]); await no(U,A,`select move($1,'arrived')`,[r]); await as(U,B,`select move($1,'arrived')`,[r]); for(const u of [A,B,CTRL]) assert.equal((await feed(u)).length,0); assert.equal((await db.query('select status from incidents where id=$1',[i])).rows[0].status,'closed'); ok('arrival confirmed: the hotspot clears for everyone');
+const j=(await as(U,V,`select report('victim_button',$1,$2) i`,[lat,lng]))[0].i; await as(U,E1,'select respond($1,true)',[j]); await as(U,E1,`select scene($1,'on_scene')`,[j]); await as(U,E1,`select crew_request($1,'{burns}',1,'adult','x','y',$2)`,[j,[F[A]]]); await no(U,E1,'select crew_leave($1,$2)',[j,F[B]]); await db.query('update facilities set safety_net=true where id=$1',[F[B]]); await as(U,E1,'select crew_leave($1,$2)',[j,F[B]]); assert.equal((await feed(B))[0].hospital,'Hospital B'); ok('no hospital answers: the crew still leaves and the fallback hospital is warned');
+console.log(n,'checks passed');
