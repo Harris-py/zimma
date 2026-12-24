@@ -1,5 +1,5 @@
 import {Alert, Linking, Platform} from 'react-native'
-import Constants, {ExecutionEnvironment} from 'expo-constants'
+import {isRunningInExpoGo} from 'expo'
 import * as Location from 'expo-location'
 import * as Secure from 'expo-secure-store'
 import {task} from './background'
@@ -11,7 +11,8 @@ import type {Key,Say} from './words'
 import type {Point} from '../../shared/types'
 import {vault} from './storage'
 
-export const go=Constants.executionEnvironment===ExecutionEnvironment.StoreClient
+// Expo Go on Android can report itself as 'bare', so ask Expo directly.
+export const go=isRunningInExpoGo()
 export const canTrack=Platform.OS==='android'&&!go
 export const canMap=go||Platform.OS==='ios'
 export const disk=vault(Secure,'zimma.v1')
@@ -29,8 +30,10 @@ export async function track(enabled:boolean){
 }
 async function notifications(){
  const n=await import('expo-notifications')
- if(Platform.OS==='android')await n.setNotificationChannelAsync('alerts',{name:'Emergency updates',importance:n.AndroidImportance.HIGH})
- return n.requestPermissionsAsync()
+ const answer=await n.requestPermissionsAsync()
+ // Some phones fail here. Updates still show, on the default channel.
+ if(Platform.OS==='android')await n.setNotificationChannelAsync('alerts',{name:'Emergency updates',importance:n.AndroidImportance.HIGH}).catch(()=>{})
+ return answer
 }
 export const permissions:{title:Key;info:Key;icon:'pin'|'text'|'camera'|'mic';ask:()=>Promise<{granted:boolean}>}[]=[
  {title:'Share your location',icon:'pin',info:'Show responders where to go. Your last location stays on this phone until you request help.',ask:Location.requestForegroundPermissionsAsync},

@@ -6,7 +6,7 @@ import {center,distance,recipient} from './domain'
 import {request,type Place} from './api'
 import type {Key} from './words'
 import {person,put,remove,tidy} from './medical'
-import {MedicalCard,tags} from './Helper'
+import {MedicalCard,support,tags} from './Helper'
 import FromPhoto from './FromPhoto'
 import {Button,Chips,Page,T,c,Field,Hint,Pick,Row,Toggle,type IconName} from './ui'
 import {Delete} from '../app/settings'
@@ -89,6 +89,8 @@ export default function Card({done}:{done?:()=>void}){
  <T medium size={18}>{t('Blood group')}</T>{blood('self')}
  <T medium size={18}>{t('Watch out')}</T><Hint>{t('Tick only what is true.')}</Hint>
  <Chips options={(Object.keys(tags) as (keyof typeof tags)[]).map(k=>[k,t(tags[k])] as const)} value={p.watch??[]} change={watch=>patch({watch})}/>
+ <T medium size={18}>{t('How to help me')}</T><Hint>{t('The crew sees this with your card.')}</Hint>
+ <Chips options={(Object.keys(support) as (keyof typeof support)[]).map(k=>[k,t(support[k][0])] as const)} value={p.support??[]} change={support=>patch({support})}/>
  <Field label={t('Other notes')} multiline value={p.notes} onChangeText={notes=>patch({notes})}/></>}
  {part==='family'&&<>
  {!p.contacts.length&&<Hint>{t('No contacts added.')}</Hint>}

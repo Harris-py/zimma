@@ -12,9 +12,14 @@ export interface Profile { name: string; phone: string; age?: number; blood: Blo
   notes: string; contacts: { name: string; phone: string }[]; myHospital?: { id?: string; name: string; phone: string }; share: boolean; checkedAt?: string;
   noneKnown?: ('allergies' | 'conditions' | 'medicines')[];                   // the person said "none". Empty list without this = not filled
   watch?: ('blood_thinner' | 'insulin' | 'heart_device' | 'pregnant')[]; hospitalFileNo?: string;
+  support?: ('blind' | 'deaf' | 'no_speech' | 'wheelchair' | 'confused')[];   // how to help them. The person's own choice, never guessed
   bloodFrom?: 'self' | 'report'; relation?: string;                            // relation: set on a family member's card
   family?: Profile[] }                                                         // on the owner's own profile only, never sent to staff
-export interface Media { id: string; kind: 'photo_back' | 'photo_front' | 'photo' | 'voice'; url: string; at: string; seconds?: number }
+export interface Media { id: string; kind: 'photo_back' | 'photo_front' | 'photo' | 'voice'; url: string; at: string; seconds?: number;
+  by?: 'crew';                                                                 // a voice note spoken by the crew. Missing: the person's own
+  heard?: { state: 'waiting' | 'done' | 'unclear' | 'failed'; text?: string; signs?: Sign[] } }   // control and assigned unit only. The computer's guess at a voice note, not a fact
+// `said` is the part of the note it came from. Without `v` it is bad news: awake and breathing mean "no", bleeding means "yes". Only a crew note has `v`, and may be good news
+export interface Sign { k: 'crash' | 'fire' | 'trapped' | 'electric' | 'awake' | 'breathing' | 'bleeding'; v?: 'yes' | 'no'; said: string }
 export interface LogLine { at: string; text: string; who: string }
 export interface Emergency { id: string; clientId?: string; code: string; kind: Kind; status: Status; at: string; sim: boolean; demo: boolean;
   lat: number; lng: number; accuracyM?: number; place?: { en: string; ur?: string }; locationAt: string; exact: boolean;  // exact=false: rounded to ~1 km for this viewer
@@ -28,7 +33,7 @@ export interface Emergency { id: string; clientId?: string; code: string; kind: 
   answers?: Answers; ring?: { until: string; heardAt?: string; refused?: boolean }; locate?: { sentAt: string; sharedAt?: string };
   prompts?: Prompt[]; battery?: number; landmark?: string;                     // see FEATURES.md for who may see these
   injuries?: InjuryPhoto[]; bringTo?: BringTo; ready?: ReadyOffer[]; nextSignal?: Junction;               // injuries, bringTo: control, assigned unit, accepting hospital. The other two: control and assigned unit
-  dangers?: ('crash' | 'fire' | 'trapped' | 'electric')[];                       // ROUND3 section 10
+  dangers?: ('crash' | 'fire' | 'trapped' | 'electric')[];                       // ROUND3 section 10. Control, asked and assigned unit, accepting hospital, the person
   times?: { seen?: string; accepted?: string; arrived?: string; hospitalYes?: string; handedOver?: string };
   offered?: boolean }                                                          // ambulance view: this unit was asked
 export interface Unit { id: string; label: string; service: string; lat: number; lng: number; kind: 'ambulance' | 'motorbike' | 'transport'; partner?: string; onDuty: boolean; busy: boolean; emergencyId?: string; sim: boolean; seenAt: string }
@@ -57,7 +62,9 @@ export interface Connection { id: string; name: string; on: boolean; scopes: Sco
   in: number; out: number; waiting: number; failed: number }
 export interface Message { id: string; at: string; direction: 'in' | 'out'; type: string; summary: string; status: 'ok' | 'waiting' | 'failed' | 'duplicate' | 'refused'; tries: number; error?: string }
 export type YesNo = 'yes' | 'no' | 'unsure';
-export interface Answers { awake?: YesNo; breathing?: YesNo; bleeding?: YesNo; by: 'person' | 'control' | 'crew'; at: string }
+export interface Told { by: 'person' | 'control' | 'crew'; at: string }
+// `by` and `at` belong to the newest answer. `from` says who gave each one and when. Older records do not have it
+export interface Answers extends Told { awake?: YesNo; breathing?: YesNo; bleeding?: YesNo; from?: Partial<Record<'awake' | 'breathing' | 'bleeding', Told>> }
 export type Card = 'safe_to_talk' | 'see_ambulance' | 'someone_with_you' | 'inside_building' | 'meet_at_road';
 export interface Prompt { id: string; card: Card; at: string; answer?: 'yes' | 'no'; answeredAt?: string }
 // Round 3. "old": not touched for 2 hours, so others see Call first.

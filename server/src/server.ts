@@ -19,12 +19,15 @@ import {bearer,routes} from './routes.ts'
 import {streams,localBus,type Bus} from './stream.ts'
 import {worker,refreshDemo} from './worker.ts'
 import {roads,type Fetcher} from './roads.ts'
+import type {Ears} from './ai/hear.ts'
+import {listen} from './ai/listen.ts'
 
 export interface Options {
  db?:DB; pin?:string; gateway?:Gateway; keys?:string[]; origins?:string[]
  demoPartner?:{key:string;secret:string}; production?:boolean
  router?:Fetcher   // without it every route is a straight line and nobody is called
  publicUrl?:string
+ ears?:Ears        // without it voice notes are only played, never written down
  timer?:boolean; bus?:Bus; onError?:(err:unknown)=>void
 }
 function allowed(origin:string,list:string[]){
@@ -47,7 +50,7 @@ export async function build(o:Options={}){
  const links=deliver(db,g,publish,production)
  const ways=roads(o.router)
  if(!production)await db.transaction(tx=>refreshDemo(tx,true))
- const queue=worker(db,g,publish,links,ways,!production)
+ const queue=worker(db,g,publish,links,ways,!production,listen(db,o.ears,publish))
  const live=streams(bus)
  const hits=new Map<string,number>()
  let window=Date.now()

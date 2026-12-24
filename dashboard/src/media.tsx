@@ -1,10 +1,13 @@
 import {useEffect,useRef,useState} from 'react'
-import {ChevronLeft,ChevronRight,Play,Pause,X,ImageOff,Camera} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Play,Pause,X,ImageOff,Camera,Check,Plus,Mic,Square} from 'lucide-react'
+import type {Emergency,Sign} from '../../shared/types'
 import type {Photo} from './next'
-import {mediaUrl} from './api'
+import {api,errorText,mediaUrl} from './api'
+import {toldOf} from './brief'
 import {hm,since,words} from './model'
 import {peaks} from './visual'
 import {useDesk} from './ui'
+import {canRecord,LONGEST,toWav} from './wav'
 import {t,lang} from './strings'
 
 const names:Record<Photo['kind'],string>={photo_back:'Back camera',photo_front:'Front camera',photo:'Photo',injury:'Injury',voice:'Voice note'}
@@ -70,6 +73,81 @@ export function Voice({m}:{m:Photo}){
     <div className="wave" dir="ltr">{(bars??Array<number>(BARS).fill(.12)).map((v,i)=><i key={i} className={i/BARS<part?'on':''} style={{height:v*100+'%'}}/>)}
       <input type="range" aria-label={t('Position in the voice note')} min={0} max={total||1} step={.1} value={spot} onChange={e=>{const v=Number(e.target.value);seek(v);if(audio.current)audio.current.currentTime=v}}/></div>
     <time>{failed?t('Cannot play'):time(spot||total)}</time>
+  </div>
+}
+
+const signNames={crash:'Road crash',fire:'Fire',trapped:'Someone trapped',electric:'Electric shock',awake:'Not awake',breathing:'Not breathing normally',bleeding:'Heavy bleeding'}
+const isDanger=(k:Sign['k']):k is 'crash'|'fire'|'trapped'|'electric'=>['crash','fire','trapped','electric'].includes(k)
+const worst=(k:Sign['k'])=>k==='bleeding'?'yes' as const:'no' as const
+const goodNames={awake:'Awake',breathing:'Breathing normally',bleeding:'No heavy bleeding'}
+const nameOf=({k,v}:Sign)=>isDanger(k)||!v||v===worst(k)?signNames[k]:goodNames[k]
+// What the computer thinks it heard. Nothing changes in the emergency until a person taps.
+export function Heard({m,e,change}:{m:Photo;e:Emergency;change:boolean}){
+  const {soft,busy}=useDesk(),h=m.heard
+  if(!h)return null
+  if(h.state!=='done')return <p className="heard-wait" role="status">{h.state==='waiting'?t('Writing down the voice note…'):h.state==='unclear'?t('No clear words found. Listen to it.'):t('Could not write it down. Listen to it.')}</p>
+  const known=({k,v}:Sign)=>isDanger(k)?!!e.dangers?.includes(k):e.answers?.[k]===(v??worst(k))
+  // The answer is as old as the recording. Somebody may have looked again since.
+  const newer=({k}:Sign)=>{const f=isDanger(k)?undefined:toldOf(e.answers,k);return !!f&&Date.parse(f.at)>Date.parse(m.at)}
+  const accept=({k,v}:Sign)=>void(isDanger(k)?soft('/emergencies/'+e.id+'/dangers',{tags:[...new Set([...e.dangers??[],k])]}):soft('/emergencies/'+e.id+'/answers',{[k]:v??worst(k),at:new Date(m.at).toISOString()}))
+  return <div className="heard">
+    <p dir="auto">{h.text}</p>
+    <small>{t('Written by a computer. It can be wrong. Listen to check.')}</small>
+    {change&&!!h.signs?.length&&<ul aria-label={t('Is this right? Tap to add it.')}><li>{t('Is this right? Tap to add it.')}</li>{h.signs.map(x=><li key={x.k}>
+      <button type="button" disabled={busy||known(x)||newer(x)} aria-pressed={known(x)} onClick={()=>accept(x)}>{known(x)?<Check/>:<Plus/>}{t(nameOf(x))}</button>{!known(x)&&newer(x)?<small>{t('There is a newer answer.')}</small>:<q dir="auto">{x.said}</q>}</li>)}</ul>}
+  </div>
+}
+
+// The crew speaks, the browser makes a WAV, the text comes back as questions. The answer buttons always work without it.
+export function CrewVoice({id}:{id:string}){
+  const {token}=useDesk()
+  const [state,set]=useState<'idle'|'on'|'sending'|'failed'>('idle')
+  const [note,say]=useState(''),[left,count]=useState(LONGEST)
+  const tape=useRef<MediaRecorder>(undefined),kept=useRef<FormData>(undefined),gone=useRef(false),asking=useRef(false)
+  useEffect(()=>{gone.current=false;return ()=>{gone.current=true;if(tape.current?.state==='recording')tape.current.stop()}},[])
+  useEffect(()=>{
+    if(state!=='on')return
+    const end=Date.now()+LONGEST*1000,id=setInterval(()=>{const n=Math.ceil((end-Date.now())/1000);count(Math.max(0,n));if(n<=0&&tape.current?.state==='recording')tape.current.stop()},250)
+    return ()=>clearInterval(id)
+  },[state])
+  if(!canRecord())return <small className="told">{t('Voice notes need a secure address (https). Use the buttons.')}</small>
+  // Not through the shared "busy": a slow upload must never hold up the other buttons.
+  async function upload(){
+    if(!kept.current)return
+    set('sending');say(t('Sending…'))
+    try{await api.upload('/emergencies/'+id+'/media',token,kept.current);kept.current=undefined;set('idle');say(t('Sent'))}
+    catch(e){set('failed');say(errorText(e))}
+  }
+  async function start(){
+    if(asking.current)return
+    asking.current=true;say(t('Opening the microphone…'))
+    try{
+      const mic=await navigator.mediaDevices.getUserMedia({audio:true}),off=()=>mic.getTracks().forEach(x=>x.stop())
+      if(gone.current)return off()
+      try{
+        const bits:Blob[]=[],r=tape.current=new MediaRecorder(mic)
+        r.ondataavailable=e=>{bits.push(e.data)}
+        r.onstop=async()=>{
+          off()
+          if(gone.current)return
+          set('sending')
+          try{
+            const {file,seconds}=await toWav(new Blob(bits,{type:r.mimeType})),form=new FormData()
+            form.set('kind','voice');form.set('clientId',crypto.randomUUID?.()??String(Math.random()));form.set('seconds',seconds.toFixed(1));form.set('file',file,'voice.wav')
+            kept.current=form
+          }catch{set('idle');say(t('Could not record. Use the buttons.'));return}
+          await upload()
+        }
+        r.start();kept.current=undefined;count(LONGEST);say('');set('on')
+      }catch(e){off();throw e}
+    }catch(e){say(e instanceof DOMException&&e.name==='NotAllowedError'?t('The microphone is blocked. Allow it in the browser.'):t('Could not record. Use the buttons.'))}
+    finally{asking.current=false}
+  }
+  return <div className="crew-voice">
+    {state==='on'?<button type="button" className="primary" onClick={()=>tape.current?.stop()}><Square/>{t('Stop and send')} · <bdi>{left}</bdi></button>
+      :<button type="button" disabled={state==='sending'} onClick={()=>void start()}><Mic/>{t('Say how the patient is')}</button>}
+    {state==='failed'&&<button type="button" onClick={()=>void upload()}>{t('Send again')}</button>}
+    <small role="status">{note}</small>
   </div>
 }
 

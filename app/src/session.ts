@@ -7,7 +7,7 @@ import {live,ringing,silent,type Question} from './signals'
 
 export interface Saved{
  access?:boolean[];deviceId:string;base:string;welcomed:boolean;profile:Profile;dirty?:boolean;
- pending?:Pending;last?:Emergency;config?:Config;home?:Home;lang?:Lang;protect?:boolean
+ pending?:Pending;last?:Emergency;config?:Config;home?:Home;lang?:Lang;protect?:boolean;aloud?:boolean
 }
 export function message(error:unknown){
  return error instanceof Error && !/network|abort|fetch|timeout|JSON/i.test(error.message)?error.message:'Cannot reach the server.'

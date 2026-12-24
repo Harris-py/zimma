@@ -5,8 +5,9 @@ import {age,allowed,clock,demoName,done,hm,kinds,placeName,since,tone,words,stat
 import {Empty,Shape,useDesk,yesNoIcon} from './ui'
 import type {Photo} from './next'
 import {AllergyBand,Condition,Journey,MedicalCard,CopyPlace,MiniMap,Sensor,Timeline} from './marks'
-import {Photos,Voice} from './media'
-import {t} from './strings'
+import {dangerNames,groups} from './brief'
+import {CrewVoice,Heard,Photos,Voice} from './media'
+import {lang,t} from './strings'
 
 export function Messages({list,select}:{list:Sms[];select?:(id:string)=>void}){
   return list.length?<div className="bubbles">{[...list].sort((a,b)=>b.at.localeCompare(a.at)).map(m=><article key={m.id} className={m.direction}>
@@ -15,7 +16,6 @@ export function Messages({list,select}:{list:Sms[];select?:(id:string)=>void}){
   </article>)}</div>:<Empty>{t('No messages yet')}</Empty>
 }
 
-const dangerNames={crash:'Road crash',fire:'Fire',trapped:'Someone trapped',electric:'Electric shock'}
 export const Dangers=({e}:{e:Emergency})=>e.dangers?.length?<div className="needs">{e.dangers.map(d=><span key={d} className="chip help"><TriangleAlert/>{t(dangerNames[d])}</span>)}</div>:null
 const Warn=({icon,children}:{icon:ReactNode;children:ReactNode})=><p className="notice warn">{icon}<span>{children}</span></p>
 const short=(v:string)=>v.replace(' (demo)','')
@@ -94,15 +94,18 @@ export function RecordDetails({e,answer=false}:{e:Emergency;answer?:boolean}){
   const {s,soft,has,busy,now}=useDesk()
   const can=allowed(s,e),media:Photo[]=can?e.media:[],injuries=can?e.injuries??[]:[]
   const photos=media.filter(m=>m.kind!=='voice'),voice=media.filter(m=>m.kind==='voice')
+  const crew=answer&&can&&!done(e)&&has('answers')&&s.me.role==='ambulance',mine=crew?voice.findLast(m=>m.by==='crew'):undefined
   const sms=s.sms?.filter(m=>m.emergencyId===e.id)
   const edit=answer&&can&&!done(e)&&has('answers')
   return <div className="details">
     {can&&<section><MedicalCard p={e.profile}/></section>}
     {injuries.length>0&&<section><h3><Bandage/>{t('Injury photos')}</h3><Photos list={injuries}/></section>}
-    {media.length>0&&<section><h3><Images/>{t('Photos and voice')}</h3><div className="stack tight">{voice.map((m:Photo)=><Voice key={m.id} m={m}/>)}<Photos list={photos}/></div></section>}
+    {media.length>(mine?1:0)&&<section><h3><Images/>{t('Photos and voice')}</h3><div className="stack tight">{voice.filter(m=>m!==mine).map((m:Photo)=><div key={m.id}>{m.by==='crew'&&<small>{t('Said by the crew')} · {since(m.at,now)}</small>}<Voice m={m}/><Heard m={m} e={e} change={edit&&s.me.role==='control'&&m.by!=='crew'}/></div>)}<Photos list={photos}/></div></section>}
     {can&&(e.answers||edit)&&<section><h3><Activity/>{t('Condition')}</h3>
       <Condition a={e.answers} disabled={busy} change={edit?(k,v)=>void soft('/emergencies/'+e.id+'/answers',{[k]:v,at:new Date().toISOString()}):undefined}/>
-      {e.answers&&<small>{t(({person:'Told by the person',control:'Written by control',crew:'Checked by the crew'} as const)[e.answers.by])} · {since(e.answers.at,now)}</small>}
+      {e.answers&&groups(e.answers,now).map((g,_,all)=><small key={g.asks[0]} className="told">{all.length>1&&g.asks.map(k=>t(({awake:'Awake',breathing:'Breathing',bleeding:'Heavy bleeding'} as const)[k])).join(lang()==='ur'?'، ':', ')+': '}{t(({person:'Told by the person',control:'Written by control',crew:'Checked by the crew'} as const)[g.by])} · {g.when}</small>)}
+      {crew&&<CrewVoice id={e.id}/>}
+      {mine&&<div><small>{t('Said by the crew')} · {since(mine.at,now)}</small><Voice m={mine}/><Heard m={mine} e={e} change/></div>}
     </section>}
     {e.sensor&&<section><Sensor e={e}/></section>}
     <section><h3><History/>{t('What happened')}</h3><Timeline e={e}/></section>

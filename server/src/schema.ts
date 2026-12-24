@@ -50,6 +50,7 @@ const contact=z.object({name:text,phone:plainText.max(64)})
 const card=contact.extend({age:z.int().min(0).max(130).optional(),blood,allergies:list,conditions:list,medicines:list,
   notes:text,contacts:z.array(contact).max(10),myHospital:contact.extend({id:text.optional()}).optional(),share:z.boolean(),checkedAt:timestamp.optional(),
   noneKnown:z.array(z.enum(['allergies','conditions','medicines'])).max(3).optional(),watch:z.array(z.enum(['blood_thinner','insulin','heart_device','pregnant'])).max(4).optional(),
+  support:z.array(z.enum(['blind','deaf','no_speech','wheelchair','confused'])).max(5).optional(),
   hospitalFileNo:plainText.max(64).optional(),bloodFrom:z.enum(['self','report']).optional(),relation:plainText.max(60).optional()})
 export const profile=card.extend({family:z.array(card).max(6).optional()})
 export const info=z.object({services:z.array(z.enum(services)).max(services.length).optional(),dutyDoctor:text.optional(),

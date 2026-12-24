@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {aim,bearing,calibrate,facing,glide,metres,near,norm,pose,turn,weak,wind} from '../src/find'
+import {aim,bearing,calibrate,facing,glide,lean,metres,near,norm,pose,turn,walk,walking,weak,wind} from '../src/find'
 const r=Math.PI/180,W=360,H=740,close=(a:number,b:number,by=1e-6)=>assert.ok(Math.abs(a-b)<by,a+' is not '+b)
 // Upright phone whose back camera looks at compass direction `to`.
 const upright=(to:number,tilt=90)=>pose(-to*r,tilt*r,0)
@@ -48,4 +48,27 @@ test('distance words, weak compass, smooth marker',()=>{
  assert.deepEqual([.012,.087,.4349,2].map(metres),[10,85,430,2000]);assert.ok(near(.014));assert.ok(!near(.05,8));assert.ok(near(.05,55));assert.ok(!near(.2,500))
  assert.deepEqual([undefined,0,1,2,3].map(weak),[true,true,true,false,false])
  const a={lat:1,lng:1},b={lat:2,lng:3};assert.deepEqual(glide(a,b,0),a);assert.deepEqual(glide(a,b,1),b);assert.deepEqual(glide(a,b,9),b);assert.deepEqual(glide(a,b,.5),{lat:1.5,lng:2})
+})
+const near3=(a:number[],b:number[])=>a.forEach((v,i)=>close(v,b[i],1e-6))
+test('no gyroscope: gravity and a heading give the same pose as the motion sensor',()=>{
+ for(const to of [0,70,181,300])for(const tilt of [0,30,60,90,110]){
+  const p=pose(-to*r,tilt*r,0),q=lean({x:0,y:Math.sin(tilt*r),z:Math.cos(tilt*r)},to)!
+  near3(q.right,p.right);near3(q.top,p.top);near3(q.ahead,p.ahead);close(turn(facing(q,0),to),0,1e-4)
+ }
+ // Rolled sideways: the flag still sits in the middle of the picture.
+ const a=aim(lean({x:.5,y:Math.sqrt(.75),z:0},90)!,0,90,W,H);assert.ok(a.inside);close(a.x,W/2,.01);close(a.y,H/2,.01)
+ assert.equal(lean({x:0,y:0,z:.1},0),undefined);assert.equal(lean({x:0,y:2,z:0},0),undefined)
+})
+test('no compass: walking gives the direction, standing still does not',()=>{
+ const at=(s:number,n:number,e:number,x={})=>({lat:31.5+n/111195,lng:74.3+e/(111195*Math.cos(31.5*r)),at:s*1000,accuracy:6,...x})
+ let w=walk(undefined,at(0,0,0));for(let s=1;s<6;s++)w=walk(w,at(s,s%2,-(s%2)))
+ assert.equal(walking(w,6000),undefined) // GPS wobble while standing
+ w=walk(w,at(8,0,12));close(walking(w,8000)!,90,8)
+ w=walk(w,at(9,0,13,{speed:1.3,heading:96}));assert.ok(walking(w,9000)!>88&&walking(w,9000)!<97)
+ w=walk(w,at(10,1,13,{speed:1.3,heading:270}));assert.equal(walking(w,10000),270) // turned back
+ assert.equal(walking(w,10000+9999),270);assert.equal(walking(w,20001),undefined)
+ assert.equal(walking(walk(walk(undefined,at(0,0,0)),at(5,0,60,{accuracy:80})),5000),undefined) // poor GPS
+})
+test('a flat phone points forward, not to a corner',()=>{
+ const flat=pose(0,20*r,0),a=aim(flat,0,5,W,H);assert.equal(a.side,'ahead');assert.equal(a.x,W/2);assert.equal(aim(flat,0,90,W,H).side,'right')
 })

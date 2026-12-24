@@ -86,7 +86,7 @@
  .panel.queue{width:280px}.panel.record{width:350px}
  .numbers-bar span:not(.shape){display:none}
  .ops.with-record .numbers-bar>div{padding:1px 9px}
- .control:has(.with-record) .toasts{inset-inline-start:292px;width:min(320px,calc(100vw - 720px))}
+ .control:has(.with-record) .toasts{inset-inline-start:292px;width:clamp(300px,calc(100vw - 640px),320px)}
  .ops.with-record .legend{display:none}
 }
 @media(max-width:880px){
@@ -116,7 +116,7 @@ button.marker{min-height:0;border-radius:50%;padding:0}button.marker.hotspot{bor
 .map-tools button:has(.lucide-building-2){font-size:15px;font-weight:700}.map-tools button:has(.lucide-building-2) svg{display:none}
 .crew .map-tools button{width:56px}
 @media(max-width:880px){.control>header .account{display:none}.numbers-bar>div>svg{display:none}.numbers-bar span:not(.shape){max-width:66px!important}}
-.workspace.control:has(.connections) .toasts{inset-inline:auto 20px;bottom:auto;top:72px}
+.workspace.control:has(.connections) .toasts{inset-inline:auto 20px;bottom:auto;top:72px;width:min(350px,calc(100vw - 24px))}
 @media(max-width:880px){.workspace.control:has(.connections) .toasts{inset-inline:12px}}
 @media(max-width:880px){.workspace.control .toasts,.workspace.control:has(.with-record) .toasts,.workspace.control:has(.over:not([hidden])) .toasts{inset-inline:12px;top:66px;bottom:auto;width:auto}}
 .fix button{min-width:44px;min-height:44px}

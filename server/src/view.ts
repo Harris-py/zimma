@@ -64,7 +64,7 @@ export async function emergencies(tx:Tx,me:Me,id?:string):Promise<Emergency[]>{
         from connections c join partner_ids p on p.partner=c.id::text where c.id=i.connection_id and p.incident_id=i.id limit 1) end partner,
       case when $6 then (select client_id from submission_keys where incident_id=i.id and owner_id=$1 limit 1) end "clientId",
       jsonb_strip_nulls(jsonb_build_object('controlAt',i.seen_control,'unitAt',i.seen_unit,'hospitalAt',i.seen_hospital)) "seenAt",i.answers,i.battery,i.landmark,
-      case when $2 or $6 or i.unit_id=$3 or (i.status='open' and exists(select 1 from offers where incident_id=i.id and unit_id=$3 and state in ('offered','missed'))) then nullif(i.dangers,'{}') end dangers,
+      case when $2 or $6 or i.unit_id=$3 or ($4::uuid is not null and i.privileged) or (i.status='open' and exists(select 1 from offers where incident_id=i.id and unit_id=$3 and state in ('offered','missed'))) then nullif(i.dangers,'{}') end dangers,
       case when $2 or i.owner then jsonb_strip_nulls(jsonb_build_object('seen',i.seen_control,'accepted',i.accepted_at,'arrived',i.on_scene_at,'hospitalYes',i.yes_at,'handedOver',i.handed_at)) end times,
       case when i.ring_until is not null then jsonb_strip_nulls(jsonb_build_object('until',i.ring_until,'heardAt',i.ring_heard,'refused',nullif(i.ring_refused,false))) end ring,
       case when i.privileged or i.owner then (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id',id,'card',card,'at',at,'answer',answer,'answeredAt',answered_at)) order by at)
@@ -83,7 +83,8 @@ export async function emergencies(tx:Tx,me:Me,id?:string):Promise<Emergency[]>{
       exists(select 1 from offers where incident_id=i.id and unit_id=$3 and state in ('offered','missed') and i.status='open' and u2.on_duty) offered,
       (select c from patient_card(i.id,case when $6 then $1 else i.reporter end) c where (i.privileged or $6) and ($6 or c->>'share'='true')) profile,
       coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id',id,'kind',kind,'at',at,
-        'url','/api/media/'||id,'seconds',seconds)) order by at) from media where incident_id=i.id and kind<>'injury'
+        'url','/api/media/'||id,'seconds',seconds,'by',case when kind='voice' and exists(select 1 from accounts where accounts.id=media.owner_id and role='ambulance') then 'crew' end,
+        'heard',case when i.privileged and not $6 and $4::uuid is null then (select jsonb_build_object('state',h.state,'text',h.body,'signs',h.signs) from hearings h where h.media_id=media.id) end)) order by at) from media where incident_id=i.id and kind<>'injury'
         and (i.privileged or ($6 and owner_id=$1))),'[]') media,
       coalesce((select jsonb_agg(jsonb_build_object('who',who,'at',at,'text',body) order by at)
         from timeline where incident_id=i.id and (not private or $2) and (not circle or i.privileged or i.owner)),'[]') log

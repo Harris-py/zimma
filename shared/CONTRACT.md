@@ -27,7 +27,7 @@ Types are in `types.ts`. All JSON. Errors: `{ "error": "short plain English" }` 
 | person | `POST /api/emergencies` | `{clientId,kind,lat,lng,accuracyM?,locationAt,note?,people?,demo?,sensor?}` -> `Emergency`. `clientId` makes retries safe. `fall`/`crash` start as `checking`; others open at once |
 | person | `GET /api/emergencies/:id` | `Emergency` |
 | person | `POST /api/emergencies/:id/ok` \| `/send-now` \| `/safe` \| `/location` `{lat,lng,accuracyM?,at}` | `Emergency` |
-| person | `POST /api/emergencies/:id/media` | multipart: `file`, field `kind`, optional `seconds`. Max 8 MB; jpeg, png, m4a, mp4 audio, webm audio -> `Media` |
+| person, assigned ambulance | `POST /api/emergencies/:id/media` | multipart: `file`, field `kind`, optional `seconds`. Max 8 MB; jpeg, png, m4a, mp4 audio, webm audio, wav -> `Media`. A crew sends only `injury` and `voice` |
 | any allowed | `GET /api/media/:id` | the file (also accepts `?token=`) |
 | person | `POST /api/emergencies/:id/going` | a bystander says "I'm going"; count only |
 | ambulance | `POST /api/emergencies/:id/respond` `{yes,reason?}` | `{result:'accepted'\|'declined'\|'closed'\|'busy'}` |
@@ -54,3 +54,7 @@ The phone's offline fallback writes: `ZIMMA HELP <kind> <lat>,<lng> <minutes sin
 1. **Emergency number rule.** Keep digits only (Urdu and Arabic digits count as digits). Drop a leading `0092`, `+92`/`92` or `0`. Blocked when what is left is exactly 1122, 15, 16, 115, 911, 112 or 1020, or is a 2 to 4 digit area code followed by one of the four-digit or three-digit codes with 7 digits or fewer in all (042-1122). Everything else is allowed: 0300 1231122 is an ordinary mobile and must work.
 2. **Media retries.** The upload has a `clientId` field made on the phone. The same `clientId` on the same emergency returns the first Media and stores nothing new.
 3. `Emergency.clientId` is returned to the person who created it, and to nobody else.
+
+4. **Who said each answer.** `Answers.from` keeps a source and time for each answer. Each one is judged alone: an older answer never replaces a newer one to the same question. `by` and `at` belong to the newest. Older records have only those two.
+5. **Voice text.** `Media.heard` goes to control and the assigned unit only. The accepting hospital can play the note, but gets neither the text nor the suggestions. Dangers reach a hospital only after its yes.
+6. **A joined report** adds one private line for control with its kind, people and note. Nothing in the emergency changes by itself.

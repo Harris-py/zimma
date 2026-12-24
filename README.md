@@ -56,12 +56,17 @@ Some of the pieces already exist. Punjab's [Public Safety app](https://play.goog
 | Part | Status |
 |---|---|
 | Server and shared record | **Working** on a laptop, with live updates to every screen |
-| Phone app (Expo) | **Built.** Runs in a browser; testing on real Android and iPhone is next |
+| Phone app (Expo) | **Working on a real Android phone**, in English and Urdu. It loads for iPhone, but hasn't been tried on one yet |
 | Control room, ambulance and hospital screens | **Working**, in English and Urdu |
 | Protected reserve | **Working:** others see only "Can be asked" or "Call first" |
 | Connectors | **Working** with our own demo partner, both ways. No real organisation is connected |
 | Signals for ambulances | **Simulation only.** No real signal is changed |
+| Help for people with disabilities | **Built:** "How to help me" on the medical card, spoken updates and vibration. No disabled person has tried it yet |
+| Short hospital summary | **Working**, made only from facts a person confirmed |
+| Voice notes to text (person and crew) | **Working** on a laptop, tested only with a computer voice. [How it works](docs/VOICE.md) |
 | SMS | Built, not yet tested with a real SIM |
+
+**For the full picture, read [Where Zimma is now](docs/STATUS.md).**
 
 The checks cover cases such as:
 
@@ -77,6 +82,7 @@ All patients, ambulances and hospital figures in the demo are invented. Hospital
 ## How AI is used
 
 - **On the phone, without internet:** simple rules use the motion sensors to decide when to ask, "Are you OK?"
+- **On our own computer:** an Urdu voice note becomes text, and danger words are shown as questions. Nothing changes until a person confirms. Voice notes aren't sent to an AI company.
 - **Built, not yet tested on a phone:** reading a printed medical report to fill in a medical card. The person confirms every detail.
 - **Never:** AI doesn't decide who gets help, how badly someone is hurt or which hospital they go to.
 
@@ -123,11 +129,13 @@ node test/break.mjs      # things going wrong
 | [`partner-demo/`](partner-demo/) | A pretend outside system, to show the connectors |
 | [`shared/`](shared/) | The agreed messages between all parts |
 | [`data/open/`](data/open/) | Open map data and published counts, each with its source and licence |
+| [`docs/STATUS.md`](docs/STATUS.md) | Main features, what works and what doesn't yet |
+| [`docs/VOICE.md`](docs/VOICE.md) | Voice notes to text: how to start it, and its limits |
 | [`docs/CONNECTORS.md`](docs/CONNECTORS.md) | How other apps could connect |
 
 ## What's next
 
-1. Test on real Android phones and iPhones, including the drop test
+1. Test on a real iPhone, and do a drop test and an outdoor walk
 2. Test the SMS path with a real SIM
 3. Have fluent Urdu speakers check every sentence
 4. After the hackathon: a supervised trial with one hospital that runs its own ambulances

@@ -1,7 +1,7 @@
 // Features F1 to F6 and danger tags. None of this may ever delay or change an alert.
 import {randomBytes} from 'node:crypto'
 import type {z} from 'zod'
-import type {Me,Sms} from '../../shared/types.ts'
+import type {Answers,Me,Sms,Told} from '../../shared/types.ts'
 import type {Tx} from './db.ts'
 import {hash} from './auth.ts'
 import {queue,type Gateway} from './outbox.ts'
@@ -34,6 +34,7 @@ export async function seen(tx:Tx,me:Me,id:string){
  await tx.query(`update incidents set ${col}=now() where id=$1 and ${col} is null and status not in ('closed','false_alarm')`,[id])
 }
 
+type Ask='awake'|'breathing'|'bleeding'
 const words={awake:'Awake',breathing:'Breathing normally',bleeding:'Heavy bleeding'} as const
 export async function answers(tx:Tx,me:Me,id:string,b:z.infer<typeof s.answers>){
  if(me.role==='person')await owner(tx,me,id)
@@ -43,11 +44,19 @@ export async function answers(tx:Tx,me:Me,id:string,b:z.infer<typeof s.answers>)
  if((await tx.query('select 1 from timeline where incident_id=$1 and answer_key=$2',[id,key])).length)return
  const {at:sent,...given}=b,at=Date.parse(sent)<Date.now()?sent:iso()
  const by=me.role==='person'?'person':me.role==='control'?'control':'crew'
- const said=(Object.keys(words) as (keyof typeof words)[]).filter(k=>given[k]).map(k=>words[k]+': '+{yes:'yes',no:'no',unsure:'not sure'}[given[k]!])
- const rows=await tx.query(`update incidents set answers=coalesce(answers,'{}')||$2::jsonb where id=$1 and (answers is null or (answers->>'at')::timestamptz<=$3::timestamptz) returning id`,
-  [id,JSON.stringify({...given,by,at}),at])
+ const [{old}]=await tx.query<{old:Answers|null}>('select answers old from incidents where id=$1',[id])
+ // Each answer keeps its own source and time. Records from before that have one for all.
+ const asks=Object.keys(words) as Ask[],from:Partial<Record<Ask,Told>>={}
+ for(const k of asks)if(old?.[k])from[k]=old.from?.[k]??{by:old.by,at:old.at}
  // Late news stays in the history, but does not replace what we know now.
- await logCircle(tx,id,said.join('. ')+(rows.length?'.':'. (Sent earlier, arrived late.)'),{person:'Person',control:'Control room',crew:'Crew'}[by],key)
+ const told=asks.filter(k=>given[k]),fresh=told.filter(k=>!from[k]||Date.parse(from[k].at)<=Date.parse(at)),late=told.filter(k=>!fresh.includes(k))
+ const say=(list:Ask[],end:string)=>list.length?list.map(k=>words[k]+': '+{yes:'yes',no:'no',unsure:'not sure'}[given[k]!]).join('. ')+end:''
+ if(fresh.length){
+  for(const k of fresh)from[k]={by,at}
+  const newest=old&&Date.parse(old.at)>Date.parse(at)?{by:old.by,at:old.at}:{by,at}
+  await tx.query('update incidents set answers=$2 where id=$1',[id,JSON.stringify({...old,...Object.fromEntries(fresh.map(k=>[k,given[k]])),...newest,from})])
+ }
+ await logCircle(tx,id,[say(fresh,'.'),say(late,'. (Sent earlier, arrived late.)')].filter(Boolean).join(' '),{person:'Person',control:'Control room',crew:'Crew'}[by],key)
 }
 
 export async function ring(tx:Tx,me:Me,id:string,on:boolean){

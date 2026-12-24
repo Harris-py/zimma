@@ -18,7 +18,7 @@ export default function MapNative({point,unit,seen,height,pick,other}:{point:Poi
  const span=unit?Math.max(.008,Math.abs(point.lat-unit.lat)*2,Math.abs(point.lng-unit.lng)*2):.012
  const region={...coords(mid),latitudeDelta:span,longitudeDelta:span},first=useRef(region)
  useEffect(()=>{if(!pick)map.current?.animateToRegion(region,700)},[mid.lat,mid.lng,span,pick])
- return <Boundary other={other}><MapView ref={map} style={{height}} initialRegion={first.current} scrollEnabled={!!pick} zoomEnabled={!!pick} rotateEnabled={false} pitchEnabled={false} toolbarEnabled={false}
+ return <Boundary other={other}><MapView ref={map} userInterfaceStyle="light" style={{height}} initialRegion={first.current} scrollEnabled={!!pick} zoomEnabled={!!pick} rotateEnabled={false} pitchEnabled={false} toolbarEnabled={false}
   onPress={e=>{const v=e.nativeEvent.coordinate;pick?.({lat:v.latitude,lng:v.longitude})}}>
  <Marker title={t('Help here')} coordinate={coords(point)} pinColor={c.red}/>
  {seen&&<Marker title={t('Ambulance')} coordinate={coords(seen)} anchor={{x:.5,y:.5}} zIndex={2}>

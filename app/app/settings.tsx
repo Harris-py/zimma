@@ -8,6 +8,7 @@ import {testServer} from '../src/api'
 import {message} from '../src/session'
 import {canTrack,permissions,task,track} from '../src/device'
 import {useApp} from '../src/runtime'
+import {wantsVoice} from '../src/aloud'
 import {known,type Key} from '../src/words'
 import {Button,Page,T,c,Hint,Field,Pick,Row,Toggle,type IconName} from '../src/ui'
 
@@ -57,6 +58,7 @@ export default function Settings(){
  <Pick options={[['en','English'],['ur','اردو']] as const} value={lang} change={l=>s.speak(l)}/>
  <View>
  <Row icon="hurt" label={t('Protection')} onPress={()=>router.push('/sensors')}/>
+ <View style={{paddingVertical:8}}><Toggle label={t('Speak updates aloud')} value={wantsVoice(s.data)} change={aloud=>{s.save({aloud})}}/><Hint>{t('Also vibrates when something changes. Stops if you say it is not safe to talk.')}</Hint></View>
  {row('home','My home','home',<Home/>,s.data.home&&place(s.data.home.landmark,s.data.home.floor))}
  {row('server','Server','send',<ServerForm/>,t(!s.data.base?'No server set.':s.loading?'Connecting.':!s.online?'Offline.':s.state?.networkOn?'Control room reachable.':'Control room is off.'))}
  {row('allow','Permissions','check',<View style={{gap:14}}>{permissions.map((p,i)=><View key={p.title}><Toggle label={t(p.title)} value={!!s.data.access?.[i]} change={async v=>{try{

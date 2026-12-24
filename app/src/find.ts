@@ -1,5 +1,6 @@
 // Where is the place, seen from this phone? Pure maths, no sensors. Angles in degrees, sensor angles in radians.
 import type {Point} from '../../shared/types'
+import {distance} from './domain'
 type V=[number,number,number]
 const deg=180/Math.PI
 const dot=(a:V,b:V)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -27,9 +28,39 @@ export function calibrate(offset:number|undefined,heading:number,p:Pose){
  const target=heading-Math.atan2(p.top[0],p.top[1])*deg
  return norm(offset===undefined?target:offset+turn(offset,target)*.15)
 }
+// Phones without a gyroscope: gravity says how the phone is tilted, `heading` says which way the person faces.
+// `up` is the accelerometer at rest. Returns nothing when shaken, falling, or tilted so far that left and right mean nothing.
+export function lean(up:{x:number;y:number;z:number},heading:number):Pose|undefined{
+ const g=Math.hypot(up.x,up.y,up.z)
+ if(g<.7||g>1.3)return
+ const u:V=[up.x/g,up.y/g,up.z/g]
+ // The front is the top edge when flat and the camera when upright, made level.
+ const v:V=[0,Math.max(0,u[2]),-Math.hypot(u[0],u[1])],k=dot(v,u)
+ const f:V=[v[0]-k*u[0],v[1]-k*u[1],v[2]-k*u[2]],n=Math.hypot(...f)
+ if(n<.35)return
+ f[0]/=n;f[1]/=n;f[2]/=n
+ const r:V=[f[1]*u[2]-f[2]*u[1],f[2]*u[0]-f[0]*u[2],f[0]*u[1]-f[1]*u[0]]
+ const s=Math.sin(heading/deg),c=Math.cos(heading/deg)
+ const world=(x:number,y:number,z:number):V=>{const e:V=[x,y,z],a=dot(e,f),b=dot(e,r);return [a*s+b*c,a*c-b*s,dot(e,u)]}
+ return {right:world(1,0,0),top:world(0,1,0),ahead:world(0,0,-1)}
+}
+// Which way the person walks, from GPS alone. Standing still gives no direction, so it runs out.
+export interface Step extends Point{at:number;speed?:number|null;heading?:number|null;accuracy?:number|null}
+export interface Walk{from:Step;heading?:number;at?:number}
+export function walk(w:Walk|undefined,p:Step):Walk{
+ if(!w||p.at-w.from.at>30000)return {...w,from:p}
+ if((p.accuracy??0)>35)return w
+ const gone=distance(w.from,p)*1000,far=gone>=Math.max(8,p.accuracy??0)
+ const seen=(p.speed??0)>=.7&&p.heading!=null&&p.heading>=0?p.heading:far?bearing(w.from,p):undefined
+ if(seen===undefined)return w
+ const old=w.heading!==undefined&&p.at-w.at!<10000?w.heading:undefined,by=old===undefined?0:turn(old,seen)
+ // A real turn is followed at once. Small GPS wobble is smoothed.
+ return {from:far?p:w.from,at:p.at,heading:old===undefined||Math.abs(by)>50?seen:norm(old+by*.5)}
+}
+export const walking=(w:Walk|undefined,now:number)=>w?.heading!==undefined&&now-w.at!<10000?w.heading:undefined
 // The way the person faces: the top edge when flat, the camera when upright.
 export const facing=(p:Pose,offset:number)=>norm(Math.atan2(p.top[0]+p.ahead[0],p.top[1]+p.ahead[1])*deg+offset)
-export interface Aim{inside:boolean;x:number;y:number;turn:number;side:'left'|'right'}
+export interface Aim{inside:boolean;x:number;y:number;turn:number;side:'left'|'right'|'ahead'}
 // Screen position of a place on the horizon. Outside the picture it is held at the edge the person must turn to.
 export function aim(p:Pose,offset:number,to:number,width:number,height:number,fov=64,margin=60):Aim{
  const a=(to-offset)/deg,d:V=[Math.sin(a),Math.cos(a),0]
@@ -37,9 +68,12 @@ export function aim(p:Pose,offset:number,to:number,width:number,height:number,fo
  const f=height/2/Math.tan(fov/2/deg)
  const px=width/2+x/z*f,py=height/2-y/z*f
  const inside=z>.05&&px>=0&&px<=width&&py>=0&&py<=height
+ const left=turn(facing(p,offset),to)
+ // Held flat, the camera sees only the ground: point forward instead of to an edge.
+ if(!inside&&p.ahead[2]<-.8&&Math.abs(left)<20)return {inside,side:'ahead',turn:left,x:width/2,y:height*.3}
  const side=x>=0?'right':'left'
  const hold=(v:number,max:number)=>Math.min(max-margin,Math.max(margin,v))
- return {inside,side,turn:turn(facing(p,offset),to),
+ return {inside,side,turn:left,
   x:inside?px:z>.05&&px>=0&&px<=width?hold(px,width):side==='right'?width-margin:margin,
   y:z>.05?hold(py,height):height/2}
 }

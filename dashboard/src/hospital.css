@@ -43,10 +43,10 @@
 .said{font-size:15px;line-height:1.45;color:var(--ink);white-space:pre-line}
 .plain-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px}.plain-facts>div{display:block}.plain-facts dt{font-size:13px}.plain-facts dd{margin:0;font-size:14px}
 .patient-card .condition{gap:8px;margin:0}.patient-card .answer{border-radius:var(--r-m);padding:12px 4px;font-size:13px;background:#fff}.patient-card .answer.safe{background:#fff;color:var(--ink)}.patient-card .answer.warn{background:var(--amber-soft);color:var(--amber-ink)}.patient-card .answer.help{background:var(--red);color:#fff}
-.picture .photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.picture .photos figure:first-child{grid-column:1/-1}
-.picture .photos button,.picture .photos.n1 button{aspect-ratio:1;border-radius:var(--r-m);min-height:0}
-.picture .photos figure:first-child button{aspect-ratio:5/4;border-radius:var(--r-xl)}
+.picture .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.picture .photos.n1{grid-template-columns:minmax(0,1fr)}
+.picture .photos.n3 figure:first-child{grid-column:auto}
+.picture .photos button,.picture .photos.n1 button,.picture .photos.n3 figure:first-child button{aspect-ratio:auto;height:200px;border-radius:var(--r-m);min-height:0}
 .picture .mini{border:0;border-radius:var(--r-xl)}
 .decide .huge span{display:grid;text-align:start;line-height:1.15}.decide .huge small{font-size:13.5px;font-weight:500;letter-spacing:0;color:#fff}
 .decide .huge{min-height:52px;width:100%}
@@ -316,3 +316,4 @@
 @media(max-width:820px){.patient-card:not(.plain){display:flex;flex-direction:column}.answering .near-us{display:none}.picture .mini.fill{height:190px;min-height:0}.patient-card:not(.plain) .picture{min-height:0}}
 .facts-row{gap:12px}.facts-row>div{border:1px solid var(--line);border-radius:var(--r-xl);background:#fff;padding:14px 16px;gap:2px}.facts-row strong,.facts-row .hidden-number{line-height:1.3}.facts-row .hidden-number{font-size:16px}.facts-row span:not(.hidden-number){font-size:13.5px}.real-bar{background:var(--soft-2)}
 .signal-desk .run:not(:has(.first)){grid-template-columns:auto 1fr;padding:8px 12px;gap:0 10px}.signal-desk .run:not(:has(.first))>.row{grid-column:1/-1}.signal-desk .run:not(:has(.first))>:is(p,small){font-size:13px;color:var(--muted);grid-column:1/-1}
+.brief{display:grid;gap:4px;font-size:15px;line-height:1.45;color:var(--ink)}.brief p{margin:0;color:var(--ink)}[lang=ur] .brief{line-height:1.8}

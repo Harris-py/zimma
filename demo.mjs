@@ -8,8 +8,9 @@ import { networkInterfaces } from 'node:os';
 
 const root = new URL('.', import.meta.url).pathname;
 if (process.argv.includes('--fresh')) for (const d of ['server', 'partner-demo']) rmSync(`${root}${d}/.data`, { recursive: true, force: true });
+// Voice notes become text only if the voice engine is running on 4300 (docs/VOICE.md). Set VOICE_AI_URL= to turn it off.
 // Invented keys for this laptop only. The server ignores them in production.
-const env = { PARTNER_DEMO_KEY: 'zk_FAKE_dev_only_demo_dispatch', PARTNER_DEMO_SECRET: 'FAKE_dev_only_signing_secret', ...process.env };
+const env = { PARTNER_DEMO_KEY: 'zk_FAKE_dev_only_demo_dispatch', PARTNER_DEMO_SECRET: 'FAKE_dev_only_signing_secret', VOICE_AI_URL: 'http://127.0.0.1:4300', ...process.env };
 delete env.PORT;
 const ip = Object.values(networkInterfaces()).flat().find(a => a.family === 'IPv4' && !a.internal)?.address ?? 'LAPTOP-IP';
 if (process.argv.includes('--lan')) Object.assign(env, { PUBLIC_URL: env.PUBLIC_URL ?? `http://${ip}:5173` });

@@ -5,6 +5,7 @@ import {simulate} from './simulator.ts'
 import type {Links} from './deliver.ts'
 import type {Roads} from './roads.ts'
 import {tickSignals} from './junctions.ts'
+import type {listen} from './ai/listen.ts'
 
 // The first six seeded hospitals have logins, so simulated alone is not
 // enough to identify the demo inventory. Never date a partner's data for it.
@@ -26,7 +27,7 @@ export async function refreshDemo(tx:Tx,startup=false){
  return changed.length>0
 }
 
-export function worker(db:DB,g:Gateway,publish:()=>void,links:Links,roads:Roads,demo:boolean){
+export function worker(db:DB,g:Gateway,publish:()=>void,links:Links,roads:Roads,demo:boolean,ears?:ReturnType<typeof listen>){
  let ticks=0
  let current:Promise<void>|undefined,delivery:Promise<void>|undefined,online=false
  let timer:NodeJS.Timeout
@@ -53,9 +54,10 @@ export function worker(db:DB,g:Gateway,publish:()=>void,links:Links,roads:Roads,
      if(ticks++%60===0)await tx.query('select feed_prune()')
     })
     links.kick()
+    ears?.kick()
    }
  }
  function tick(){return current??=work().finally(()=>current=undefined)}
  return {tick,start(){timer=setInterval(()=>void tick().catch(()=>console.error('Server timer failed. Retrying.')),1000)},
-   async stop(){clearInterval(timer);await current?.catch(()=>{});await delivery;await links.stop()}}
+   async stop(){clearInterval(timer);await current?.catch(()=>{});await delivery;await ears?.stop();await links.stop()}}
 }

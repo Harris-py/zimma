@@ -7,6 +7,7 @@ import {referralProblem} from './rules'
 import {connectCall,publicRoute} from './mockConnect'
 import {blood,beds,center,demoName,done,km,estimate,needs} from './model'
 import {placeName,drive,advance,near,mediaData,shrink} from './mockWorld'
+import {toldOf} from './brief'
 
 const store='zimma.fixtures.v3'
 const ago=(min=0)=>new Date(Date.now()-min*60000).toISOString()
@@ -50,10 +51,10 @@ export function seed():Data{
   hospitals.forEach((h,n)=>{own[h.id]=ownOf(h,n)})
   const line=(min:number,text:string,who='Zimma')=>({at:ago(min),text,who})
   const ali=call(1,{...center,kind:'fall',source:'sensor',sim:false,at:ago(2),needsHuman:true,note:'Fall near the main entrance. A guard is with him.',sensor:{peakG:3.5,freeFallMs:385,spin:2.4},battery:38,landmark:'Blue gate, next to the bakery',volunteers:1,
-    answers:{awake:'yes',breathing:'yes',bleeding:'unsure',by:'person',at:ago(1)},media:[photo('demo:street','photo_back'),photo('demo:arm','photo_front'),{...photo('demo:voice','voice'),seconds:7}],
+    answers:{awake:'yes',breathing:'yes',bleeding:'unsure',by:'person',at:ago(1)},media:[photo('demo:street','photo_back'),photo('demo:arm','photo_front'),{...photo('demo:voice','voice',.5),seconds:7,heard:{state:'done',text:'میرے بھائی کا بہت خون بہہ رہا ہے، جلدی ایمبولینس بھیجیں۔',signs:[{k:'bleeding',said:'میرے بھائی کا بہت خون بہہ رہا ہے'}]}}],
     profile:card({name:'Ali Khan (demo)',age:45,blood:'O+',bloodFrom:'report',allergies:['Penicillin'],watch:['blood_thinner'],conditions:['High blood pressure'],medicines:['Warfarin 5 mg'],hospitalFileNo:'MH-20418',checkedAt:ago(43200),contacts:[{name:'Sara Khan (demo)',phone:'0300 0000001'}],myHospital:{id:hospitals[0].id,name:hospitals[0].name,phone:'042 0000000'}})})
   const dd=call(2,{kind:'crash',source:'partner',sim:false,at:ago(4),people:2,reports:3,dangers:['crash','trapped'],partner:{name:'Demo Dispatch',theirId:'DD-4471'},answers:{awake:'no',breathing:'yes',bleeding:'yes',by:'control',at:ago(3)}})
-  const on=call(3,{kind:'ill',at:ago(6),profile:card({name:'Nadia Aslam (demo)',age:62,blood:'B+',bloodFrom:'self',noneKnown:['allergies'],watch:['insulin'],conditions:['Diabetes'],medicines:['Insulin'],checkedAt:ago(9000)}),answers:{awake:'yes',breathing:'yes',bleeding:'no',by:'person',at:ago(5)}})
+  const on=call(3,{kind:'ill',at:ago(6),profile:card({name:'Nadia Aslam (demo)',age:62,blood:'B+',bloodFrom:'self',noneKnown:['allergies'],watch:['insulin'],support:['blind','wheelchair'],conditions:['Diabetes'],medicines:['Insulin'],checkedAt:ago(9000)}),answers:{awake:'yes',breathing:'yes',bleeding:'no',by:'person',at:ago(5)}})
   const there=call(4,{kind:'crash',at:ago(16),media:[photo('demo:road','photo_back',15)],injuries:[{id:random(),kind:'injury',url:'demo:leg',at:ago(6),bodyPart:'leg'},{id:random(),kind:'injury',url:'demo:arm',at:ago(6),bodyPart:'arm'}],profile:card({name:'Bilal Ahmed (demo)',age:27,blood:'A+',bloodFrom:'self'}),answers:{awake:'yes',breathing:'yes',bleeding:'yes',by:'crew',at:ago(7)}})
   const going=call(5,{kind:'fall',at:ago(27),media:[photo('demo:road','photo_back',26)],injuries:[{id:random(),kind:'injury',url:'demo:arm',at:ago(14),bodyPart:'arm'}],profile:card({name:'Hina Tariq (demo)',age:34,blood:'O-',bloodFrom:'self',allergies:['Latex','Aspirin'],watch:['pregnant'],contacts:[{name:'Tariq Mehmood (demo)',phone:'0300 0000002'}]}),answers:{awake:'yes',breathing:'yes',bleeding:'no',by:'crew',at:ago(15)}})
   const ask=(e:Emergency,u:Unit,min:number,props:Partial<Referral>):Referral=>{
@@ -149,7 +150,7 @@ export function state(d:Data,m:Me):State{
   const emergencies=d.calls.filter(e=>m.role==='control'||m.role==='ambulance'&&(e.status==='open'||e.unit?.id===m.unitId)||refs.some(r=>r.emergencyId===e.id)).map((e):Emergency=>{
     const offered=!!m.unitId&&!!d.units.find(u=>u.id===m.unitId&&u.onDuty&&u.kind!=='transport')&&e.status==='open'&&!d.declined.includes(m.id+e.id)
     const crew=!!e.unit&&e.unit.id===m.unitId,r=d.refs.find(r=>r.id===e.requestId),route=m.role==='hospital'?undefined:driving(d,e)
-    if(m.role==='control'||crew||e.hospital&&e.hospital.id===m.hospitalId)return {...e,offered,place:placeName(e,true),media:fine(e.media)!,injuries:fine(e.injuries),bringTo:r?.bringTo,
+    if(m.role==='control'||crew||e.hospital&&e.hospital.id===m.hospitalId)return {...e,offered,place:placeName(e,true),media:fine(m.role==='hospital'?e.media.map(({heard:_,...x})=>x):e.media)!,injuries:fine(e.injuries),bringTo:r?.bringTo,
       unit:e.unit&&route?{...e.unit,km:route.route.km,etaMin:route.route.min}:e.unit,nextSignal:route?.junctions.find(j=>j.state!=='passed'),
       ready:m.role==='hospital'?undefined:d.offers.filter(o=>o.emergencyId===e.id&&Date.parse(o.until)>Date.now()).map(o=>({hospitalId:o.hospitalId,until:o.until,name:d.hospitals.find(h=>h.id===o.hospitalId)!.name}))}
     const p={lat:round(e.lat),lng:round(e.lng)}
@@ -323,7 +324,12 @@ export function run(path:string,d:Data,m:Me,b:Body,method='POST'):unknown{
     if(e&&kind==='emergencies'){
       if(op==='route'){const g=driving(d,e);if(!g)throw new ApiError('No unit is driving for this emergency now.',409);return g.route}
       if(op==='seen'){const k=m.role==='control'?'controlAt':m.role==='hospital'?'hospitalAt':'unitAt';e.seen={...e.seen,[k]:e.seen?.[k]??iso()};e.times={...e.times,seen:e.times?.seen??iso()};return {}}
-      if(op==='answers'){e.answers={...e.answers,...b,by:m.role==='control'?'control':'crew'} as Answers;return {}}
+      if(op==='answers'){
+        const {at,...given}=b,told={by:m.role==='control'?'control' as const:'crew' as const,at:String(at)},from={...e.answers?.from}
+        for(const k of ['awake','breathing','bleeding'] as const){const f=toldOf(e.answers,k);if(f)from[k]=f;if(given[k]&&(!f||f.at<=told.at))from[k]=told;else delete given[k]}
+        e.answers={...e.answers,...given,...(e.answers&&e.answers.at>told.at?{by:e.answers.by,at:e.answers.at}:told),from} as Answers;return {}
+      }
+      if(op==='dangers'){e.dangers=b.tags as Emergency['dangers'];return {}}
       if(op==='ring'){if(b.on)e.ring={until:ago(-2)};else delete e.ring;return {}}
       if(op==='prompts'){(e.prompts??=[]).push({id:random(),card:b.card as Card,at:iso()});return {}}
       if(op==='ready'&&h){
@@ -414,9 +420,14 @@ export const mock:Client={
     return result as T
   },
   async upload<T>(path:string,token:string,form:FormData){
-    const url=await shrink(form.get('file') as File)
+    const voice=form.get('kind')==='voice',url=voice?'demo:voice':await shrink(form.get('file') as File)
     const d=read(),m=me(token),e=d.calls.find(e=>e.id===path.split('/')[2]&&e.unit?.id===m.unitId)
     if(!e)throw missing('Emergency not found.')
+    // No computer listens in the sample. The words are always the same.
+    if(voice){
+      const v:Media={id:random(),kind:'voice',url,at:iso(),seconds:Number(form.get('seconds')),by:'crew',heard:{state:'done',text:'خون بند ہو گیا ہے، مریض ہوش میں ہے۔',signs:[{k:'awake',v:'yes',said:'مریض ہوش میں ہے'},{k:'bleeding',v:'no',said:'خون بند ہو گیا ہے'}]}}
+      e.media=[...e.media,v];save(d);return v as T
+    }
     if((e.injuries?.length??0)>=4)throw Error('Four photos are enough.')
     const p:InjuryPhoto={id:random(),kind:'injury',url,at:iso(),bodyPart:(form.get('body_part') as string|null)??undefined}
     e.injuries=[...e.injuries??[],p];save(d)

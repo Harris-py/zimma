@@ -6,6 +6,7 @@ import type * as s from './schema.ts'
 import {notifyContacts,type Gateway} from './outbox.ts'
 
 type Call=z.infer<typeof s.call>
+const kinds:Record<Call['kind'],string>={ill:'Feeling ill',hurt:'Injury',crash:'Crash',fall:'Fall',other_person:'Someone needs help'}
 export async function report(tx:Tx,g:Gateway,owner:string,b:Call,channel:Emergency['source'],unknown=false){
  await as(tx,owner)
  if(b.clientId){
@@ -18,10 +19,12 @@ export async function report(tx:Tx,g:Gateway,owner:string,b:Call,channel:Emergen
  const [row]=await tx.query<{id:string}>("select report($1,$2,$3,$4) id",
   [checking?'phone_sensor':b.kind==='other_person'?'bystander':'victim_button',b.lat,b.lng,b.accuracyM??null])
  const id=row.id
- await tx.query(`update incidents set kind=$2,channel=$3,note=$4,people=$5,sensor=$6,demo=$7,
+ const [made]=await tx.query(`update incidents set kind=$2,channel=$3,note=$4,people=$5,sensor=$6,demo=$7,
    location_at=$8,check_until=case when status='checking' then now()+make_interval(secs=>$9) end
-   where id=$1 and reporter=$10 and created_at=now()`,
+   where id=$1 and reporter=$10 and created_at=now() returning id`,
   [id,b.kind,channel,b.note||null,b.people,b.sensor?JSON.stringify(b.sensor):null,b.demo,past(b.locationAt),b.demo?10:30,owner])
+ // It joined an earlier report. What this caller said must not be lost, but only a person may change the record.
+ if(!made)await log(tx,id,`Another report joined. ${kinds[b.kind]}. People: ${b.people}.${b.note?' Note: '+b.note:''}`,'Zimma',true)
  const other=b.kind==='other_person'||b.forFamily!==undefined
  if(other)await tx.query(`update incident_reports set for_other=true,card=(select data->'family'->$3::int from profiles where owner_id=$2 and $3>=0
     and data->'family'->$3::int->>'name'=$4 and $4<>'') where incident_id=$1 and reporter=$2 and at=now()`,[id,owner,b.forFamily??-1,b.forFamilyName??''])

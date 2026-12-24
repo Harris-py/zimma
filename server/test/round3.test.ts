@@ -174,7 +174,7 @@ test('features F1 to F6, cards, dangers, times',async t=>{
   assert.equal(await status('locate/'+old,''),410)
   await call('emergencies/'+second.id+'/close',c.token,{reason:'x'})
  })
- await t.test('B20 dangers: control, asked and assigned crews, never hospitals or partners',async()=>{
+ await t.test('B20 dangers: control, asked and assigned crews, never a hospital that has not said yes, or partners',async()=>{
   const e=await create(person),path='emergencies/'+e.id+'/dangers'
   assert.equal(await status(path,person,{tags:['flood']}),400)
   assert.equal(await status(path,crew.token,{tags:['fire']}),403)
@@ -205,13 +205,14 @@ test('features F1 to F6, cards, dangers, times',async t=>{
   }
  })
  await t.test('B16, B17 cards: somebody else never carries my card, family stays home, "none" is never guessed',async()=>{
-  const me=card({name:'ME',blood:'O-',allergies:['MYALLERGY'],medicines:[],noneKnown:['conditions'],hospitalFileNo:'FILE7',watch:['insulin'],bloodFrom:'report',
+  const me=card({name:'ME',blood:'O-',allergies:['MYALLERGY'],medicines:[],noneKnown:['conditions'],hospitalFileNo:'FILE7',watch:['insulin'],support:['deaf','wheelchair'],bloodFrom:'report',
    family:[card({name:'MOTHER',relation:'Mother',blood:'B+',allergies:[],noneKnown:['allergies']}),card({name:'SECONDCHILD',allergies:[]}),card({name:'PRIVATEUNCLE',share:false})]})
   assert.deepEqual(await call('me/profile',person,me,'PUT'),me)
   assert.deepEqual(await call('me/profile',person),me)
   assert.equal((await req7(card({family:Array(7).fill(card())}))),400)
   assert.equal((await req7(card({hospitalFileNo:'x'.repeat(65)}))),400)
   assert.equal((await req7({...card(),noneKnown:['everything']})),400)
+  assert.equal((await req7({...card(),support:['everything']})),400)
   const seenBy=async(o:object,who=person)=>{
    const e=await create(who,o)
    await call('emergencies/'+e.id+'/assign',c.token,{unitId:crew.me.unitId})
@@ -221,7 +222,7 @@ test('features F1 to F6, cards, dangers, times',async t=>{
    return {out,json}
   }
   const own=await seenBy({kind:'ill'})
-  for(const e of own.out){assert.equal(e.profile!.name,'ME');assert.deepEqual(e.profile!.noneKnown,['conditions']);assert.equal('family' in e.profile!,false)}
+  for(const e of own.out){assert.equal(e.profile!.name,'ME');assert.deepEqual(e.profile!.noneKnown,['conditions']);assert.deepEqual(e.profile!.support,['deaf','wheelchair']);assert.equal('family' in e.profile!,false)}
   assert.doesNotMatch(own.json,/MOTHER|SECONDCHILD|PRIVATEUNCLE/)
   await call('me/profile',person,me,'PUT')
   const strange=await seenBy({kind:'other_person'})

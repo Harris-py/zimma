@@ -83,7 +83,7 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
     return emergency(tx,me,id)
   })
  }
- // The person adds their own photos and voice. Only the crew holding this emergency adds injury photos.
+ // The person adds their own photos and voice. Only the crew holding this emergency adds injury photos and its own voice notes.
  async function mayAdd(tx:Tx,me:Me,id:string){
   if(me.role==='person')return rescue.guardPerson(tx,id,me.id)
   check(me.role==='ambulance'&&(await tx.query("select 1 from incidents where id=$1 and unit_id=$2 and status in ('assigned','on_scene') for update",[id,me.unitId])).length)
@@ -99,7 +99,7 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
    const file=await media.upload(req)
    const m=await db.transaction(async tx=>{
     await mayAdd(tx,me,id)
-    check((me.role==='ambulance')===(file.kind==='injury'),'Choose the right kind of photo.',400)
+    check(me.role==='ambulance'?['injury','voice'].includes(file.kind):file.kind!=='injury','Choose the right kind of photo.',400)
     const m=await media.save(tx,id,me.id,file)
     if(file.kind==='injury')check((await tx.query("select 1 from media where incident_id=$1 and kind='injury'",[id])).length<=4,'Four photos are enough.',409)
     return m

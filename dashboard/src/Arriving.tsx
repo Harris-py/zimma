@@ -5,6 +5,7 @@ import {accepted,escorts,gates} from './rules'
 import {estimate,hm,km,demoName,kinds,placeName,words} from './model'
 import {useDesk,Needs,NeedIcon,Shape} from './ui'
 import {spots,spotNames} from './next'
+import {brief} from './brief'
 import {AllergyBand,Condition,MiniMap} from './marks'
 import {Photos} from './media'
 import {onSvg} from './visual'
@@ -102,16 +103,17 @@ export function Request({r,origin,history=false,print}:{r:Referral;origin:Point;
 
 // The doctor at the door has two or three minutes for each patient. This must be read in three seconds.
 export function Coming({r,origin,slip}:{r:Referral;origin:Point;slip:(id:string)=>void}){
-  const {s,send,soft,has,busy}=useDesk()
+  const {s,send,soft,has,busy,now}=useDesk()
   const [place,choose]=useState(false)
   const seen=useSeen()
   const e=s.emergencies.find(e=>e.id===r.emergencyId),p=e?.profile,photo=[...(r.injuries??e?.injuries??[]),...(e?.media.filter(m=>m.kind!=='voice')??[])]
   const blood=p?.blood&&p.blood!=='unknown'?p.blood:r.blood,left=r.status==='departed'
   const spot=(v:Spot,gate?:string)=>soft('/referrals/'+r.id+'/bring-to',{spot:v,...(gate?{gate}:{})}).then(()=>choose(false))
-  const picture=photo.length>0||!!e&&onSvg(e)
+  const picture=photo.length>0||!!e&&onSvg(e),b=e&&brief(e,now)
   return <article className={'patient-card'+(picture?'':' plain')} id={'card-'+r.id}>
     <div className="facts-side">
       <div className="labels"><Urgency n={r.urgency}/><AgeChip age={r.age}/></div>
+      {b&&<div className="brief"><p>{b.what}</p>{b.help.length>0&&<p>{t('How to help them')}: {b.help.map(h=><span key={h.name}><b>{h.name}</b> · {h.how} </span>)}</p>}</div>}
       <div className="lead">{left?<Minutes n={r.etaMin??null} name={t('min away')}/>:<div className="minutes not-left"><Clock/><span>{t('Not left yet')}</span></div>}<Wants list={r.needs}/></div>
       {p?<AllergyBand p={p}/>:<div className="allergy empty"><small><TriangleAlert/>{t('Allergies')}</small><strong>{t('Card not known')}</strong></div>}
       <div className="group"><strong><bdi>{blood&&blood!=='unknown'?blood:'?'}</bdi></strong><span>{t('Blood group')}<small>{!blood||blood==='unknown'?t('Not known'):p?.bloodFrom==='report'?t('From a report'):t('Person said so. Cross-match.')}</small></span></div>

@@ -104,6 +104,8 @@ export async function database(url?:string,dir?:string){
       }
       const [retries]=await tx.query("select to_regclass('public.answer_once') t")
       if(!retries.t)await tx.exec(readFileSync(root+'db/retries.sql','utf8'))
+      const [ai]=await tx.query("select to_regclass('public.hearings') t")
+      if(!ai.t)await tx.exec(readFileSync(root+'db/ai.sql','utf8'))
       await tx.query('update simulation set running=false')
     })
     return db

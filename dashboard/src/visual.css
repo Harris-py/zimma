@@ -406,3 +406,7 @@ input[type=url],input[type=number]{direction:ltr}[dir=rtl] :is(input[type=url],i
 @keyframes flow{to{background-position:16px 0}}
 @media(prefers-reduced-motion:reduce){.two-way.on i{animation:none}}
 .part.rest{background:#e4e4e7;color:#3f3f46}
+
+.support{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 10px;font-size:14px}.support small{display:flex;gap:5px;align-items:center;align-self:start;font-size:13px}.support svg{width:14px;height:14px}.support div{display:grid;gap:4px}.support span{color:var(--muted)}.support b{display:block;color:var(--ink)}
+.heard{display:grid;gap:6px;padding:10px 2px 4px}.heard p{font-size:15px;margin:0}.heard small,.heard-wait{color:var(--muted);font-size:13px}.heard-wait{padding:8px 2px 0;margin:0}.heard ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.heard li:not(:first-child){display:flex;gap:10px;align-items:center}.heard li button{flex:none;min-height:44px}.heard li button svg{width:16px;height:16px}.heard q{color:var(--muted);font-size:13px;min-width:0}
+.crew-voice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}.crew-voice button{min-height:44px}.crew-voice button svg{width:16px;height:16px}.crew-voice small,.told{color:var(--muted);font-size:13px}.told{display:block}

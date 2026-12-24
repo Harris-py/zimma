@@ -10,6 +10,7 @@ function mime(b:Buffer){
  if(prefix.startsWith('ffd8ff'))return 'image/jpeg'
  if(prefix==='89504e470d0a1a0a')return 'image/png'
  if(prefix.startsWith('1a45dfa3')&&b.includes('webm')&&!b.includes('V_VP')&&!b.includes('V_AV1'))return 'audio/webm'
+ if(b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WAVE')return 'audio/wav'
  if(b.toString('ascii',4,8)==='ftyp'&&['M4A ','isom','iso2','mp41','mp42','M4B '].includes(b.toString('ascii',8,12))&&!b.includes('vide'))return 'audio/mp4'
 }
 export async function upload(req:FastifyRequest){
@@ -24,7 +25,7 @@ export async function upload(req:FastifyRequest){
  }
  const {kind,seconds,clientId,body_part}=z.object({clientId:z.string().trim().min(1).max(160).optional(),kind:z.enum(['photo_back','photo_front','photo','voice','injury']),body_part:z.string().trim().max(40).regex(/^[^<>\p{Cc}]*$/u).optional(),seconds:z.coerce.number().min(0).max(3600).optional()}).parse(fields)
  const type=file&&mime(file)
- check(file&&type&&type.startsWith(kind==='voice'?'audio':'image'),'Choose a JPEG, PNG, M4A, MP4 audio or WebM audio file.',415)
+ check(file&&type&&type.startsWith(kind==='voice'?'audio':'image'),'Choose a JPEG, PNG, M4A, MP4, WebM or WAV audio file.',415)
  return {kind,seconds,clientId,file,type,bodyPart:kind==='injury'?body_part:undefined}
 }
 const cols=`id,kind,at,'/api/media/'||id url,seconds,body_part "bodyPart"`

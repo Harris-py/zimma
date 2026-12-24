@@ -1,9 +1,10 @@
 // The pictures of one emergency: place, journey, sensor, medical card, condition, timeline.
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
-import {Siren,Eye,Ambulance,MapPinCheck,Hospital,HeartHandshake,Copy,Check,Headset,User,Zap,ArrowDownToLine,TriangleAlert,Phone,Pill,ClipboardList,Building2,Wind,Droplet,Droplets,Smile} from 'lucide-react'
+import {Accessibility,Siren,Eye,Ambulance,MapPinCheck,Hospital,HeartHandshake,Copy,Check,Headset,User,Zap,ArrowDownToLine,TriangleAlert,Phone,Pill,ClipboardList,Building2,Wind,Droplet,Droplets,Smile} from 'lucide-react'
 import type {Answers,Emergency,Point,Profile,YesNo} from '../../shared/types'
 import {clock,hm,kinds,placeName,position,since,demoName} from './model'
 import {toSvg,onSvg,frame,kmToSvg,journey,sensorWords,fallMetres,actor,bad,type Actor,type Ask} from './visual'
+import {helpWith,support} from './brief'
 import {useDesk,Shape,UnitIcon,yesNoIcon,Choice} from './ui'
 import {t,tServer} from './strings'
 
@@ -87,12 +88,13 @@ export function AllergyBand({p}:{p:Pick<Profile,'allergies'|'noneKnown'>}){
 }
 // The order is fixed (ROUND3 section 9) so staff always look in the same place.
 export function MedicalCard({p}:{p?:Profile}){
-  const {now}=useDesk()
+  const {now,s}=useDesk()
   if(!p)return <div className="medical none"><User/><span>{t('Card not known')}</span></div>
   return <article className="medical" aria-label={t('Medical card')}>
     <header><i><User/></i><div><b dir="auto">{p.name}</b><small>{p.age!=null&&t('{n} years',{n:p.age})}{p.relation&&<> · <span dir="auto">{p.relation}</span></>}</small></div></header>
     <AllergyBand p={p}/>
     {!!p.watch?.length&&<div className="watch"><small><Eye/>{t('Watch out')}</small>{p.watch.map(w=><b key={w}><TriangleAlert/>{t(watchNames[w])}</b>)}</div>}
+    {!!p.support?.length&&<div className="support"><small><Accessibility/>{t('How to help them')}</small><div>{p.support.map(k=><span key={k}><b>{t(support[k][0])}</b>{t(helpWith(k,s.me.role==='hospital'))}</span>)}</div></div>}
     <Lines p={p} k="conditions" icon={<ClipboardList/>} name={t('Illnesses')}/>
     <div className="group"><Droplet/><strong><bdi>{p.blood==='unknown'?'?':p.blood}</bdi></strong><span>{t('Blood group')}<small>{p.blood==='unknown'?t('Not known'):p.bloodFrom==='report'?t('From a report'):t('Person said so. Cross-match.')}</small></span></div>
     <Lines p={p} k="medicines" icon={<Pill/>} name={t('Medicines')}/>

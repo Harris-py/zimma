@@ -9,6 +9,7 @@ export function tidy(p:Profile):Profile{
  next.noneKnown=p.noneKnown?.filter(k=>!next[k].length)
  if(!next.noneKnown?.length)delete next.noneKnown
  if(!next.watch?.length)delete next.watch
+ if(!next.support?.length)delete next.support
  if(!next.hospitalFileNo?.trim())delete next.hospitalFileNo
  if(!next.relation?.trim())delete next.relation
  if(next.blood==='unknown')delete next.bloodFrom
@@ -45,6 +46,7 @@ export function restoreCard(raw:Partial<Profile>={},owner=true):Profile{
   contacts:Array.isArray(raw.contacts)?raw.contacts.filter(c=>typeof c?.name==='string'&&typeof c.phone==='string'):[]}
  p.noneKnown=Array.isArray(raw.noneKnown)?raw.noneKnown.filter(k=>['allergies','conditions','medicines'].includes(k)&&!p[k].length):undefined
  p.watch=Array.isArray(raw.watch)?raw.watch.filter(w=>['blood_thinner','insulin','heart_device','pregnant'].includes(w)):undefined
+ p.support=Array.isArray(raw.support)?raw.support.filter(w=>['blind','deaf','no_speech','wheelchair','confused'].includes(w)):undefined
  if(owner&&Array.isArray(family))p.family=family.map(f=>restoreCard(f??{},false))
  return p
 }

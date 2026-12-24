@@ -60,7 +60,7 @@ export const ur={
  // Map and Find them
  'Map unavailable. Use the coordinates.':'نقشہ نہیں کھل رہا۔ نیچے لوکیشن دیکھیں۔','Help here':'مدد یہاں چاہیے','Ambulance':'ایمبولینس','Straight line, not the road.':'سیدھا فاصلہ، سڑک کا نہیں۔','{n} m':'{n} میٹر','{n} km':'{n} کلومیٹر',
  'Turn left':'بائیں مڑیں','Turn right':'دائیں مڑیں','Turn around':'پیچھے مڑیں','Straight ahead':'سیدھا آگے','You are close. Look around.':'آپ قریب ہیں۔ آس پاس دیکھیں۔','Compass weak. Wave the phone in an 8':'کمپاس کمزور ہے۔ فون کو 8 کی شکل میں گھمائیں',
- 'Your location is needed to show the way.':'راستہ دکھانے کے لیے آپ کی لوکیشن چاہیے۔','This phone has no compass. Go {way}.':'اس فون میں کمپاس نہیں ہے۔ {way} کی طرف جائیں۔','Watch the road, not the screen.':'اسکرین نہیں، سڑک دیکھیں۔','Use camera':'کیمرہ کھولیں','Hide camera':'کیمرہ بند کریں',
+ 'Your location is needed to show the way.':'راستہ دکھانے کے لیے آپ کی لوکیشن چاہیے۔','This phone has no compass. Go {way}.':'اس فون میں کمپاس نہیں ہے۔ {way} کی طرف جائیں۔','Direction is estimated from your walk.':'سمت آپ کے چلنے سے اندازاً لی گئی ہے۔','Walk a few steps to see the direction.':'سمت دیکھنے کے لیے چند قدم چلیں۔','Watch the road, not the screen.':'اسکرین نہیں، سڑک دیکھیں۔','Use camera':'کیمرہ کھولیں','Hide camera':'کیمرہ بند کریں',
  'north':'شمال','north-east':'شمال مشرق','east':'مشرق','south-east':'جنوب مشرق','south':'جنوب','south-west':'جنوب مغرب','west':'مغرب','north-west':'شمال مغرب',
  // Help someone else
  'What happened?':'کیا ہوا؟','Say what you see, and a landmark.':'جو نظر آ رہا ہے وہ لکھیں، اور کوئی نشانی۔','How many people?':'کتنے لوگ؟','Fewer':'کم','More people':'زیادہ','Your location':'آپ کی لوکیشن','Pinned place':'چنی ہوئی جگہ','Correct to about {n} m':'تقریباً {n} میٹر تک درست','Place names and map data: OpenStreetMap contributors':'جگہوں کے نام: OpenStreetMap contributors','No location yet':'ابھی لوکیشن نہیں ملی','Use my location':'میری لوکیشن لیں','Location unavailable.':'لوکیشن نہیں مل رہی۔',
@@ -98,6 +98,14 @@ export const ur={
  // 3-second card and family cards
  'Name not filled':'نام نہیں لکھا','Age {n}':'عمر {n}','None known (person said)':'کوئی نہیں (خود بتایا)','NOT FILLED':'نہیں لکھا گیا','Watch out':'خیال رکھیں','Blood thinner':'خون پتلا کرنے کی دوا','Insulin':'انسولین','Heart device':'دل میں مشین','Pregnant':'حاملہ',
  'Illnesses':'بیماریاں','self-reported':'خود بتایا','from report':'رپورٹ سے','Call family':'گھر والوں کو کال','File number':'فائل نمبر','Notes':'اور بات','Last checked {time}':'آخری بار دیکھا {time}','None known':'کوئی نہیں ہے','Tick only what is true.':'صرف وہی چنیں جو سچ ہو۔',
+ // Help for people with disabilities
+ 'How to help me':'میری مدد کیسے کریں','The crew sees this with your card.':'عملہ یہ آپ کے کارڈ کے ساتھ دیکھتا ہے۔',
+ 'Blind or low vision':'نظر نہیں آتا یا کم آتا ہے','Say who you are before you touch them.':'ہاتھ لگانے سے پہلے بتائیں کہ آپ کون ہیں۔',
+ 'Deaf or hard of hearing':'سنائی نہیں دیتا یا کم دیتا ہے','Do not phone. Show text on a screen.':'کال نہ کریں۔ اسکرین پر لکھ کر دکھائیں۔',
+ 'Cannot speak':'بول نہیں سکتے','Ask yes or no questions.':'ہاں یا نہیں والے سوال پوچھیں۔',
+ 'Uses a wheelchair':'وہیل چیئر استعمال کرتے ہیں','Bring the wheelchair too.':'وہیل چیئر بھی ساتھ لائیں۔',
+ 'Gets confused easily':'جلدی گھبرا یا الجھ جاتے ہیں','Use short words. Explain each step.':'آسان لفظ بولیں۔ ہر قدم سمجھائیں۔',
+ 'Speak updates aloud':'خبریں بول کر بتائیں','Also vibrates when something changes. Stops if you say it is not safe to talk.':'کچھ بدلے تو فون تھرتھراتا بھی ہے۔ اگر آپ کہیں کہ بولنا محفوظ نہیں تو رک جاتا ہے۔',
  'Me':'میں','Add a person':'گھر کا فرد شامل کریں','Relation':'رشتہ','Mother':'امی','Remove this person':'یہ کارڈ ہٹائیں','Remove this card?':'یہ کارڈ ہٹا دیں؟','Write a name first.':'پہلے نام لکھیں۔',
  'Card still syncing. Help goes without it.':'کارڈ ابھی نہیں پہنچا۔ مدد کی درخواست اس کے بغیر جائے گی۔',
  'Who?':'کون؟','Someone I do not know':'کوئی اور','Their medical card goes with the request.':'ان کا میڈیکل کارڈ ساتھ جائے گا۔','No medical card is sent. Yours is never sent for another person.':'کوئی میڈیکل کارڈ نہیں جائے گا۔ آپ کا کارڈ کسی اور کے لیے کبھی نہیں جاتا۔','Card sharing is off, so no card is sent.':'کارڈ شیئر کرنا بند ہے، اس لیے کارڈ نہیں جائے گا۔',

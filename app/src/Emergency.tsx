@@ -12,6 +12,7 @@ import {cards,choices,dangers,nextCard,nextQuestion,place,questions,ringing,sile
 import {known,say,type Key} from './words'
 import {helperCard} from './medical'
 import Helper from './Helper'
+import {news as spoken,useAloud,wantsVoice} from './aloud'
 import Where,{usePlace} from './Where'
 import {Button,Chips,Field,Hint,Icon,Page,Pick,Pulse,Row,T,c,st,time,useLoop,type IconName} from './ui'
 import {ServerForm} from '../app/settings'
@@ -87,7 +88,7 @@ function Quiet(){
   :<Button quiet label={t('Turn sound back on')} onPress={()=>ask(true)}/>}</View>
 }
 function Live({e,sound}:{e:Emergency;sound:ReactNode}){
- const {s,t}=useApp(),{height,width,fontScale}=useWindowDimensions()
+ const {s,t,lang,active,recording}=useApp(),{height,width,fontScale}=useWindowDimensions()
  const {profile,pending}=s.data,p=pending!
  const other=p.body.kind==='other_person'
  const [busy,set]=useState(false),[more,open]=useState(false),[part,unfold]=useState<string>(),[finding,find]=useState(false),[card3,show]=useState(false)
@@ -98,6 +99,7 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  const card=nextCard(p,e),question=card?undefined:nextQuestion(p,e)
  const shut=useCallback(()=>find(false),[])
  const away=finding&&!card&&!ringNow&&!unknown
+ useAloud(spoken(p,e),wantsVoice(s.data)&&active&&!quiet&&!ringNow&&!away&&!recording,lang)
  useEffect(()=>{if(card)open(false)},[card?.id])
  useEffect(()=>{
   if(!more)return
@@ -249,7 +251,7 @@ export default function EmergencyScreen(){
  if(ended)return <Page footer={<Button big label={t('Done')} fill={c.ink} onPress={()=>s.finish()}/>}><View style={{flex:1,justifyContent:'center',gap:18}}>
  <Icon name="check" size={72} color={cancelled?c.green:c.ink}/>
  <T bold size={44} accessibilityLiveRegion="polite">{t(cancelled?'Check cancelled':'Emergency closed')}</T>
- <Hint>{e.code} · {e.log.at(-1)?.text}</Hint>
+ <Hint>{e.code}{lang==='en'&&!!e.log.length?' · '+e.log.at(-1)!.text:''}</Hint>
  {!cancelled&&e.times&&<View style={{gap:6}}><Hint>{t('Times in this demo')}</Hint>{times.map(([k,label])=><View key={k} style={st.row}><T style={st.grow}>{t(label)}</T><T medium>{e.times?.[k]?time(e.times[k]):'-'}</T></View>)}</View>}</View></Page>
  const sound=alarm&&<Button label={t('Stop sound')} icon="mute" fill={c.ink} onPress={()=>s.update({muted:true})}/>
  const second=say(lang==='ur'?'en':'ur')
