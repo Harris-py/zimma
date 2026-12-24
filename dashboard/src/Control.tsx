@@ -1,5 +1,5 @@
 import {memo,Suspense,useEffect,useRef,useState} from 'react'
-import {Ambulance,Check,CircleX,Headset,Link2,ListOrdered,Map as MapIcon,MapPinned,MessageSquareText,Phone,Plus,Search,SlidersHorizontal,UserPlus,Volume2,VolumeX,X,MapPin,StickyNote,ListFilter,TriangleAlert,Timer} from 'lucide-react'
+import {Ambulance,Check,CircleX,Headset,Link2,ListOrdered,Map as MapIcon,MapPinned,MessageSquareText,Phone,Plus,Search,SlidersHorizontal,UserPlus,Volume2,VolumeX,X,MapPin,StickyNote,ListFilter,Timer} from 'lucide-react'
 import type {Emergency,Point,Sim,Sms,Stats} from '../../shared/types'
 import {age,attention,done,duration,estimate,hm,kinds,km,placeName,queue,since,statuses,words} from './model'
 import {danger} from './visual'
@@ -20,7 +20,7 @@ const Lahore=again(()=>import('./Lahore'))
 function Numbers({a,oldest}:{a:Stats;oldest?:number}){
   const late=(oldest??0)>=180
   return <div className="numbers-bar">
-    <div className={a.waiting?'help':''} title={t('Waiting')}><Shape status="open" size={22}/><strong>{a.waiting}</strong><span>{t('Waiting')}</span></div>
+    <div className={a.waiting?'help':''} title={t('Waiting')}><Shape status="open" size={16}/><strong>{a.waiting}</strong><span>{t('Waiting')}</span></div>
     <div className={late?'help':''} title={t('Longest wait')}><Timer/><strong>{oldest==null?'0':oldest<3600?<bdi>{Math.floor(oldest/60)}:{String(Math.floor(oldest%60)).padStart(2,'0')}</bdi>:duration(oldest)}</strong><span>{t('Longest wait')}</span></div>
     <div title={t('units free of {n}',{n:a.unitsFree+a.unitsBusy})}><Ambulance/><strong>{a.unitsFree}</strong><span>{t('units free of {n}',{n:a.unitsFree+a.unitsBusy})}</span></div>
   </div>
@@ -142,11 +142,12 @@ const risks=['Not breathing','Not awake','Bleeding']
 const Ticket=memo(function Ticket({e,top,late,chosen,old,view}:{e:Emergency;top:boolean;late:boolean;chosen:boolean;old:string;lang:string;view:(id:string)=>void}){
   const risk=danger(e.answers),place=placeName(e.place),ask=attention(e),coming=['assigned','on_scene','to_hospital'].includes(e.status)
   return <button className={'ticket'+(top?' top':'')+(late?' late':'')} aria-current={chosen} onClick={()=>view(e.id)}>
-    <Shape status={e.status} kind={e.kind} size={top?46:38}/>
+    <Shape status={e.status} kind={e.kind} size={26}/>
     <span className="grow"><b dir="auto">{place??t(kinds[e.kind])}</b>
-      <span className="says">{risk<3&&!done(e)?<em className="help"><TriangleAlert/>{t(risks[risk])}</em>:<span>{t(place?kinds[e.kind]:statuses[e.status])}</span>}
+      <span className="says">{risk<3&&!done(e)&&<em className="help">{t(risks[risk])}</em>}<span>{t(place?kinds[e.kind]:statuses[e.status])}</span>
         {coming&&e.unit&&<span dir="auto">{e.unit.label.replace(' (demo)','')}</span>}
-        {ask&&<em className="warn"><Headset/>{e.saysSafe?t('Phone to confirm'):t('Needs a person')}</em>}</span></span>
+        {ask&&e.saysSafe&&<em className="warn">{t('Phone to confirm')}</em>}</span></span>
+    {ask&&!e.saysSafe&&<i className="ask-person" title={t('Needs a person')}><Headset/><span className="sr">{t('Needs a person')}</span></i>}
     <time className="age">{e.status==='assigned'&&e.unit?t('{n} min',{n:e.unit.etaMin}):old}</time>
   </button>
 },(a,b)=>a.top===b.top&&a.late===b.late&&a.chosen===b.chosen&&a.old===b.old&&a.lang===b.lang&&a.e.status===b.e.status&&a.e.kind===b.e.kind&&a.e.unit?.id===b.e.unit?.id&&a.e.unit?.etaMin===b.e.unit?.etaMin&&a.e.place?.en===b.e.place?.en&&attention(a.e)===attention(b.e)&&!!a.e.saysSafe===!!b.e.saysSafe&&danger(a.e.answers)===danger(b.e.answers))
@@ -184,7 +185,7 @@ export default function Control({view:page}:{view:'desk'|'connections'}){
   })
   const selected=s.emergencies.find(e=>e.id===id)
   const waiting=s.emergencies.filter(e=>e.status==='open').map(e=>(now-Date.parse(e.at))/1000),oldest=waiting.length?Math.max(...waiting):undefined
-  // Only one row is solid red, the first of the people who wait. When everything is red, red says nothing.
+  // Red is only on the danger words. The first of the people who wait has a light red row.
   const waitingList=list.filter(e=>e.status==='open').sort(firstHelp)
   const groups:[string,Emergency[]][]=filter==='active'?[['Waiting',waitingList],['Checking',list.filter(e=>e.status==='checking')],['Being helped',list.filter(e=>!done(e)&&!['open','checking'].includes(e.status))]]:[['',list]]
   const [visited,visit]=useState(false)
@@ -196,7 +197,7 @@ export default function Control({view:page}:{view:'desk'|'connections'}){
   const route=useRoute(panel==='call'?undefined:selected,token)
   const title=tools.find(([k])=>k===panel)?.[1]
   const wide=innerWidth>880,open2=panel!=='record'||!!selected,ur=lang()==='ur'
-  const start=wide?innerWidth>1180?384:316:0,end=wide&&open2?innerWidth>1180?452:388:0
+  const start=wide?innerWidth>1180?320:280:0,end=wide&&open2?innerWidth>1180?400:350:0
   const back=()=>{if(panel==='record')select('');else open('record');show('queue')}
   const row=(e:Emergency)=><Ticket key={e.id} e={e} top={filter==='active'&&e===waitingList[0]} late={e.status==='open'&&now-Date.parse(e.at)>180000} chosen={selected?.id===e.id} old={age(e.at,now)} lang={lang()} view={pickOne}/>
   return <div className="control-body">

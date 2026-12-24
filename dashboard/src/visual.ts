@@ -14,7 +14,7 @@ export const kmToSvg=(km:number)=>km/SPAN*1000
 export function frame(points:Point[],ratio:number,min=260){
   const p=points.map(toSvg),xs=p.map(a=>a.x),ys=p.map(a=>a.y)
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
-  const w=Math.max(min,(x1-x0)*1.5,(y1-y0)*1.7*ratio)
+  const w=Math.max(min,(x1-x0)*1.5,(y1-y0)*(ratio>2?1.35:1.7)*ratio)
   const h=w/ratio,fit=(v:number,size:number)=>size>SIZE?v:Math.max(0,Math.min(SIZE-size,v))
   return {x:fit((x0+x1)/2-w/2,w),y:fit((y0+y1)/2-h/2,h),w,h}
 }

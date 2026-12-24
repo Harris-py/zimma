@@ -1,5 +1,5 @@
 // The pictures of one emergency: place, journey, sensor, medical card, condition, timeline.
-import {useState,type ReactNode} from 'react'
+import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {Siren,Eye,Ambulance,MapPinCheck,Hospital,HeartHandshake,Copy,Check,Headset,User,Zap,ArrowDownToLine,TriangleAlert,Phone,Pill,ClipboardList,Building2,Wind,Droplet,Droplets,Smile} from 'lucide-react'
 import type {Answers,Emergency,Point,Profile,YesNo} from '../../shared/types'
 import {clock,hm,kinds,placeName,position,since,demoName} from './model'
@@ -8,16 +8,23 @@ import {useDesk,Shape,UnitIcon,yesNoIcon,Choice} from './ui'
 import {t,tServer} from './strings'
 
 // Drawn from the local street picture, so it needs no network and no second map engine.
-export function MiniMap({patient,unit,hospital,exact=true,line,height=132}:{patient:Point&Pick<Emergency,'status'|'kind'>;unit?:Point;hospital?:Point;exact?:boolean;line?:[number,number][];height?:number}){
+export function MiniMap({patient,unit,hospital,exact=true,line,height=132,fill=false}:{patient:Point&Pick<Emergency,'status'|'kind'>;unit?:Point;hospital?:Point;exact?:boolean;line?:[number,number][];height?:number;fill?:boolean}){
+  const box=useRef<HTMLDivElement>(null),[shape,measure]=useState(340/height)
+  useLayoutEffect(()=>{
+    const el=box.current
+    if(!fill||!el)return
+    const look=new ResizeObserver(()=>{if(el.clientHeight)measure(el.clientWidth/el.clientHeight)})
+    look.observe(el);return ()=>look.disconnect()
+  },[fill])
   if(!onSvg(patient))return null
   const ends=[unit,hospital].filter((p):p is Point=>!!p&&onSvg(p,20))
-  const f=frame([patient,...ends],340/height),k=f.w/340,inside=(v:number,size:number)=>size<1500?Math.max(0,Math.min(1500-size,v)):v
+  const f=frame([patient,...ends],shape),k=f.w/340,inside=(v:number,size:number)=>size<1500?Math.max(0,Math.min(1500-size,v)):v
   // Stay on the drawn city: no blank strip at its edge.
   f.x=inside(f.x,f.w);f.y=inside(f.y,f.h)
   const at=(p:Point)=>{const q=toSvg(p);return {left:(q.x-f.x)/f.w*100+'%',top:(q.y-f.y)/f.h*100+'%'}}
   const p=toSvg(patient)
   const path=(line??[...(unit&&onSvg(unit,20)?[[unit.lng,unit.lat]]:[]),[patient.lng,patient.lat],...(hospital&&onSvg(hospital,20)?[[hospital.lng,hospital.lat]]:[])]).map(([lng,lat])=>{const q=toSvg({lng,lat});return q.x.toFixed(1)+','+q.y.toFixed(1)}).join(' ')
-  return <div className="mini" dir="ltr" style={{aspectRatio:340+'/'+height}} role="img" aria-label={exact?t('Small map of the place'):t('Small map. The place is approximate.')}>
+  return <div ref={box} className={'mini'+(fill?' fill':'')} dir="ltr" style={fill?undefined:{aspectRatio:340+'/'+height}} role="img" aria-label={exact?t('Small map of the place'):t('Small map. The place is approximate.')}>
     <svg viewBox={[f.x,f.y,f.w,f.h].join(' ')} preserveAspectRatio="none"><image href="/lahore.svg" width="1500" height="1500"/>
       {ends.length>0&&<polyline points={path} fill="none" stroke="#3d5a78" strokeWidth={3*k} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={line?undefined:6*k+' '+6*k}/>}
       {!exact&&<circle cx={p.x} cy={p.y} r={kmToSvg(.6)} fill="#18181b14" stroke="#18181b55" strokeWidth={1.5*k}/>}

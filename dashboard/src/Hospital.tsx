@@ -121,7 +121,7 @@ export default function Hospital(){
           <Tiles list={coming} at={near} pick={pickNear} eta={r=>r.status==='departed'?r.etaMin:undefined}/><Coming key={arriving.id} r={arriving} origin={origin} slip={makeSlip}/></section>
       :<section className="now-board nobody"><i className="disc"><Ambulance/></i><h1>{t('Nobody is on the way')}</h1><p>{t('A new request opens here by itself.')}</p></section>}
       {own&&<ServiceState own={own}/>}
-      {!urgent&&s.nearby&&<Nearby list={s.nearby}/>}
+      {s.nearby&&<Nearby list={s.nearby}/>}
     </>:own?<Capacity own={own} out={out} history={history} origin={origin} cards={cards} part={part} open={open}/>:<Empty>{t('Hospital records unavailable')}</Empty>}
     {urgent&&view==='capacity'&&<button className="answer-bar" onClick={()=>go('arriving')}><BellRing/>{t('{n} waiting for your answer',{n:inbox.length})}</button>}
     {sheet&&<PrintSheet r={sheet}/>}

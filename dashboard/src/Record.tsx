@@ -22,7 +22,7 @@ const short=(v:string)=>v.replace(' (demo)','')
 // Where first, then what and when. It stays on top while the record scrolls.
 export function Head({e}:{e:Emergency}){
   const {now}=useDesk(),name=placeName(e.place)
-  return <div className="record-top"><Shape status={e.status} kind={e.kind} size={48}/><div><h2 dir="auto">{name??t(kinds[e.kind])}</h2><small><b className={'tone '+tone(e)}>{t(statuses[e.status])}</b>{name&&<> · {t(kinds[e.kind])}</>} · <span className="nowrap">{age(e.at,now)}</span></small></div>
+  return <div className="record-top"><Shape status={e.status} kind={e.kind} size={32}/><div><h2 dir="auto">{name??t(kinds[e.kind])}</h2><small><b className={'tone '+tone(e)}>{t(statuses[e.status])}</b>{name&&<> · {t(kinds[e.kind])}</>} · <span className="nowrap">{age(e.at,now)}</span></small></div>
     {e.people>1&&<span className="many" title={t('People')}><Users/>{e.people}</span>}</div>
 }
 export function Going({e}:{e:Emergency}){

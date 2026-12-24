@@ -70,7 +70,7 @@ export function Waiting({r,origin}:{r:Referral;origin:Point}){
       <p className="from"><Ambulance/><span><b dir="auto">{r.fromKind==='hospital'?demoName(r.from):r.from}</b>{e?.place&&<> · <span dir="auto">{placeName(e.place)}</span></>} · {hm(r.at)}</span></p>
       <More r={r}/>
     </div>
-    {picture&&<div className="picture">{photos.length>0?<Photos list={photos}/>:<MiniMap patient={e!} hospital={origin} unit={e!.unit} exact={e!.exact} height={236}/>}</div>}
+    {picture&&<div className="picture">{photos.length>0?<Photos list={photos}/>:<MiniMap patient={e!} hospital={origin} unit={e!.unit} exact={e!.exact} fill/>}</div>}
     <div className="do-side"><Answer r={r}/></div>
   </article>
 }
@@ -119,7 +119,7 @@ export function Coming({r,origin,slip}:{r:Referral;origin:Point;slip:(id:string)
       {r.note&&<p className="said" dir="auto">{r.note}</p>}
       <More r={r}/>
     </div>
-    {picture&&<div className="picture">{photo.length>0?<Photos list={photo.slice(0,4)}/>:<MiniMap patient={e!} hospital={origin} unit={e!.unit} exact={e!.exact} height={300}/>}</div>}
+    {picture&&<div className="picture">{photo.length>0?<Photos list={photo.slice(0,4)}/>:<MiniMap patient={e!} hospital={origin} unit={e!.unit} exact={e!.exact} fill/>}</div>}
     <div className="do-side">
       {has('bring-to')&&(r.bringTo&&!place?<button className="bring-button" onClick={()=>choose(true)}><BringBig b={r.bringTo}/><span className="sr">{t('Change')}</span></button>:<form className="bring-form" onSubmit={ev=>{
         ev.preventDefault()

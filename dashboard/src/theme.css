@@ -1,24 +1,25 @@
-/* The phone app's look (app/src/ui.tsx) as tokens. One base for every staff screen.
+/* A work tool for crews, control and doctors: white cards with a thin line on a pale page, normal size buttons, small type.
+   One base for every staff screen.
    Imported in main.tsx after styles.css and visual.css. A screen's own css comes after this file.
-   Rules: white page, soft grey fills instead of borders, one ink button per screen, colour only for status. */
+   Rules: one ink button per task, red only for danger to a life, never a big empty area while something useful is below. */
 :root{
  /* colours */
- --ink:#0b0b0c;--muted:#5d5d66;--line:#e4e4e7;--soft:#f4f4f5;--soft-2:#e9e9ec;--edge-ink:#85858f;--dim:#b4b4bd;--shade:#27272a;--paper:#fff;
+ --ink:#0b0b0c;--muted:#5d5d66;--line:#e4e4e7;--soft:#f4f4f5;--soft-2:#e9e9ec;--edge-ink:#85858f;--dim:#b4b4bd;--shade:#27272a;--paper:#fff;--page:#f8f8f9;
  --red:#d92d20;--red-soft:#fdeceb;--red-ink:#a81c12;
  --green:#15803d;--green-soft:#e8f5ec;--green-ink:#116932;
  --amber:#a04a06;--amber-soft:#fdf1e3;--amber-ink:#8a3f04;
  --slate:#3d5a78;--slate-soft:#eaf0f6;
  --edge:1px solid var(--line);
  /* shape */
- --r-s:10px;--r-m:14px;--r-l:20px;--r-xl:26px;--r-pill:99px;
+ --r-s:6px;--r-m:8px;--r-l:10px;--r-xl:12px;--r-pill:99px;
  /* spacing: 4 8 12 16 20 28 40 */
- --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:28px;--s-7:40px;
+ --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:16px;--s-6:20px;--s-7:28px;
  /* type */
- --t-xs:12px;--t-s:13px;--t-m:15px;--t-l:18px;--t-xl:22px;--t-2xl:28px;--t-3xl:36px;--t-hero:48px;--track:-.025em;
+ --t-xs:12px;--t-s:13px;--t-m:14px;--t-l:16px;--t-xl:17px;--t-2xl:21px;--t-3xl:24px;--t-hero:32px;--track:-.025em;
  /* depth: only for things that float over a map or a page */
  --shadow:none;--float:0 2px 10px #0b0b0c1a;--lift:0 10px 36px #0b0b0c26;
- --tap:44px;--tap-big:64px;--tap-huge:84px;
- color:var(--ink);background:var(--paper);font-size:15px;line-height:1.45
+ --tap:38px;--tap-big:44px;--tap-huge:52px;
+ color:var(--ink);background:var(--page);font-size:14px;line-height:1.45
 }
 /* status words, used as class names on badges, chips and shapes */
 .help,.alert{--color:var(--red);--bg:var(--red-soft)}
@@ -35,38 +36,39 @@ small,time{font-size:var(--t-s)}
 .hero-text{font-size:var(--t-3xl);font-weight:700;letter-spacing:-.035em;line-height:1.1}
 
 /* buttons: soft by default, .primary is the one main thing, .big and .huge are for hands in a rush */
-button,.button{border:0;box-shadow:none;background:var(--soft);color:var(--ink);border-radius:var(--r-m);min-height:var(--tap);padding:8px 14px;font-size:var(--t-m);font-weight:600;transition:background-color .12s,opacity .12s}
-button:hover,.button:hover{background:var(--soft-2)}
+button,.button{border:1px solid var(--line);box-shadow:none;background:#fff;color:var(--ink);border-radius:var(--r-m);min-height:var(--tap);padding:6px 12px;font-size:var(--t-m);font-weight:600;transition:background-color .12s,opacity .12s}
+button:hover,.button:hover{background:var(--soft)}
 button:active,.button:active{opacity:.75}
-button.primary,a.button.primary{background:var(--ink);color:#fff}
+button.primary,a.button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
 button.primary:hover,a.button.primary:hover{background:var(--shade)}
-button.quiet{background:transparent}button.quiet:hover{background:var(--soft)}
+button.quiet{background:transparent;border-color:transparent}button.quiet:hover{background:var(--soft)}
 button.danger{color:var(--red-ink);background:var(--red-soft)}button.danger:hover{background:#fadad7}
-button.go{background:var(--green);color:#fff}button.go:hover{background:var(--green-ink)}
-button.big{min-height:var(--tap-big);border-radius:var(--r-l);font-size:var(--t-l);padding-inline:20px}
-button.huge{min-height:var(--tap-huge);border-radius:var(--r-xl);font-size:var(--t-2xl);font-weight:700;letter-spacing:var(--track);padding-inline:24px}
-button.huge svg{width:30px;height:30px}
+button.go{background:var(--green);border-color:var(--green);color:#fff}button.go:hover{background:var(--green-ink)}
+button.big{min-height:var(--tap-big);font-size:15px;padding-inline:16px}
+button.huge{min-height:var(--tap-huge);font-size:17px;font-weight:650;letter-spacing:-.01em;padding-inline:18px}
+button.huge svg{width:20px;height:20px}
 button[aria-pressed=true]:not(.primary){box-shadow:none}
-.touch button,.touch .button{min-height:56px;font-size:16px}
-button.tiny,.tiny{min-height:30px;min-width:30px;padding:6px;border-radius:var(--r-s);background:transparent;position:relative}
+.touch{--tap:46px;--tap-big:48px}.touch button,.touch .button{min-height:var(--tap);font-size:15px}
+button.tiny,.tiny{min-height:30px;min-width:30px;padding:6px;border-radius:var(--r-s);background:transparent;border-color:transparent;position:relative}
 .tiny:after{content:'';position:absolute;inset:-7px}
 :focus-visible{outline:3px solid var(--slate);outline-offset:2px}
 
 /* fields */
-input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea{border:1px solid var(--edge-ink);border-radius:var(--r-m);min-height:48px;padding:10px 14px;font-size:16px;background:#fff;box-shadow:none}
+input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea{border:1px solid #c9c9d0;border-radius:var(--r-m);min-height:var(--tap);padding:6px 10px;font-size:14px;background:#fff;box-shadow:none}
 label,legend{font-size:var(--t-s);font-weight:600}
 input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:20px!important;height:20px!important}
 
 /* surfaces and small pieces */
-.card{border:0;border-radius:var(--r-xl);background:var(--soft);box-shadow:none;padding:var(--s-5)}
-.card button:not(.primary,.danger,.go,.quiet,.tiny,[aria-pressed=true]){background:#fff}
-.card button:not(.primary,.danger,.go,.quiet,.tiny,[aria-pressed=true]):hover{background:var(--soft-2)}
+.card{border:1px solid var(--line);border-radius:var(--r-xl);background:#fff;box-shadow:none;padding:var(--s-4)}
 .box{background:var(--soft);border-radius:var(--r-l);padding:var(--s-4)}
-.card .box{background:#fff}
-.badge{border-radius:var(--r-pill);padding:4px 10px;font-size:var(--t-s);font-weight:600;background:var(--soft)}
+.card .box{background:var(--soft)}
+.badge{border-radius:var(--r-s);padding:2px 8px;font-size:var(--t-s);font-weight:600;background:var(--soft)}
 .badge:is(.help,.safe,.warn,.moving){background:var(--bg);color:var(--color)}.badge.help{color:var(--red-ink)}
-.chip{border:0;background:var(--soft);padding:5px 12px;font-size:14px}
+.chip{border:0;border-radius:var(--r-s);background:var(--soft);padding:3px 8px;font-size:13px}
 .chip.on{background:var(--ink)}
-.count{background:var(--soft);color:var(--ink);font-size:14px;padding:2px 10px}
-.notice{border-radius:var(--r-l);padding:12px 16px}
-.disc{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}.disc svg{width:21px;height:21px}
+.count{background:var(--soft);color:var(--ink);font-size:12px;padding:1px 7px}
+.notice{border-radius:var(--r-m);padding:8px 12px}
+.disc{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}.disc svg{width:17px;height:17px}
+
+/* fingers, not a mouse */
+@media(pointer:coarse){:root{--tap:44px;--tap-big:48px}}

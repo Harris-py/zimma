@@ -33,8 +33,9 @@ async function create(tx:Tx){
    ill:'Feeling unwell',crash:'Road collision',fall:'Fell at home',hurt:'Injured arm',other_person:'A passerby needs help'
  }[kind]+' (demo)'},'sim')
  // About half of the invented callers answer the questions and describe the place.
+ const roll=Math.random()   // most people are awake and breathing
  if(Math.random()<.55)await tx.query('update incidents set answers=$2,battery=$3,landmark=$4,dangers=$5 where id=$1 and sim',[incident,
-  JSON.stringify({awake:pick(['yes','yes','yes','no','unsure']),breathing:pick(['yes','yes','yes','no','unsure']),bleeding:pick(['yes','no','no']),by:'person',at:new Date().toISOString()}),
+  JSON.stringify({awake:roll<.03?'no':roll<.1?pick(['no','unsure']):'yes',breathing:roll<.03?'no':roll<.06?'unsure':'yes',bleeding:pick(['yes','no','no','no','no']),by:'person',at:new Date().toISOString()}),
   5+Math.floor(Math.random()*95),pick(['Blue gate beside the pharmacy (demo)','Opposite the petrol pump (demo)','Second floor, white building (demo)',null]),
   kind==='crash'?pick([['crash'],['crash'],['crash','trapped'],['crash','fire']]):[]])
 }

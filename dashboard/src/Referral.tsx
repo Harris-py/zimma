@@ -102,7 +102,7 @@ export function Replies({r,brief=false}:{r:Referral;brief?:boolean}){
     ['Family told and agrees',r.familyAgrees===undefined?undefined:r.familyAgrees?t('Yes'):t('No')],['Escort',r.escort&&t(escorts[r.escort])],['Outcome note',r.outcome]] as const).filter(([,v])=>v)
   return <div className="stack tight">
     <div className="row between"><small><bdi>{r.code}</bdi> · {hm(r.at)}</small><span className={'badge '+({open:'warn',accepted:'safe',departed:'moving',arrived:'safe',escalated:'help',cancelled:''})[r.status]}>{words(r.status)}</span></div>
-    {!brief&&<><Needs list={r.needs}/><PatientLine r={r}/></>}
+    {!brief&&<div className="asked-for"><Needs list={r.needs}/><PatientLine r={r}/></div>}
     {r.note&&<p className="quote" dir="auto">{r.note}</p>}
     {r.confirmedBy&&<div className="row"><Check/>{t('Yes from {x}',{x:r.confirmedBy})}{r.etaMin!=null&&<b> · {t('about {n} min',{n:r.etaMin})}</b>}</div>}
     {r.direction==='out'&&<div className="replies">{r.targets?.length?r.targets.map(x=>{const [Icon,tone]=replyLook[x.reply]??replyLook.pending;return <div key={x.hospitalId} className={'reply '+tone}>
@@ -121,14 +121,13 @@ export function Departure({r,e,origin}:{r?:Referral;e?:Emergency;origin:Point}){
   if(r&&finished(r))return null
   if(e?.status==='to_hospital'||r?.status==='departed'){
     const h=s.hospitals.find(h=>h.id===e?.hospital?.id||h.id===r?.goingTo||h.name===r?.goingTo)
-    return h?<div className="stack tight"><b dir="auto">{demoName(h.name)}</b><MapsLink primary={!!e} point={h}/></div>:<p>{t('On the way to hospital')}</p>
+    return h?<MapsLink primary={!!e} point={h}/>:<p>{t('On the way to hospital')}</p>
   }
   const yes=dest&&dest.id===accepted
-  return <div className="stack tight">
-    <button className={'primary next-action'+(yes||!e?'':' quiet')} disabled={busy} onClick={()=>send(path,{hospitalId:dest?.id})}><ArrowRight className="flip"/><span>{t('Leave now')}<small dir="auto">{dest?demoName(dest.name)+' · '+t('{n} km',{n:km(origin,dest).toFixed(1)}):t('Nearest open hospital')}</small></span></button>
-    {options.length>1&&<label>{t('Go somewhere else')}<select value={dest?.id??''} onChange={ev=>set(ev.target.value)}>
-      {options.map(h=><option key={h.id} value={h.id}>{demoName(h.name)} · {h.id===accepted?t('Said yes'):t('Always open for emergencies')} · {t('{n} km',{n:km(origin,h).toFixed(1)})}</option>)}
-    </select></label>}
+  const said=(h:Hospital)=>demoName(h.name)+' · '+(h.id===accepted?t('Said yes'):t('Always open for emergencies'))+' · '+t('{n} km',{n:km(origin,h).toFixed(1)})
+  return <div className="leave">
+    {options.length>1?<label><span>{t('Go to')}</span><select value={dest?.id??''} onChange={ev=>set(ev.target.value)}>{options.map(h=><option key={h.id} value={h.id}>{said(h)}</option>)}</select></label>:<b dir="auto">{dest?said(dest):t('Nearest open hospital')}</b>}
+    <button className={yes||!e?'primary':''} disabled={busy} onClick={()=>send(path,{hospitalId:dest?.id})}>{t('Leave now')}<ArrowRight className="flip"/></button>
     {!yes&&<small>{t('You can leave without an answer.')}</small>}
   </div>
 }
