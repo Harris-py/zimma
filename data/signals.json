@@ -1,0 +1,294 @@
+{
+"source": "OpenStreetMap contributors, ODbL. Signal places only. May be incomplete.",
+"junctions": [
+{
+"id": "osm-n60786564",
+"lat": 31.591359,
+"lng": 74.305784,
+"name": "Azadi Chowk"
+},
+{
+"id": "osm-n86079739",
+"lat": 31.588714,
+"lng": 74.306734,
+"name": "Yadgar Chowk"
+},
+{
+"id": "osm-n86104395",
+"lat": 31.50643,
+"lng": 74.378491
+},
+{
+"id": "osm-n126141561",
+"lat": 31.469477,
+"lng": 74.298975,
+"name": "Allah Hoo Chowk"
+},
+{
+"id": "osm-n162443425",
+"lat": 31.510018,
+"lng": 74.34061,
+"name": "Liberty Chowk"
+},
+{
+"id": "osm-n257576007",
+"lat": 31.47163,
+"lng": 74.299092,
+"name": "Bhulla Chowk"
+},
+{
+"id": "osm-n271859764",
+"lat": 31.467035,
+"lng": 74.396429
+},
+{
+"id": "osm-n272424182",
+"lat": 31.569856,
+"lng": 74.311932,
+"name": "King Edward's Square"
+},
+{
+"id": "osm-n301754522",
+"lat": 31.471325,
+"lng": 74.27778,
+"name": "AQ Khan Chowk"
+},
+{
+"id": "osm-n303542027",
+"lat": 31.531933,
+"lng": 74.287252,
+"name": "Yateem Khana Chowk"
+},
+{
+"id": "osm-n303559840",
+"lat": 31.509963,
+"lng": 74.301284,
+"name": "Bhekewal Morr"
+},
+{
+"id": "osm-n303566981",
+"lat": 31.518761,
+"lng": 74.291797,
+"name": "Millad Chowk"
+},
+{
+"id": "osm-n303574798",
+"lat": 31.585968,
+"lng": 74.306312,
+"name": "Taxali Chowk"
+},
+{
+"id": "osm-n303578121",
+"lat": 31.578973,
+"lng": 74.331585,
+"name": "Chowk Shaheed Ganj"
+},
+{
+"id": "osm-n303843951",
+"lat": 31.529987,
+"lng": 74.376579,
+"name": "Aziz Bhatti Shaheed Chowk"
+},
+{
+"id": "osm-n567071509",
+"lat": 31.467364,
+"lng": 74.307277
+},
+{
+"id": "osm-n582609494",
+"lat": 31.469728,
+"lng": 74.272932,
+"name": "Khokhar Chowk"
+},
+{
+"id": "osm-n582609805",
+"lat": 31.471285,
+"lng": 74.303012,
+"name": "Showq Chowk"
+},
+{
+"id": "osm-n626369694",
+"lat": 31.529889,
+"lng": 74.379464,
+"name": "Afshaan Chowk"
+},
+{
+"id": "osm-n626369746",
+"lat": 31.55,
+"lng": 74.379957,
+"name": "Saddar Roundabout"
+},
+{
+"id": "osm-n626538036",
+"lat": 31.56892,
+"lng": 74.307084,
+"name": "Patras Bukhari Chowk"
+},
+{
+"id": "osm-n626538042",
+"lat": 31.568173,
+"lng": 74.310049,
+"name": "Anarkali Chowk"
+},
+{
+"id": "osm-n626538084",
+"lat": 31.585477,
+"lng": 74.296885,
+"name": "Aftab Chowk"
+},
+{
+"id": "osm-n639147735",
+"lat": 31.474857,
+"lng": 74.377677
+},
+{
+"id": "osm-n639575953",
+"lat": 31.549147,
+"lng": 74.315107,
+"name": "Qurtaba Chowk"
+},
+{
+"id": "osm-n639623500",
+"lat": 31.564618,
+"lng": 74.344303,
+"name": "Chowk Garhi Shahu"
+},
+{
+"id": "osm-n643129950",
+"lat": 31.467585,
+"lng": 74.380808
+},
+{
+"id": "osm-n652495608",
+"lat": 31.554299,
+"lng": 74.335763
+},
+{
+"id": "osm-n1264426054",
+"lat": 31.471919,
+"lng": 74.247131
+},
+{
+"id": "osm-n1328229475",
+"lat": 31.530807,
+"lng": 74.297625,
+"name": "Pakki Thatti Chowk"
+},
+{
+"id": "osm-n1882951091",
+"lat": 31.569475,
+"lng": 74.328352,
+"name": "Qilla Gujjar Singh Chowk"
+},
+{
+"id": "osm-n1884436537",
+"lat": 31.548433,
+"lng": 74.383032,
+"name": "Chowk Lunian Mandi"
+},
+{
+"id": "osm-n1886594446",
+"lat": 31.585676,
+"lng": 74.330457,
+"name": "Misri Shah Chowk"
+},
+{
+"id": "osm-n2401670588",
+"lat": 31.55402,
+"lng": 74.304394,
+"name": "Chauburji Chowk"
+},
+{
+"id": "osm-n2403416437",
+"lat": 31.523979,
+"lng": 74.282989,
+"name": "Fawara Chowk"
+},
+{
+"id": "osm-n2405265361",
+"lat": 31.529809,
+"lng": 74.38225,
+"name": "Mahfooz Chowk"
+},
+{
+"id": "osm-n2430950516",
+"lat": 31.541737,
+"lng": 74.426045
+},
+{
+"id": "osm-n2433706598",
+"lat": 31.451123,
+"lng": 74.20916
+},
+{
+"id": "osm-n2916648037",
+"lat": 31.587082,
+"lng": 74.306818
+},
+{
+"id": "osm-n2944220324",
+"lat": 31.521974,
+"lng": 74.379133,
+"name": "Girja Chowk"
+},
+{
+"id": "osm-n2953190101",
+"lat": 31.562004,
+"lng": 74.319304,
+"name": "Regal Chowk"
+},
+{
+"id": "osm-n3057841779",
+"lat": 31.496147,
+"lng": 74.264083,
+"name": "Multan Chungi"
+},
+{
+"id": "osm-n3224324964",
+"lat": 31.483951,
+"lng": 74.386149,
+"name": "Ghazi Chowk"
+},
+{
+"id": "osm-n3275898614",
+"lat": 31.541666,
+"lng": 74.287638,
+"name": "Chowk Nonarian"
+},
+{
+"id": "osm-n3536220946",
+"lat": 31.525641,
+"lng": 74.283657,
+"name": "Scheme Morr"
+},
+{
+"id": "osm-n5667289599",
+"lat": 31.528233,
+"lng": 74.323836,
+"name": "shiraazi road"
+},
+{
+"id": "osm-n5751065783",
+"lat": 31.575536,
+"lng": 74.328805,
+"name": "Dalgiran Chowk"
+},
+{
+"id": "osm-n5847104120",
+"lat": 31.559589,
+"lng": 74.324507,
+"name": "Charing Cross"
+},
+{
+"id": "osm-n6489493581",
+"lat": 31.577693,
+"lng": 74.334189,
+"name": "Zafar Shaheed Chowk"
+},
+{
+"id": "osm-n6805505534",
+"lat": 31.470509,
+"lng": 74.241206
+}
+]
+}

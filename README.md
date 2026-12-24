@@ -11,6 +11,8 @@
 
 In February 2026, Punjab's Rescue 1122 handled [187,761 emergencies](https://tribune.com.pk/story/2595489/410-killed-in-punjab-road-crashes-in-feb). About two-thirds were medical, and 37,938 were road crashes.
 
+In 2025, Rescue 1122 also moved about 157,000 patients **from one hospital to another**, about [432 every day](https://www.rescue.gov.pk/Downloads/Annual%20Report%202025.pdf).
+
 Two things can go wrong:
 
 - **Nobody calls.** Someone who is alone and unconscious can't ask for help.
@@ -45,7 +47,7 @@ flowchart LR
 
 **2. Nobody has to replace their app.** Through [connectors](docs/CONNECTORS.md), other emergency apps, ambulance services and hospitals could share one emergency with Zimma and get updates back.
 
-**3. It's honest about who is watching.** The app will show "Network on" only while a real person is on duty nearby.
+**3. It's honest about who is watching.** The app shows "Network on" only while a real person is on duty nearby.
 
 Some of the pieces already exist. Punjab's [Public Safety app](https://play.google.com/store/apps/details?id=com.psca.ppic3.publicsafety&hl=en) offers emergency alerts, and a [referral app in Khyber Pakhtunkhwa](https://play.google.com/store/apps/details?id=com.techtrack.referral) connects hospitals. Our aim is to **connect the steps between them**.
 
@@ -53,26 +55,29 @@ Some of the pieces already exist. Punjab's [Public Safety app](https://play.goog
 
 | Part | Status |
 |---|---|
-| Database rules | **Working:** 63 checks pass on a local test database |
-| Android and iPhone app | Planned, not built yet |
-| Live dashboard | Planned, not built yet |
-| Protected reserve | Designed, not built yet |
-| Connectors | Designed, not built yet |
+| Server and shared record | **Working** on a laptop, with live updates to every screen |
+| Phone app (Expo) | **Built.** Runs in a browser; testing on real Android and iPhone is next |
+| Control room, ambulance and hospital screens | **Working**, in English and Urdu |
+| Protected reserve | **Working:** others see only "Can be asked" or "Call first" |
+| Connectors | **Working** with our own demo partner, both ways. No real organisation is connected |
+| Signals for ambulances | **Simulation only.** No real signal is changed |
+| SMS | Built, not yet tested with a real SIM |
 
 The checks cover cases such as:
 
-- Two ambulances can't take the same patient.
+- Two ambulances can't take the same patient, even when both tap at the same moment.
 - Two people injured in one crash can each get their own ambulance.
 - Two phones in the same crash create one emergency, not two.
-- Hospitals can't see each other's refusals.
-- Strangers can't see where the emergency is.
+- Hospitals can't see each other's bed numbers, private rules or refusals.
+- If the server is killed in the middle of 100 alerts, no confirmed alert is lost.
+- If a partner's system is off for a while, it catches up and nothing arrives twice.
 
-In the demo, all patients, ambulances and hospitals will be invented.
+All patients, ambulances and hospital figures in the demo are invented. Hospital names carry "(demo)".
 
 ## How AI is used
 
 - **On the phone, without internet:** simple rules use the motion sensors to decide when to ask, "Are you OK?"
-- **Planned:** reading a printed medical report to fill in a medical card. The person confirms every detail.
+- **Built, not yet tested on a phone:** reading a printed medical report to fill in a medical card. The person confirms every detail.
 - **Never:** AI doesn't decide who gets help, how badly someone is hurt or which hospital they go to.
 
 Claude, GPT and Gemini also helped us with research, planning and code. The team is responsible for checking the work.
@@ -84,31 +89,45 @@ Claude, GPT and Gemini also helped us with research, planning and code. The team
 - In the first version, fall and crash detection works only while the app is open.
 - It can't create ambulances or beds that don't exist.
 
-## Try the database checks
+## Run the demo
 
-You need [Node.js](https://nodejs.org).
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 git clone https://github.com/Harris-py/zimma.git
 cd zimma
 npm install
-npm test
+for d in server dashboard partner-demo app; do (cd $d && npm install); done
+node demo.mjs            # add --lan so phones on the same Wi-Fi can join
+```
+
+Open http://localhost:5173 and sign in as `control`, `amb1` or `hosp1` with the PIN `demo`. The phone app's steps are in [`app/NOTES.md`](app/NOTES.md).
+
+To run the checks:
+
+```bash
+npm test                 # database rules
+(cd server && npm test)  # server
+node test/rescue.mjs     # one full rescue, start to finish
+node test/break.mjs      # things going wrong
 ```
 
 ## What's in this repo
 
 | Folder | What it holds |
 |---|---|
+| [`app/`](app/) | The phone app |
+| [`dashboard/`](dashboard/) | Control room, ambulance, hospital, oversight and signal screens |
+| [`server/`](server/) | The server and live updates |
 | [`db/`](db/) | The database rules and their checks |
-| [`app/`](app/) | The phone app (coming next) |
-| [`dashboard/`](dashboard/) | The live screens (coming next) |
-| [`docs/BUILD.md`](docs/BUILD.md) | How we're building it for Android and iPhone |
+| [`partner-demo/`](partner-demo/) | A pretend outside system, to show the connectors |
+| [`shared/`](shared/) | The agreed messages between all parts |
+| [`data/open/`](data/open/) | Open map data and published counts, each with its source and licence |
 | [`docs/CONNECTORS.md`](docs/CONNECTORS.md) | How other apps could connect |
 
 ## What's next
 
-1. The Help button and live map
-2. Ambulance and hospital accept, with the protected reserve
-3. The drop test and Urdu alarm
-4. The first connector, using a demo partner app
-5. After the hackathon: a supervised trial with one hospital that runs its own ambulances
+1. Test on real Android phones and iPhones, including the drop test
+2. Test the SMS path with a real SIM
+3. Have fluent Urdu speakers check every sentence
+4. After the hackathon: a supervised trial with one hospital that runs its own ambulances

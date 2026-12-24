@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Dispatch</title>
+<style>
+  body { margin:0; background:#c0c0c0; color:#000; font:12px Tahoma, Verdana, sans-serif; padding-bottom:28px; }
+  .title { background:#000080; color:#fff; font-weight:bold; padding:3px 6px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .title span:last-child { background:#ffffe1; color:#000; padding:0 6px; }
+  .wrap { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:6px; padding:6px; }
+  @media (max-width:860px) { .wrap { grid-template-columns:minmax(0,1fr); } }
+  fieldset { border:2px groove #fff; margin:0 0 6px; padding:6px; min-width:0; }
+  legend { font-weight:bold; }
+  .scroll { overflow:auto; background:#fff; border:2px inset #fff; max-height:52vh; }
+  table { border-collapse:collapse; width:100%; }
+  th { background:#d4d0c8; border:1px outset #fff; text-align:left; padding:2px 5px; position:sticky; top:0; }
+  td { border:1px solid #ccc; padding:2px 5px; vertical-align:top; }
+  #jobs tbody tr { cursor:pointer; }
+  tr.sel td { background:#000080; color:#fff; }
+  .tag { border:1px solid currentColor; padding:0 3px; font-weight:bold; font-size:10px; white-space:nowrap; }
+  button, select, input { font:12px Tahoma, Verdana, sans-serif; }
+  button { background:#d4d0c8; border:2px outset #fff; padding:2px 10px; }
+  button:active { border-style:inset; }
+  button:disabled { color:#777; }
+  .bar { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  form label { display:block; margin-bottom:5px; }
+  form select, form input[type=text], form input[type=number] { width:100%; box-sizing:border-box; border:2px inset #fff; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:3px 8px; margin:0 0 6px; }
+  dt { font-weight:bold; } dd { margin:0; }
+  .msg { background:#ffffe1; border:1px solid #000; padding:4px 6px; margin:6px 6px 0; }
+  .keys { position:fixed; left:0; right:0; bottom:0; background:#d4d0c8; border-top:2px groove #fff; padding:4px 8px; display:flex; gap:14px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="title"><span>DEMO DISPATCH v3.2 - Control Desk</span><span>Invented demo system. Not a real service.</span></div>
+<div class="msg" id="msg" role="status" hidden></div>
+<div class="wrap">
+  <main>
+    <fieldset><legend>Job list</legend>
+      <div class="scroll"><table id="jobs">
+        <thead><tr><th>job_no</th><th>complaint</th><th>place / grid</th><th>cas.</th><th>job_state</th><th>vehicle_code</th><th>remarks</th></tr></thead>
+        <tbody><tr><td colspan="7">Loading...</td></tr></tbody>
+      </table></div>
+      <div class="bar">
+        <span>Selected: <b id="picked">none</b></span>
+        <label>Vehicle <select id="pickVehicle"></select></label>
+        <button id="bSend" disabled>Send vehicle (F4)</button>
+        <button id="bScene" disabled>On scene (F6)</button>
+        <button id="bDone" disabled>Job done (F8)</button>
+      </div>
+    </fieldset>
+    <fieldset><legend>Vehicles</legend>
+      <div class="scroll"><table id="vehicles">
+        <thead><tr><th>vehicle_code</th><th>state</th><th>job_no</th><th>grid_lat</th><th>grid_lon</th></tr></thead>
+        <tbody><tr><td colspan="5">Loading...</td></tr></tbody>
+      </table></div>
+    </fieldset>
+  </main>
+  <aside>
+    <fieldset><legend>New job (F2)</legend>
+      <form id="form">
+        <label>Complaint <select name="complaint" required></select></label>
+        <label>Place <select name="spot" required></select></label>
+        <label>Casualties <input type="number" name="casualties" value="1" min="1" max="50" required></label>
+        <label>Remarks <input type="text" name="remarks" maxlength="200"></label>
+        <label><input type="checkbox" name="share" checked> Caller agrees: share with Zimma</label>
+        <button>Enter job</button>
+      </form>
+    </fieldset>
+    <fieldset><legend>Zimma connection</legend>
+      <dl>
+        <dt>Connected</dt><dd id="cState">Loading...</dd>
+        <dt>Last message</dt><dd id="cLast">-</dd>
+        <dt>Waiting to send</dt><dd id="cWait">-</dd>
+        <dt>Not sent</dt><dd id="cFail">-</dd>
+        <dt>Feed position</dt><dd id="cPos">-</dd>
+        <dt>Problem</dt><dd id="cProblem">-</dd>
+      </dl>
+      <button id="bLink" disabled>Go offline (F9)</button>
+    </fieldset>
+  </aside>
+</div>
+<div class="keys"><span><b>F2</b> New job</span><span><b>Up/Down</b> Select</span><span><b>F4</b> Send vehicle</span><span><b>F6</b> On scene</span><span><b>F8</b> Job done</span><span><b>F9</b> Offline/Online</span></div>
+<script>
+const $ = id => document.getElementById(id);
+let state = null, sel = null;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+function say(text) { $('msg').textContent = text; $('msg').hidden = !text; }
+function rows(table, list, empty, make) {
+  const body = $(table).tBodies[0], cols = $(table).tHead.rows[0].cells.length;
+  if (!list.length) { const tr = el('tr'), td = el('td', empty); td.colSpan = cols; tr.append(td); return body.replaceChildren(tr); }
+  body.replaceChildren(...list.map(make));
+}
+const tr = cells => { const r = el('tr'); for (const c of cells) { const td = el('td'); td.append(...[].concat(c)); r.append(td); } return r; };
+function options(select, list, first) {
+  if (select.dataset.v === JSON.stringify(list)) return;
+  const old = select.value; select.dataset.v = JSON.stringify(list);
+  select.replaceChildren(...(first ? [new Option(first, '')] : []), ...list.map(x => new Option(x)));
+  if (list.includes(old)) select.value = old;
+}
+function render() {
+  const { jobs, vehicles, link } = state;
+  options($('form').complaint, state.complaints, '- choose -');
+  options($('form').spot, state.spots, '- choose -');
+  options($('pickVehicle'), vehicles.filter(v => v.vehicle_state === 'FREE').map(v => v.vehicle_code));
+  if (!jobs.some(j => j.job_no === sel)) sel = null;
+  rows('jobs', jobs, 'No jobs yet. Press F2 to enter one.', j => {
+    const place = (j.place_name || j.grid_lat.toFixed(4) + ', ' + j.grid_lon.toFixed(4)) + (j.grid_exact ? '' : ' (area only, about 1 km)');
+    const no = [el('b', j.job_no)];
+    if (j.origin === 'ZIMMA') no.push(' ', el('span', 'FROM ZIMMA', 'tag'));
+    if (j.sim) no.push(' ', el('span', 'SIMULATED', 'tag'));
+    const notes = [j.patient_info, j.remarks, j.zimma_note, j.zimma_code ? 'Zimma ref ' + j.zimma_code : '',
+      j.origin === 'DESK' && !j.share ? 'Not shared' : ''].filter(Boolean).join(' | ');
+    const r = tr([no, j.complaint, place, String(j.casualties), j.job_state, j.vehicle_code || '-', notes]);
+    if (j.job_no === sel) r.className = 'sel';
+    r.onclick = () => { sel = j.job_no; say(''); render(); };
+    return r;
+  });
+  rows('vehicles', vehicles, 'No vehicles.', v => tr([v.vehicle_code, v.vehicle_state, v.job_no || '-', v.grid_lat.toFixed(5), v.grid_lon.toFixed(5)]));
+  const j = jobs.find(x => x.job_no === sel);
+  $('picked').textContent = sel || 'none';
+  $('bSend').disabled = !(j && j.job_state === 'NEW' && !j.vehicle_code && !j.taken && $('pickVehicle').value);
+  $('bScene').disabled = !(j && j.job_state === 'ASSIGNED' && j.vehicle_code);
+  $('bDone').disabled = !(j && j.job_state !== 'DONE' && !(j.share && j.vehicle_code && j.job_state !== 'ON SCENE'));
+  $('cState').textContent = !link.online ? 'NO - switched offline' : link.connected ? 'YES' : 'NO - trying';
+  $('cLast').textContent = link.lastMessage ? new Date(link.lastMessage).toLocaleTimeString() : 'none yet';
+  $('cWait').textContent = link.waiting;
+  $('cFail').textContent = link.failed;
+  $('cPos').textContent = link.cursor;
+  $('cProblem').textContent = link.problem || 'none';
+  $('bLink').disabled = false;
+  $('bLink').textContent = (link.online ? 'Go offline' : 'Go online') + ' (F9)';
+}
+let loading = false, again = false;
+async function load() {
+  if (loading) { again = true; return; }
+  loading = true;
+  try { state = await (await fetch('/api/state')).json(); render(); }
+  catch { say('This desk has stopped. Start it again with npm start.'); }
+  loading = false;
+  if (again) { again = false; load(); }
+}
+async function act(path, body) {
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await r.json();
+    say(r.ok ? '' : out.error);
+    await load();
+    return r.ok;
+  } catch { say('This desk has stopped. Nothing was saved.'); return false; }
+}
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f));
+  if (await act('/api/jobs', { ...data, share: f.share.checked })) { f.reset(); sel = state.jobs[0]?.job_no ?? null; render(); }
+};
+$('bSend').onclick = () => act('/api/send', { job_no: sel, vehicle_code: $('pickVehicle').value });
+$('bScene').onclick = () => act('/api/onscene', { job_no: sel });
+$('bDone').onclick = () => act('/api/done', { job_no: sel });
+$('bLink').onclick = () => act('/api/online', { on: !state.link.online });
+addEventListener('keydown', e => {
+  const key = { F4: 'bSend', F6: 'bScene', F8: 'bDone', F9: 'bLink' }[e.key];
+  if (key) { e.preventDefault(); $(key).click(); }
+  else if (e.key === 'F2') { e.preventDefault(); $('form').complaint.focus(); }
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && state?.jobs.length && !/^(INPUT|SELECT)$/.test(e.target.tagName)) {
+    e.preventDefault();
+    const i = state.jobs.findIndex(j => j.job_no === sel);
+    sel = state.jobs[Math.max(0, Math.min(state.jobs.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].job_no;
+    render();
+  }
+});
+const stream = new EventSource('/events');
+stream.onmessage = () => { if ($('msg').textContent.startsWith('This desk')) say(''); load(); };
+stream.onerror = () => say('This desk has stopped or is restarting. Waiting...');
+</script>
+</body>
+</html>

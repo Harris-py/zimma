@@ -1,0 +1,223 @@
+{
+ "source": "OpenStreetMap contributors, ODbL. Names and places only. No phone numbers, services or vacancy.",
+ "hospitals": [
+  {
+   "id": "osm-w1576382923",
+   "name": "Aadil Hospital",
+   "lat": 31.4891,
+   "lng": 74.3803
+  },
+  {
+   "id": "osm-n5255279615",
+   "name": "Arif Children Hospital",
+   "lat": 31.57777,
+   "lng": 74.38139
+  },
+  {
+   "id": "osm-w444999921",
+   "name": "Bahria International Hospital",
+   "lat": 31.38769,
+   "lng": 74.18782
+  },
+  {
+   "id": "osm-n5255424740",
+   "name": "CMH Lahore",
+   "lat": 31.53916,
+   "lng": 74.37117
+  },
+  {
+   "id": "osm-w1564503959",
+   "name": "Cavalry Hospital",
+   "lat": 31.50193,
+   "lng": 74.36278
+  },
+  {
+   "id": "osm-n5259837119",
+   "name": "Defence National Hospital",
+   "lat": 31.55424,
+   "lng": 74.35731
+  },
+  {
+   "id": "osm-w152214521",
+   "name": "Doctors Hospital",
+   "lat": 31.47945,
+   "lng": 74.28009
+  },
+  {
+   "id": "osm-n14000936501",
+   "name": "Evercare Hospital",
+   "lat": 31.43702,
+   "lng": 74.28093
+  },
+  {
+   "id": "osm-n4387273191",
+   "name": "Farooq Hospital",
+   "lat": 31.46539,
+   "lng": 74.23577
+  },
+  {
+   "id": "osm-n5253925865",
+   "name": "Fatima Memorial Hospital",
+   "lat": 31.53562,
+   "lng": 74.32798
+  },
+  {
+   "id": "osm-n3228646369",
+   "name": "Fauji Foundation Hospital",
+   "lat": 31.5001,
+   "lng": 74.39492
+  },
+  {
+   "id": "osm-w761860753",
+   "name": "Government Nawaz Sharif Hospital",
+   "lat": 31.57386,
+   "lng": 74.32964
+  },
+  {
+   "id": "osm-w383245067",
+   "name": "Gulab Devi Memorial Hospital",
+   "lat": 31.48215,
+   "lng": 74.3439
+  },
+  {
+   "id": "osm-n5255279603",
+   "name": "Hameed Latif Hospital",
+   "lat": 31.51187,
+   "lng": 74.32756
+  },
+  {
+   "id": "osm-n5255562363",
+   "name": "Hameed Latif Hospital Misri Shah Branch",
+   "lat": 31.58555,
+   "lng": 74.33782
+  },
+  {
+   "id": "osm-n3237660889",
+   "name": "Ittefaq Hospital",
+   "lat": 31.47567,
+   "lng": 74.33751
+  },
+  {
+   "id": "osm-w996202526",
+   "name": "Jinnah Hospital Lahore",
+   "lat": 31.48445,
+   "lng": 74.29702
+  },
+  {
+   "id": "osm-w319648873",
+   "name": "Lady Aitchison Hospital",
+   "lat": 31.57379,
+   "lng": 74.31549
+  },
+  {
+   "id": "osm-w151735321",
+   "name": "Lahore General Hospital",
+   "lat": 31.45544,
+   "lng": 74.3501
+  },
+  {
+   "id": "osm-w151736920",
+   "name": "Mayo Hospital",
+   "lat": 31.57114,
+   "lng": 74.31539
+  },
+  {
+   "id": "osm-n5259593880",
+   "name": "Mian Muhammad Nawaz Sharif Hospital",
+   "lat": 31.58459,
+   "lng": 74.32699
+  },
+  {
+   "id": "osm-w762987125",
+   "name": "Mian Munshi Hospital Lahore",
+   "lat": 31.57635,
+   "lng": 74.28765
+  },
+  {
+   "id": "osm-n5259958810",
+   "name": "Mumtaz Bakhtawar Memorial Hospital",
+   "lat": 31.49436,
+   "lng": 74.27928
+  },
+  {
+   "id": "osm-n5254181760",
+   "name": "Omar Hospital",
+   "lat": 31.53708,
+   "lng": 74.33806
+  },
+  {
+   "id": "osm-n4399541791",
+   "name": "Rasheed Hospital",
+   "lat": 31.50038,
+   "lng": 74.31923
+  },
+  {
+   "id": "osm-n5255745910",
+   "name": "Samanabad Hospital",
+   "lat": 31.54102,
+   "lng": 74.30242
+  },
+  {
+   "id": "osm-w152319376",
+   "name": "Services Hospital",
+   "lat": 31.53939,
+   "lng": 74.33404
+  },
+  {
+   "id": "osm-w230676451",
+   "name": "Shaikh Zayed Medical Complex",
+   "lat": 31.50911,
+   "lng": 74.309
+  },
+  {
+   "id": "osm-w152215400",
+   "name": "Shalimar Hospital",
+   "lat": 31.57524,
+   "lng": 74.37982
+  },
+  {
+   "id": "osm-w164230651",
+   "name": "Shaukat Khanum Memorial Cancer Hospital & Research Center",
+   "lat": 31.44831,
+   "lng": 74.27184
+  },
+  {
+   "id": "osm-n674141730",
+   "name": "Social Security Hospital",
+   "lat": 31.49678,
+   "lng": 74.26318
+  },
+  {
+   "id": "osm-n5255279607",
+   "name": "Surgimed Hospital Lahore",
+   "lat": 31.53809,
+   "lng": 74.35127
+  },
+  {
+   "id": "osm-n563684371",
+   "name": "United Christian Hospital",
+   "lat": 31.50868,
+   "lng": 74.34049
+  },
+  {
+   "id": "osm-n8597534130",
+   "name": "University of Lahore Teaching Hospital",
+   "lat": 31.40273,
+   "lng": 74.2326
+  },
+  {
+   "id": "osm-w363559899",
+   "name": "WAPDA Hospital",
+   "lat": 31.52382,
+   "lng": 74.32281
+  }
+ ],
+ "bloodBanks": [
+  {
+   "id": "osm-w706568997",
+   "name": "Blood Bank (General Hospital)",
+   "lat": 31.45613,
+   "lng": 74.35049
+  }
+ ]
+}

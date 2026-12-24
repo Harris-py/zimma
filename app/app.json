@@ -1,0 +1,21 @@
+{
+ "expo":{
+ "name":"Zimma","slug":"zimma-phone","scheme":"zimma","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light",
+ "ios":{"bundleIdentifier":"pk.zimma.phone","infoPlist":{
+ "NSLocationWhenInUseUsageDescription":"Show where help is needed and find nearby hospitals.",
+ "NSCameraUsageDescription":"Share emergency photos while Zimma is open.",
+ "NSMicrophoneUsageDescription":"Share a ten-second voice note with responders.",
+ "NSMotionUsageDescription":"Check for a fall or crash while Zimma is open.",
+ "NSLocalNetworkUsageDescription":"Connect to the Zimma demo server on this network.",
+ "NSAppTransportSecurity":{"NSAllowsLocalNetworking":true},
+ "ITSAppUsesNonExemptEncryption":false
+ }},
+ "android":{"package":"pk.zimma.phone","permissions":["ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","ACCESS_BACKGROUND_LOCATION","FOREGROUND_SERVICE","FOREGROUND_SERVICE_LOCATION","VIBRATE","POST_NOTIFICATIONS","CAMERA","RECORD_AUDIO","INTERNET"]},
+ "plugins":["expo-router","expo-font","expo-secure-store","expo-notifications",
+ ["expo-build-properties",{"android":{"usesCleartextTraffic":true}}],
+ ["expo-location",{"isAndroidBackgroundLocationEnabled":true,"isAndroidForegroundServiceEnabled":true,"locationWhenInUsePermission":"Show where help is needed and find nearby hospitals."}],
+ ["expo-camera",{"cameraPermission":"Share emergency photos while Zimma is open.","recordAudioAndroid":false}],
+ ["expo-audio",{"microphonePermission":"Share a ten-second voice note with responders.","enableBackgroundPlayback":false,"enableBackgroundRecording":false}],
+ ["expo-image-picker",{"photosPermission":"Choose a photo of a medical report to fill your card.","cameraPermission":"Share emergency photos while Zimma is open.","microphonePermission":"Share a ten-second voice note with responders."}],
+ ["expo-sensors",{"motionPermission":"Check for a fall or crash while Zimma is open."}]]
+ }}

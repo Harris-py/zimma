@@ -1,0 +1,54 @@
+// What the phone shows and says for "seen", condition answers, ring, question cards and the place. No screen code here.
+import type {Card,Emergency,YesNo} from '../../shared/types'
+import {closed,type Danger,type Pending} from './domain'
+import type {Key} from './words'
+
+export type Question='awake'|'breathing'|'bleeding'
+export const questions=[{id:'awake',text:'Awake?'},{id:'breathing',text:'Breathing normally?'},{id:'bleeding',text:'Heavy bleeding?'}] as const
+export const cards={safe_to_talk:'Is it safe to talk?',see_ambulance:'Can you see the ambulance?',someone_with_you:'Is someone with you?',
+ inside_building:'Are you inside a building?',meet_at_road:'Can someone meet the ambulance at the road?'} as const satisfies Record<Card,string>
+export const choices={yes:'Yes',no:'No',unsure:'Not sure'} as const satisfies Record<YesNo,string>
+
+// Only while help is really asked for: not during the countdown and not after it is closed.
+export const live=(e?:Emergency):e is Emergency=>!!e&&!closed(e)&&e.status!=='checking'
+export function nextQuestion(p:Pending,e?:Emergency){
+ if(p.skipped)return
+ return questions.find(q=>!p.given?.[q.id]&&!e?.answers?.[q.id])
+}
+// "Is it safe to talk?" comes first, then the newest card.
+export function nextCard(p:Pending,e?:Emergency){
+ if(!live(e))return
+ const open=(e.prompts??[]).filter(c=>cards[c.card]&&!c.answer&&!p.replies?.[c.id])
+ return open.find(c=>c.card==='safe_to_talk')??open.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]
+}
+// Once it is not safe to make noise, the phone stays silent until this emergency ends or they turn sound back on.
+export const silent=(p:Pending,e?:Emergency)=>!p.noisy&&(!!p.silent||!!e?.prompts?.some(c=>c.card==='safe_to_talk'&&c.answer==='no'))
+// A ring that should be going on now. `offset` is server clock minus phone clock.
+export function ringing(e:Emergency|undefined,now:number,offset=0){
+ if(!live(e)||!e.ring||e.ring.refused)return
+ const left=Date.parse(e.ring.until)-now-offset
+ // A stale clock can otherwise replay a cached ring for hours after a restart.
+ return left>0&&left<=61000?{until:e.ring.until,left:Math.min(60000,left)}:undefined
+}
+export function place(landmark:string,floor:string){
+ return [landmark,floor].map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).join(', ')
+}
+export const battery=(level:number)=>level>=0&&level<=1?Math.round(level*100):undefined
+
+export interface Now{base:string;loading:boolean;online:boolean;networkOn?:boolean;watch:string;location:string}
+export function statusLine({base,loading,online,networkOn,watch,location}:Now){
+ const guard:Key=watch==='Off'?'Protection off.':watch.startsWith('On')?'Protection on.':watch==='Waiting for speed'?'Protection is waiting for speed.':
+  watch==='No readings'?'Protection has no motion readings.':watch==='Starting'?'Protection is starting.':'Protection paused.'
+ const room:Key=!base?'No server set.':loading?'Connecting.':!online?'Offline.':networkOn?'Control room reachable.':'Control room is off.'
+ const where:Key[]=location==='Location off'?['Location off.']:location==='No GPS signal'?['No GPS signal.']:location==='Location not saved'?['Location not saved.']:[]
+ const attention=!base||!loading&&!(online&&networkOn)||watch==='No readings'||!!where.length
+ return {parts:[guard,room,...where,...(watch==='On, no gyroscope'?['No gyroscope.' as const]:[])],attention,on:watch.startsWith('On')&&!attention&&!loading}
+}
+export type Stage='sent'|'seen'|'ambulance'|'hospital'
+// Four steps. Each is filled only by something the server really recorded, with the time when we have it.
+export function track(e?:Emergency):{id:Stage;done:boolean;at?:string}[]{
+ const seen=e?.seen?.controlAt??e?.seen?.unitAt??e?.times?.seen
+ return [{id:'sent',done:!!e,at:e?.at},{id:'seen',done:!!seen,at:seen},{id:'ambulance',done:!!e?.unit,at:e?.unit&&e.times?.accepted},{id:'hospital',done:!!e?.hospital,at:e?.hospital&&e.times?.hospitalYes}]
+}
+export const dangers=[['crash','Road crash','car'],['fire','Fire','fire'],['trapped','Someone trapped','trapped'],['electric','Electric shock','bolt']] as const satisfies [Danger,Key,string][]
+export const times=[['seen','Seen'],['accepted','Ambulance accepted'],['arrived','Ambulance arrived'],['hospitalYes','Hospital said yes'],['handedOver','Handed over']] as const satisfies [keyof NonNullable<Emergency['times']>,Key][]
