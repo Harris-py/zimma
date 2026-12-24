@@ -56,7 +56,7 @@ Some of the pieces already exist. Punjab's [Public Safety app](https://play.goog
 | Part | Status |
 |---|---|
 | Server and shared record | **Working** on a laptop, with live updates to every screen |
-| Phone app (Expo) | **Working on a real Android phone**, in English and Urdu. It loads for iPhone, but hasn't been tried on one yet |
+| Phone app (Expo) | **Working on a real Android phone**, in English and Urdu. The new installed Android app also watches while closed or locked, checked only on a virtual phone so far. It opens on a virtual iPhone, not yet tried on a real one |
 | Control room, ambulance and hospital screens | **Working**, in English and Urdu |
 | Protected reserve | **Working:** others see only "Can be asked" or "Call first" |
 | Connectors | **Working** with our own demo partner, both ways. No real organisation is connected |
@@ -135,7 +135,7 @@ node test/break.mjs      # things going wrong
 
 ## What's next
 
-1. Test on a real iPhone, and do a drop test and an outdoor walk
+1. Test the installed app on a real Android phone with a drop test and an outdoor walk, then a real iPhone
 2. Test the SMS path with a real SIM
 3. Have fluent Urdu speakers check every sentence
 4. After the hackathon: a supervised trial with one hospital that runs its own ambulances

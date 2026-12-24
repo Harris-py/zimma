@@ -1,6 +1,24 @@
 // Every sentence in the app. The English is the key. The Urdu is how people in Lahore speak, with common English words kept.
 export type Lang='en'|'ur'
 export const ur={
+ // Protection while the app is closed
+ 'Protection keeps watching if it is on. See Protection.':'حفاظت آن ہو تو نظر رکھتی رہتی ہے۔ «حفاظت» دیکھیں۔',
+ 'While Zimma is closed':'جب ذمہ بند ہو',
+ 'Also watching when Zimma is closed or the phone is locked.':'ذمہ بند ہو یا فون لاک ہو، تب بھی نظر رکھ رہا ہے۔',
+ 'A hard fall, then 2 seconds without moving, or a crash above 25 km/h. You have 30 seconds to answer.':'زور سے گرنا اور پھر 2 سیکنڈ نہ ہلنا، یا 25 کلومیٹر سے تیز رفتار پر ٹکر۔ جواب کے لیے 30 سیکنڈ ہیں۔',
+ 'Your phone may stop Zimma to save battery. Open Battery and choose Unrestricted.':'فون بیٹری بچانے کے لیے ذمہ کو بند کر سکتا ہے۔ Battery کھول کر Unrestricted چنیں۔',
+ 'Allow notifications and full screen, so the question shows on a locked phone.':'نوٹیفکیشن اور فل اسکرین کی اجازت دیں تاکہ لاک فون پر بھی سوال نظر آئے۔',
+ 'Allow':'اجازت دیں',
+ 'During the question the phone listens for “help”. The sound stays on this phone and is not saved.':'سوال کے دوران فون «مدد» سنتا ہے۔ آواز فون میں ہی رہتی ہے اور محفوظ نہیں ہوتی۔',
+ 'This phone cannot listen by itself. Use the buttons during the question.':'یہ فون خود نہیں سن سکتا۔ سوال کے دوران بٹن استعمال کریں۔',
+ 'This phone can listen for “help” after you add its free speech language. If Urdu is not offered, Hindi also hears “madad”. Until then, use the buttons.':'یہ فون «مدد» سن سکتا ہے، پہلے آواز کی مفت زبان شامل کریں۔ اردو نہ ہو تو ہندی بھی «مدد» سمجھتی ہے۔ تب تک بٹن استعمال کریں۔',
+ 'To listen for “help” during the question, Zimma needs the microphone. Until then, use the buttons.':'سوال کے دوران «مدد» سننے کے لیے ذمہ کو مائیک چاہیے۔ تب تک بٹن استعمال کریں۔',
+ 'This phone may be able to listen for “help”. Do not depend on it. Use the buttons.':'شاید یہ فون «مدد» سن سکے۔ اس پر بھروسہ نہ کریں، بٹن استعمال کریں۔',
+ 'Add the speech language':'آواز کی زبان شامل کریں',
+ 'Try the alarm':'الارم آزمائیں',
+ 'Try the alarm?':'الارم آزمائیں؟',
+ 'It rings in 5 seconds. Lock the phone to test it. Tap I’m OK, or help is asked for in the demo.':'5 سیکنڈ میں بجے گا۔ آزمانے کے لیے فون لاک کریں۔ «میں ٹھیک ہوں» دبائیں، ورنہ ڈیمو میں مدد مانگی جائے گی۔',
+ 'Start':'شروع کریں',
  // Home and countdown
  'No gyroscope.':'فون کا گھماؤ نہیں ناپ سکتے۔',
  'Help':'مدد','Hold for 1 second':'ایک سیکنڈ دبائیں','Help. Hold for one second, or tap to confirm.':'مدد۔ ایک سیکنڈ دبائے رکھیں، یا ایک بار دبا کر تصدیق کریں۔',

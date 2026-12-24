@@ -2,7 +2,8 @@
 import {requireOptionalNativeModule} from 'expo'
 import {File,Paths} from 'expo-file-system'
 interface Native{isSupported?:boolean;extractTextFromImage(path:string):Promise<string[]>}
-const native=requireOptionalNativeModule<Native>('ExpoTextExtractor')
+// Android: our own part, with the reader inside the app. iPhone: Apple's reader.
+const native=requireOptionalNativeModule<Native>('ZimmaGuard')??requireOptionalNativeModule<Native>('ExpoTextExtractor')
 export const canRead=!!native&&native.isSupported!==false
 export async function readText(uri:string){
  if(!native)throw Error('No text reader.')

@@ -13,6 +13,8 @@ const heads:[List|'skip',RegExp][]=[
 const doubt=/\b(no|not|nil|none|nka|nkda|never|denie[sd]|without|negative|absent|unlikely|ruled? out|r\/o|excluded?|suspected|suspicion|possible|probable|query|likely|family|father|mother|brother|sister|parents?|stopped|discontinued?|avoid|previously|resolved|unknown|if|screening|risk|pending|test|n\/a|nad)\b|\?/i
 const lab=/\b(mg\/dl|g\/dl|gm\/dl|mmol|µ?umol|miu|iu\/l|u\/l|ng\/ml|pg|fl|mm\/hr|mmhg|bpm|cells|x?10\^?\d|ref(erence)?|range|hba1c|glucose|cholesterol|creatinine|h(a)?emoglobin|wbc|rbc|platelets|urea|bilirubin|sodium|potassium|tsh)\b|%|\d+(\.\d+)?\s*-\s*\d+(\.\d+)?/i
 const drug=/^(?:\d+[.)]\s*)?(?:tab(?:let)?|cap(?:sule)?|inj(?:ection)?|syp|syrup|inh(?:aler)?|drops?)\b[.:]?\s+/i
+// Common medicines here, by plain name or brand. A line with one of these and a dose is a medicine even without "Tab." or a heading.
+const known=/^(?:\d+[.)]\s*)?((?:panadol|paracetamol|brufen|ibuprofen|aspirin|disprin|loprin|ascard|augmentin|amoxicillin|azithromycin|ciprofloxacin|cefixime|ceftriaxone|flagyl|metronidazole|glucophage|metformin|glimepiride|sitagliptin|empagliflozin|insulin|humulin|mixtard|lantus|novorapid|amlodipine|norvasc|bisoprolol|concor|atenolol|metoprolol|losartan|valsartan|ramipril|lisinopril|enalapril|furosemide|lasix|spironolactone|atorvastatin|rosuvastatin|simvastatin|clopidogrel|plavix|warfarin|rivaroxaban|xarelto|apixaban|heparin|omeprazole|risek|esomeprazole|pantoprazole|ventolin|salbutamol|montelukast|budesonide|prednisolone|dexamethasone|levothyroxine|thyroxine|carbamazepine|tegretol|valproate|epival|levetiracetam|phenytoin|sertraline|escitalopram|fluoxetine|olanzapine|risperidone|tramadol|morphine|digoxin|isosorbide|nitroglycerin|allopurinol|methotrexate|hydroxychloroquine)\b.*\d.*)$/i
 const clean=(x:string)=>x.replace(/^[\s\-•*·:.,\d)]+(?=[A-Za-z])/,'').replace(/[\s;,.:]+$/,'').trim()
 const good=(x:string)=>/[A-Za-z]{3}/.test(x)&&x.length<=80&&!/\d{6,}/.test(x)&&!doubt.test(x)
 export function read(lines:string[]):Reading{
@@ -43,6 +45,8 @@ export function read(lines:string[]):Reading{
   if(section==='skip'||doubt.test(bare))continue
   const pill=drug.test(text)
   if(pill&&(section===undefined||section==='medicines')){const v=clean(text.replace(drug,''));if(good(v))add('medicines',v,line);continue}
+  const plain=!section&&!lab.test(text)&&bare.match(known)
+  if(plain&&good(clean(plain[1]))){add('medicines',clean(plain[1]),line);continue}
   if(!section||pill||lab.test(text))continue
   for(const part of text.split(/[,;•]| and /i)){const v=clean(part);if(good(v))add(section,v,line)}
  }

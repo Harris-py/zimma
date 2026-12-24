@@ -34,7 +34,7 @@ An outside system can send an emergency to Zimma and get updates back. If its co
 | Feature | What it does |
 |---|---|
 | **Help** | Hold for one second, or tap and confirm |
-| **Fall and crash check** | Asks "Are you OK?" in Urdu and English. Silence sends the alert. Works only while the app is open |
+| **Fall and crash check** | Asks "Are you OK?" in Urdu and English. Silence sends the alert. In the installed Android app it also works while Zimma is closed or the phone is locked. On iPhone, only while the app is open |
 | **Help someone else** | Sends their place, and never mixes in your own medical card |
 | **Medical card** | Allergies, medicines, blood group and family. An empty allergy line says "NOT FILLED", never "none" |
 | **Find them** | Shows the way with the camera. On phones without a compass, it estimates from your walk |
@@ -71,12 +71,14 @@ The ambulance crew can also speak: "Bleeding stopped, patient awake." The text c
 |---|---|
 | Server, shared record, all five staff screens | **Working** |
 | Android phone app | **Working** in Expo Go on a Samsung Galaxy A07 |
-| iPhone app | **Loads over Wi-Fi** for Expo Go. Not yet tried on a real iPhone |
+| Installed Android app (APK) | **Built.** Checked on a virtual Android 17 phone, see below. Not yet run on a real phone |
+| Listening for "help" or "مدد" during the question | Built, **not proven**. It needs a speech language on the phone. The virtual phone offered Hindi, not Urdu, and that download failed |
+| iPhone app | **Opens** on a virtual iPhone 17. Only the first screen was checked there. Not yet tried on a real iPhone |
 | Hospital summary | **Working** on the hospital screen, in English and Urdu |
 | Voice notes to text, from the person and the crew | **Working** on a laptop with a computer voice. Takes a few seconds, up to about 20 for the crew. Not yet tested with real people or siren noise |
 | "How to help me" and spoken updates | **Built.** The screens were checked on a real phone. The voice was not heard yet, and no blind or deaf person has tried it |
 | SMS backup | Built. Not tested with a real SIM |
-| Reading a printed medical report | Built. Not tested on a phone |
+| Reading a printed medical report | **Working** with the internet off, on a virtual phone with one clear invented report. Not tested with real paper. The person confirms every line |
 | Real drop, long outdoor walk | **Not tested** |
 | Link to 1122, a hospital or any real system | **None** |
 
@@ -87,12 +89,25 @@ On 24 December 2026, all of these passed:
 | Checks | Passed |
 |---|---|
 | Server | 96 |
-| Phone app | 82 |
+| Phone app | 85 |
+| Android background part | 7 |
 | Staff screens | 46 |
 | Database rules | 20 |
-| **Total automated tests** | **244** |
+| **Total automated tests** | **254** |
 
 Two longer runs also passed against a real running server: one full rescue (44 steps) and one where things go wrong (84 steps).
+
+**The installed Android app, on a virtual phone with a pretend fall:**
+
+| Check | Result |
+|---|---|
+| Zimma closed, phone locked | The screen woke and asked "Are you OK?" in both languages |
+| No answer | Control received it, with the place |
+| "I'm OK" on the locked screen | Control saw a false alarm |
+| Server off, then on | "Not sent yet", then it arrived once, about 7 seconds later |
+| Phone restarted, Zimma not opened | Protection came back after about a minute |
+
+Not checked: a real fall, a real crash, loudness, battery use, and phones that stop apps to save battery.
 
 The checks include two ambulances accepting at the same moment, the server being killed in the middle of 100 alerts, a partner going offline, and hospitals trying to see each other's private numbers.
 
@@ -129,7 +144,7 @@ One server holds the record. Everything else is a separate part around it.
 
 ## What comes next
 
-1. Try it on a real iPhone, and do a safe drop test and an outdoor walk
+1. Run the installed app on a real Android phone: a safe drop test, loudness, listening, a full day of battery, and an outdoor walk. Then a real iPhone
 2. Test voice notes with real Urdu speakers
 3. Ask blind, deaf and wheelchair users to try it
 4. Test SMS with a real SIM

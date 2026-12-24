@@ -8,6 +8,7 @@ import {Session,type Saved} from '../src/session'
 import {Context,useRuntime} from '../src/runtime'
 import {disk,locationKey,track} from '../src/device'
 import {blank} from '../src/domain'
+import {configure} from '../src/guard'
 import {Button,T} from '../src/ui'
 import {clearUploads} from '../src/uploads'
 import Welcome from '../src/Welcome'
@@ -36,6 +37,7 @@ export default function Layout(){
  async function erase(){
   try{
    await track(false)
+   configure({on:false,busy:false,base:'',deviceId:''})
    session?.stop()
    await Secure.deleteItemAsync(locationKey)
    await disk.write(null)

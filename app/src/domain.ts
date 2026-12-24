@@ -33,6 +33,12 @@ export function createReport(clientId:string,kind:Kind,fix?:Fix,extra:Partial<Pi
  if(!fix)body.note=['Location unknown. Phone the sender.',extra.note].filter(Boolean).join(' ')
  return {body,created,unknown:!fix,deadline:duration?created+duration*1000:undefined}
 }
+// A question the background service asked while the app was away. The same clientId, so the server keeps one emergency.
+export interface Asked{clientId:string;body:Report;created:number;deadline:number;unknown?:boolean;choice?:'send-now'|'ok';tried?:boolean}
+export function fromGuard(q:Asked,now=Date.now()):Pending{
+ // "I'm OK" is handed over only when it came too late to stop the server.
+ return {body:q.body,created:q.created,deadline:q.deadline,unknown:!!q.unknown,attempted:!!q.tried,action:q.choice??(now>=q.deadline?'send-now':undefined)}
+}
 export function smsText(p:Pending,name:string,now=Date.now()){
  const b=p.body
  const age=Math.max(0,Math.floor((now-Date.parse(b.locationAt))/60000))

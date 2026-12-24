@@ -6,6 +6,7 @@ import {serverAddress} from '../src/domain'
 import {place} from '../src/signals'
 import {testServer} from '../src/api'
 import {message} from '../src/session'
+import {guard} from '../src/guard'
 import {canTrack,permissions,task,track} from '../src/device'
 import {useApp} from '../src/runtime'
 import {wantsVoice} from '../src/aloud'
@@ -66,7 +67,7 @@ export default function Settings(){
  const result=await p.ask();s.allow(i,result.granted);recheck();if(!result.granted)Alert.alert(t('Off. Check phone settings.'))
  }catch{Alert.alert(t('Unavailable on this phone.'))}}}/><Hint>{t(p.info)}</Hint></View>)}
  <Button label={t('Open phone settings')} onPress={()=>Linking.openSettings().catch(()=>Alert.alert(t('Cannot open settings.')))}/></View>)}
- {row('closed','While the app is closed','clock',<View style={{gap:12}}><Hint>{t('Motion checks stop. A check already received by the server still counts down. Unsent alerts retry when you reopen Zimma.')}</Hint>
+ {row('closed','While the app is closed','clock',<View style={{gap:12}}><Hint>{t(guard?'Protection keeps watching if it is on. See Protection.':'Motion checks stop. A check already received by the server still counts down. Unsent alerts retry when you reopen Zimma.')}</Hint>
  {canTrack?<><Hint>{t('Allow location all the time to save your last position. Android shows a service notification while tracking.')}</Hint><Toggle label={t('Background location')} value={on} change={change}/></>:<Hint>{t('Background location needs a separate Android build. It is off in Expo Go and on iPhone.')}</Hint>}</View>)}
  <Row icon="text" label={t('History')} onPress={()=>router.push('/history')}/>
  </View>

@@ -6,11 +6,12 @@ import {randomUUID} from 'expo-crypto'
 import {Accelerometer,Gyroscope} from 'expo-sensors'
 import {activateKeepAwakeAsync,deactivateKeepAwake} from 'expo-keep-awake'
 import {fetch as streamFetch} from 'expo/fetch'
-import {createReport,validFix,type Fix,closed} from './domain'
+import {createReport,fromGuard,validFix,type Fix,closed} from './domain'
 import {fixOf,locationKey,notify} from './device'
 import {detect,motionAllowed,type Motion,type Mode,type Sample} from './motion'
 import type {Session} from './session'
 import {battery} from './signals'
+import {configure,guard,take} from './guard'
 import {say,type Lang} from './words'
 import {getBatteryLevelAsync} from 'expo-battery'
 
@@ -76,7 +77,7 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
  const [graph,setGraph]=useState<Sample[]>([])
  const [motion,setMotion]=useState<Motion>({})
  const latest=useRef<{fix?:Fix;speed?:number}>({})
- const p=s.data.pending
+ const p=s.data.pending,{base,deviceId}=s.data
  useConnection(s,active)
  useEffect(()=>{
   const sub=AppState.addEventListener('change',v=>setActive(v==='active'))
@@ -132,8 +133,18 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
   const t=setInterval(send,12000)
   return ()=>clearInterval(t)
  },[id,active,s,s.data.last?.status])
- // A locked screen stops motion checks, so keep it on while protection is on.
- const guarding=armed&&active&&idle
+ // The service watches while the app is away. When the app comes back it takes over a question that is still open.
+ useEffect(()=>{configure({on:armed,busy:!idle,base,deviceId,lang:s.data.lang})},[armed,idle,base,deviceId,s.data.lang])
+ useEffect(()=>{
+  if(!active||!idle)return
+  const look=()=>{const q=take();if(q)s.start(fromGuard(q))}
+  look()
+  if(!guard)return
+  const id=setInterval(look,1500)
+  return ()=>clearInterval(id)
+ },[active,idle,s])
+ // Without the service, a locked screen stops motion checks, so keep it on while protection is on.
+ const guarding=armed&&active&&idle&&!guard
  useEffect(()=>{
   if(!guarding)return
   activateKeepAwakeAsync('protection').catch(()=>{})

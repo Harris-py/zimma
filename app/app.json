@@ -10,9 +10,9 @@
  "NSAppTransportSecurity":{"NSAllowsLocalNetworking":true},
  "ITSAppUsesNonExemptEncryption":false
  }},
- "android":{"package":"pk.zimma.phone","permissions":["ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","ACCESS_BACKGROUND_LOCATION","FOREGROUND_SERVICE","FOREGROUND_SERVICE_LOCATION","VIBRATE","POST_NOTIFICATIONS","CAMERA","RECORD_AUDIO","INTERNET"]},
+ "android":{"package":"pk.zimma.phone","allowBackup":false,"permissions":["ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","ACCESS_BACKGROUND_LOCATION","FOREGROUND_SERVICE","FOREGROUND_SERVICE_LOCATION","VIBRATE","POST_NOTIFICATIONS","CAMERA","RECORD_AUDIO","INTERNET"]},
  "plugins":["expo-router","expo-font","expo-secure-store","expo-notifications",
- ["expo-build-properties",{"android":{"usesCleartextTraffic":true}}],
+ ["expo-build-properties",{"android":{"usesCleartextTraffic":true,"enableMinifyInReleaseBuilds":false}}],
  ["expo-location",{"isAndroidBackgroundLocationEnabled":true,"isAndroidForegroundServiceEnabled":true,"locationWhenInUsePermission":"Show where help is needed and find nearby hospitals."}],
  ["expo-camera",{"cameraPermission":"Share emergency photos while Zimma is open.","recordAudioAndroid":false}],
  ["expo-audio",{"microphonePermission":"Share a ten-second voice note with responders.","enableBackgroundPlayback":false,"enableBackgroundRecording":false}],

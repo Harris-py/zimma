@@ -15,11 +15,11 @@
 | Message to family | Opens a ready SMS. The person taps Send | Same | `expo-sms` |
 | Call 1122 | Opens the dialler | Opens a call prompt | `tel:` link |
 | Fill the card from a photo | Printed English only | Later | ML Kit, in the Android build |
-| Detection with the phone locked | Later | Later | Android service. Apple's approval for iPhone |
+| Detection with the phone locked | Installed app | Later | Our own Android service (`app/modules/zimma-guard`). Apple's approval for iPhone |
 
 ## How to install it on the demo phones
 
-- **Android:** build an installable file (APK) with Expo's online build service. This needs a free Expo account.
+- **Android:** build an installable file (APK) on a computer with Java 17 and the Android tools. See `app/NOTES.md`. No account is needed.
 - **iPhone:** open the app in **Expo Go**. This avoids the App Store. A normal iPhone app needs an Apple developer account.
 - Google Play isn't possible in one day for a new personal account.
 
