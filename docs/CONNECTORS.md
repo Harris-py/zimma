@@ -4,7 +4,7 @@
 
 An emergency app, ambulance service or hospital doesn't have to replace anything. We give it a connector, and it shares only what's needed for one emergency.
 
-**Status: this is a design. No organisation has joined, and we haven't contacted any of them.**
+**Status: it works both ways with our own pretend partner. No real organisation has joined, and we haven't contacted any of them.**
 
 ## Two directions
 

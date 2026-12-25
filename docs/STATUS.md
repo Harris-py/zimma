@@ -80,7 +80,7 @@ The ambulance crew can also speak: "Bleeding stopped, patient awake." The text c
 |---|---|
 | Server, shared record, all five staff screens | **Working** |
 | Android phone app | **Working** in Expo Go on a Samsung Galaxy A07 |
-| Installed Android app (APK) | **Built.** Checked on a virtual Android 17 phone, see below. Not yet run on a real phone |
+| Installed Android app (APK) | **Built.** Checked on a virtual Android 17 phone, see below, and since 25 December on a real Samsung Galaxy A07: a full rescue, the watch while closed, and the alarm on a locked phone. A real drop and a full day of battery are still to do |
 | Listening for "help" or "مدد" during the question | Built, **not proven**. It needs a speech language on the phone. The virtual phone offered Hindi, not Urdu, and that download failed |
 | iPhone app | **Built with Xcode** and used on a virtual iPhone 17: setup, connect, Help, map and the first question. Not yet tried on a real iPhone. The background watch and the nearby phones are Android only |
 | A phone nearby carries the alert | **Working** in both directions between the real app on a virtual phone and a pretend phone, over a simulated Bluetooth radio. **Not tried between two real phones**, so the distance and battery use are not known |
@@ -99,12 +99,12 @@ On 25 December 2026, all of these passed:
 
 | Checks | Passed |
 |---|---|
-| Server | 116 |
+| Server | 118 |
 | Phone app | 115 |
 | Android background part | 14 |
 | Staff screens | 54 |
 | Database rules | 20 |
-| **Total automated tests** | **319** |
+| **Total automated tests** | **321** |
 
 Two longer runs also passed against a real running server: one full rescue (44 steps) and one where things go wrong (84 steps).
 

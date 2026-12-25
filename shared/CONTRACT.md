@@ -9,7 +9,7 @@ Types are in `types.ts`. All JSON. Errors: `{ "error": "short plain English" }` 
 4. **Send first, look second.** Photos and voice are uploaded after the emergency exists and never delay it.
 5. **Only the I'm OK button cancels a check.** Silence opens the emergency **on the server**, even if the phone is dead. After it opens, "I'm safe" only raises a flag; control must phone and close it.
 6. **A crew never waits for a hospital.** It can leave for a safety-net hospital at any time.
-7. **Never contact a real emergency service.** The server refuses to send SMS to 1122, 15, 16, 115, 911, 112 or 1020 (rule below). In demo mode the phone app shows "Demo: no call was made" in place of opening the dialler for those numbers.
+7. **Never contact a real emergency service.** The server refuses to send SMS to 1122, 15, 16, 115, 130, 911, 112 or 1020 (rule below). In demo mode the phone app shows "Demo: no call was made" in place of opening the dialler for those numbers.
 8. **Everything invented is labelled.** Real Lahore hospital names from `data/lahore.json` always end in " (demo)" when they have any status, and every dashboard page shows "Demo data. Not real availability."
 9. Simulated and real records use the same code path; simulated ones have `sim: true`.
 
@@ -52,7 +52,7 @@ Types are in `types.ts`. All JSON. Errors: `{ "error": "short plain English" }` 
 The phone's offline fallback writes: `ZIMMA HELP <kind> <lat>,<lng> <minutes since that location> <name>`. Also accept lower case, missing parts and Urdu "مدد". No location: open it with `needsHuman`, at the city centre, with the note "Location unknown. Phone the sender." Same sender within 10 minutes joins the same emergency. Reply: `Zimma: we got your request <code>. If you can, also call 1122.` Replies containing `SAFE` set the safe flag.
 
 ## Rulings after the app was built
-1. **Emergency number rule.** Keep digits only (Urdu and Arabic digits count as digits). Drop a leading `0092`, `+92`/`92` or `0`. Blocked when what is left is exactly 1122, 15, 16, 115, 911, 112 or 1020, or is a 2 to 4 digit area code followed by one of the four-digit or three-digit codes with 7 digits or fewer in all (042-1122). Everything else is allowed: 0300 1231122 is an ordinary mobile and must work.
+1. **Emergency number rule.** Keep digits only (Urdu and Arabic digits count as digits). Drop a leading `0092`, `+92`/`92` or `0`. Blocked when what is left is exactly 1122, 15, 16, 115, 130, 911, 112 or 1020, or is a 2 to 4 digit area code followed by one of the four-digit or three-digit codes with 7 digits or fewer in all (042-1122). Everything else is allowed: 0300 1231122 is an ordinary mobile and must work.
 2. **Media retries.** The upload has a `clientId` field made on the phone. The same `clientId` on the same emergency returns the first Media and stores nothing new.
 3. `Emergency.clientId` is returned to the person who created it, and to nobody else.
 
