@@ -169,6 +169,13 @@ function Lahore(props:Props){
       known.set(u.id,{from,to,at:old&&motion()?now:0,turn,now:old&&motion()?from:to})
     }
   },[units])
+  // Zoomed out, the smaller hospitals are dots so the emergencies stay easy to see.
+  useEffect(()=>{
+    if(!map)return
+    const size=()=>overlay.current?.classList.toggle('far',map.getZoom()<13)
+    size();map.on('zoom',size)
+    return ()=>{map.off('zoom',size)}
+  },[map])
   useEffect(()=>{
     if(!map)return
     // Read the elements once after each draw, then only write positions while the map or a unit moves.
@@ -222,8 +229,8 @@ function Lahore(props:Props){
       </svg>
     </div>}
     <div className="overlay" ref={overlay} dir="ltr">
-      {banks.map(b=><button {...location(b)} className={'marker bank'+dim(false)} key={b.id} title={b.name} onClick={()=>inspect(b.id)}><Droplet/></button>)}
-      {hospitals.map(h=>{const down=h.majorIncident,mine=h.id===hospitalId;return <button {...location(h)} className={'marker facility '+(down?'help':h.status==='call_first'?'warn':'safe')+(mine?' mine':'')+dim(mine)} key={h.id} title={demoName(h.name)+' · '+(down?t('Major incident at this hospital'):words(h.status))} onClick={()=>inspect(h.id)}><Clinic/><i>{down?<TriangleAlert/>:h.status==='call_first'?'!':<Check/>}</i>{focus&&mine&&<b className="tag" dir="auto">{demoName(h.name)}</b>}</button>})}
+      {banks.map(b=><button {...location(b)} className={'marker bank'+dim(false)} key={b.id} title={b.name} aria-label={b.name} onClick={()=>inspect(b.id)}><Droplet/></button>)}
+      {hospitals.map(h=>{const down=h.majorIncident,mine=h.id===hospitalId;const name=demoName(h.name)+' · '+(down?t('Major incident at this hospital'):words(h.status));return <button {...location(h)} className={'marker facility '+(!mine&&!down&&h.services.length<5?'small ':'')+(down?'help':h.status==='call_first'?'warn':'safe')+(mine?' mine':'')+dim(mine)} key={h.id} title={name} aria-label={name} onClick={()=>inspect(h.id)}><Clinic/><i aria-hidden="true">{down?<TriangleAlert/>:h.status==='call_first'?'!':<Check/>}</i>{focus&&mine&&<b className="tag" dir="auto">{demoName(h.name)}</b>}</button>})}
       {units.filter(u=>u.onDuty||u.busy).map(u=>{const mine=u.id===selected?.unit?.id;return <button {...location(u)} data-unit={u.id} className={'marker truck '+(u.busy?'moving':'ready')+dim(mine)} key={u.id} title={u.label+' · '+unitText(u)+' · '+(u.busy?t('On a call'):t('Free'))} onClick={()=>inspect(u.id)}>{u.busy&&<i className="nose"/>}<UnitIcon kind={u.kind}/>{(focus&&mine||lines)&&<b className="tag" dir="auto">{u.label}</b>}</button>})}
       {clustered&&groups?.clusters.map(c=><button key={c.id} className="marker cluster" {...location(c)} title={t('Zoom in to {n} emergencies',{n:c.count})} onClick={async()=>{
         const zoom=await map?.getSource<GeoJSONSource>('calls')?.getClusterExpansionZoom(c.id)

@@ -5,7 +5,7 @@ import type {DB,Tx} from './db.ts'
 import {groups} from './db.ts'
 import * as s from './schema.ts'
 import * as rescue from './rescue.ts'
-import {blank,check,emergency,nowhere,own,referrals,simulation,state,units} from './view.ts'
+import {blank,check,emergency,nowhere,own,Problem,referrals,simulation,state,units} from './view.ts'
 import {authenticate} from './auth.ts'
 import {inbound} from './inbound.ts'
 import {notifyContacts,type Gateway} from './outbox.ts'
@@ -17,6 +17,19 @@ import * as ward from './ward.ts'
 import * as blood from './blood.ts'
 import {going,legKey,roadMinutes,setSignal,signalRuns} from './junctions.ts'
 import type {Roads} from './roads.ts'
+import type {Ears} from './ai/hear.ts'
+import {signs} from './ai/signs.ts'
+
+async function voiceReady(ears?:Ears){
+ if(!ears)return false
+ let timer:ReturnType<typeof setTimeout>|undefined
+ try{
+  return await Promise.race([
+   ears.ready().catch(()=>false),
+   new Promise<false>(r=>{timer=setTimeout(()=>r(false),1000)})
+  ])
+ }finally{clearTimeout(timer)}
+}
 
 export function bearer(req:FastifyRequest,query=false){
  const t=req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1]??(query?(req.query as {token?:string}).token:undefined)
@@ -25,7 +38,7 @@ export function bearer(req:FastifyRequest,query=false){
 }
 const param=(req:FastifyRequest)=>s.id.parse((req.params as {id:string}).id)
 export type Action=(tx:Tx,me:Me,body:unknown,id:string,params:Record<string,string>)=>Promise<unknown>
-export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:string,n:number)=>void,roads:Roads,publicUrl?:string){
+export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:string,n:number)=>void,roads:Roads,publicUrl?:string,ears?:Ears){
  // Sign in, check the role and act, all in one short transaction.
  const run=(req:FastifyRequest,roles:Role[],action:Action,path='')=>db.transaction(async tx=>{
    const me=await authenticate(tx,bearer(req))
@@ -292,6 +305,26 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
   return simulation(tx)
  })
  route('POST','sim/reset',['control'],async tx=>{await reset(tx);return simulation(tx)})
+ let trying=false
+ route('GET','ai',['control'],async()=>undefined,async()=>({voice:await voiceReady(ears)}))
+ app.post('/api/ai/try',async req=>{
+  await db.transaction(async tx=>{
+   const me=await authenticate(tx,bearer(req))
+   check(me.role==='control')
+  })
+  check(ears,'The voice AI is not running.',503)
+  check(!trying,'Another voice test is already running. Try again in a moment.',429)
+  trying=true
+  try{
+   const file=await media.upload(req,true)
+   check(await voiceReady(ears),'The voice AI is not running.',503)
+   const started=Date.now()
+   let text:string
+   try{text=await ears.hear(file.file)}
+   catch{throw new Problem('The voice AI is not running.',503)}
+   return {text:text||null,signs:signs(text),ms:Date.now()-started}
+  }finally{trying=false}
+ })
  return Object.assign(route,{run})
 }
 export type Route=ReturnType<typeof routes>

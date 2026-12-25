@@ -15,7 +15,7 @@ import {Journey} from './marks'
 import Qr from './Qr'
 import {Flags,Going,Head,Messages,RecordDetails,Reach,useSeen,useOpened} from './Record'
 
-const Lahore=again(()=>import('./Lahore'))
+const Lahore=again(()=>import('./Lahore')),Ai=again(()=>import('./Ai'))
 // Three numbers only, on the map: who is waiting, how long, and who can go.
 function Numbers({a,oldest}:{a:Stats;oldest?:number}){
   const late=(oldest??0)>=180
@@ -154,7 +154,7 @@ const Ticket=memo(function Ticket({e,top,late,chosen,old,view}:{e:Emergency;top:
 
 const tools=[['call','New emergency',Plus],['sms','SMS',MessageSquareText],['sim','Simulation',SlidersHorizontal]] as const
 type Panel=typeof tools[number][0]|'record'
-export default function Control({view:page}:{view:'desk'|'connections'}){
+export default function Control({view:page}:{view:'desk'|'connections'|'ai'}){
   const {s,now,token}=useDesk()
   const [filter,filterBy]=useState('active')
   const [query,search]=useState('')
@@ -189,7 +189,8 @@ export default function Control({view:page}:{view:'desk'|'connections'}){
   const waitingList=list.filter(e=>e.status==='open').sort(firstHelp)
   const groups:[string,Emergency[]][]=filter==='active'?[['Waiting',waitingList],['Checking',list.filter(e=>e.status==='checking')],['Being helped',list.filter(e=>!done(e)&&!['open','checking'].includes(e.status))]]:[['',list]]
   const [visited,visit]=useState(false)
-  useEffect(()=>{if(page==='connections')visit(true)},[page])
+  const [visitedAi,visitAi]=useState(false)
+  useEffect(()=>{if(page==='connections')visit(true);if(page==='ai')visitAi(true)},[page])
   function view(id:string){select(id);open('record');show('record');seen1(id)}
   const newest=useRef(view);newest.current=view
   const [pickOne]=useState(()=>(id:string)=>newest.current(id))
@@ -246,5 +247,6 @@ export default function Control({view:page}:{view:'desk'|'connections'}){
     </div>
     {/* The desk stays mounted underneath, so the map is never rebuilt. */}
     {visited&&<div className="over" hidden={page!=='connections'}><Connections/></div>}
+    {visitedAi&&<div className="over" hidden={page!=='ai'}><Suspense fallback={<div className="empty">{t('Loading…')}</div>}><Ai/></Suspense></div>}
   </div>
 }

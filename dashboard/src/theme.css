@@ -5,8 +5,8 @@
 :root{
  color-scheme:dark;
  /* colours */
- --ink:#f5f2f1;--on-ink:#0b0b0c;--muted:#a3a0a5;--line:#2a2a2e;--soft:#1d1d20;--soft-2:#27272b;--edge-ink:#77757c;--dim:#4a484e;--shade:#dcd8d6;--paper:#131315;--page:#0a0a0b;
- --red:#e5342a;--red-soft:#2c1416;--red-ink:#ff8a80;
+ --ink:#f5f2f1;--on-ink:#0b0b0c;--muted:#a3a0a5;--line:#2a2a2e;--soft:#1d1d20;--soft-2:#27272b;--edge-ink:#8a878f;--dim:#4a484e;--shade:#dcd8d6;--paper:#131315;--page:#0a0a0b;
+ --red:#d92d20;--red-soft:#2c1416;--red-ink:#ff8a80;
  --green:#15803d;--green-soft:#102619;--green-ink:#6ee79b;
  --amber:#b45309;--amber-soft:#2b1d0c;--amber-ink:#f7b955;
  --slate:#3d5a78;--slate-soft:#16202b;--slate-ink:#93b8dc;

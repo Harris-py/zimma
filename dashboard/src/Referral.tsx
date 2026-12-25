@@ -31,11 +31,12 @@ export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;ad
   const [age,setAge]=useState<string>(()=>{const a=e?.profile?.age;return a==null?'adult':a<13?'child':a>=65?'elderly':'adult'})
   const photos=e?.injuries??[]
   const [skip,leaveOut]=useState<string[]>([])
-  const [all,showAll]=useState(false)
+  const [all,showAll]=useState(false),[search,look]=useState('')
   const [problem,complain]=useState('')
   const ready=e?.ready?.map(o=>o.hospitalId)??[]
   const ranked=rankHospitals(s.hospitals.filter(h=>h.id!==s.me.hospitalId),origin,selected,ready)
-  const visible=ranked.filter((h,i)=>all||i<5||targets.includes(h.id))
+  const find=search.trim().toLowerCase(),found=find?ranked.filter(h=>h.name.toLowerCase().includes(find)):ranked
+  const visible=[...found.filter((h,i)=>i<(all?20:5)||targets.includes(h.id)),...ranked.filter(h=>targets.includes(h.id)&&!found.includes(h))]
   async function submit(ev:FormEvent<HTMLFormElement>){
     ev.preventDefault()
     const form=Object.fromEntries(new FormData(ev.currentTarget))
@@ -66,13 +67,14 @@ export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;ad
     {photos.length>0&&<fieldset><legend>{t('Injury photos to send')}</legend><Photos list={photos} picked={photos.filter(p=>!skip.includes(p.id)).map(p=>p.id)} pick={id=>leaveOut(o=>o.includes(id)?o.filter(x=>x!==id):[...o,id])}/></fieldset>}
     <fieldset><legend>{t('Choose 1 to 5 hospitals')} <span className="count">{targets.length} / 5</span></legend>
       <small>{t('Distance is a straight line, not the road. Minutes are a guess.')}</small>
+      {ranked.length>5&&<input type="search" value={search} onChange={ev=>look(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter')ev.preventDefault()}} placeholder={t('Search a hospital')} aria-label={t('Search a hospital')}/>}
       <div className="hospital-cards">{visible.map(h=>{const on=targets.includes(h.id),d=km(origin,h);return <button type="button" key={h.id} className="hospital-card" aria-pressed={on} disabled={targets.length===5&&!on} onClick={()=>target(on?targets.filter(id=>id!==h.id):[...targets,h.id])}>
         <span className="drive"><strong>{estimate(d)}</strong><small>{t('min')}</small></span>
         <span className="grow"><b dir="auto">{demoName(h.name)}</b><small>{t('{n} km',{n:d.toFixed(1)})}{!!h.teams?.length&&' · '+h.teams.map(x=>t(teams[x as Team]??x)).join(', ')}</small>
           <span className="icons">{h.services.map(n=><i key={n} title={words(n)} className={selected.includes(n)?'on':''}><NeedIcon need={n}/><span className="sr">{words(n)}</span></i>)}</span></span>
         <span className="tail">{h.majorIncident?<span className="badge help"><TriangleAlert/>{t('Major incident')}</span>:ready.includes(h.id)?<span className="badge safe"><Sparkle/>{t('Ready for you')}</span>:<Availability status={h.status}/>}<i className="tick">{on&&<Check/>}</i></span>
       </button>})}{!visible.length&&<Empty>{t('No matching hospitals')}</Empty>}</div>
-      {ranked.length>5&&<button type="button" onClick={()=>showAll(!all)}>{all?t('Show less'):t('Show all {n}',{n:ranked.length})}</button>}
+      {found.length>5&&<button type="button" onClick={()=>showAll(!all)}>{all?t('Show less'):t('Show more')}</button>}
     </fieldset>
     {e?<details><summary>{t('Add details (not needed)')}</summary><div className="stack tight">{medical}</div></details>:<>
       <label>{t('Reason for referral')}<input required name="reason" maxLength={500}/></label>{medical}

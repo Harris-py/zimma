@@ -8,8 +8,7 @@ export function wavOf(sound:Float32Array){
   for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,sound[i]));b.setInt16(44+i*2,Math.round(v*32767),true)}
   return b.buffer
 }
-export async function toWav(recording:Blob){
-  const ctx=new AudioContext()
+export async function toWav(recording:Blob,ctx=new AudioContext()){
   try{
     const sound=await ctx.decodeAudioData(await recording.arrayBuffer())
     const seconds=Math.min(sound.duration,LONGEST),off=new OfflineAudioContext(1,Math.max(1,Math.ceil(seconds*RATE)),RATE),from=off.createBufferSource()

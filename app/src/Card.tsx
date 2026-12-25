@@ -103,7 +103,7 @@ export default function Card({done}:{done?:()=>void}){
  <Button label={t(open?'Hide hospitals':'Choose a hospital')} onPress={()=>expand(!open)}/>
  {open&&<><Field label={t('Search Lahore hospitals')} value={query} onChangeText={search}/>
  <Hint>{t(fix?'OpenStreetMap contributors · Distance from your last location':'OpenStreetMap contributors · Distance from Lahore centre')}</Hint>
- {failed?<Hint color={c.amber}>{t('List unavailable. Type a name and phone below.')}</Hint>:!nearby?<Hint>{t('Loading hospitals…')}</Hint>:!nearby.length?<Hint>{t('No matching hospitals.')}</Hint>:nearby.map(h=><Row key={h.id} label={h.name} detail={t('{n} km',{n:h.km.toFixed(1)})} onPress={()=>{patch({myHospital:{id:h.id,name:h.name,phone:''}});expand(false)}}/>)}</>}
+ {failed?<Hint color={c.amber}>{t('List unavailable. Type a name and phone below.')}</Hint>:!nearby?<Hint>{t('Loading hospitals…')}</Hint>:!nearby.length?<Hint>{t('No matching hospitals.')}</Hint>:nearby.slice(0,query.trim()?20:8).map(h=><Row key={h.id} label={h.name} detail={t('{n} km',{n:h.km.toFixed(1)})} onPress={()=>{patch({myHospital:{id:h.id,name:h.name,phone:''}});expand(false)}}/>)}</>}
  <Field label={t('Hospital name')} value={p.myHospital?.name??''} onChangeText={name=>patch({myHospital:{name,phone:p.myHospital?.phone??''}})}/>
  <Field plain label={t('Hospital phone (enter yourself)')} maxLength={64} keyboardType="phone-pad" value={p.myHospital?.phone??''} onChangeText={phone=>patch({myHospital:{name:'',...p.myHospital,phone}})}/>
  <Field plain label={t('File number')} maxLength={64} value={p.hospitalFileNo??''} onChangeText={hospitalFileNo=>patch({hospitalFileNo})}/></>}

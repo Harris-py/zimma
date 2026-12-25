@@ -136,7 +136,7 @@ export async function build(o:Options={}){
    })
  })
  partnerApi(app,db,g,limit,publish,ways)
- linkRoutes(app,routes(app,db,bus,g,limit,ways,o.publicUrl?.replace(/\/$/,'')),db,links,limit,publish,production,ways)
+ linkRoutes(app,routes(app,db,bus,g,limit,ways,o.publicUrl?.replace(/\/$/,''),o.ears),db,links,limit,publish,production,ways)
  if(!production)join(app,o.publicUrl?.replace(/\/$/,''))
  if(existsSync(root+'dashboard/dist/index.html'))await app.register(serve,{root:root+'dashboard/dist'})
  if(o.timer!==false){await queue.tick();queue.start()}

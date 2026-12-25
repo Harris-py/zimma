@@ -20,7 +20,7 @@ export default function Welcome({finish}:{finish:()=>void}){
  <Button big label="English" fill={c.ink} onPress={()=>{s.speak('en');next()}}/>
  <Button big label="اردو" fill={c.ink} onPress={()=>{s.speak('ur');next()}}/></>}>
  <View style={{flex:1,justifyContent:'center',gap:14}}><T bold size={52}>Zimma</T><T size={24} color={c.muted}>Choose your language</T><T size={26} color={c.muted}>اپنی زبان چنیں</T></View></Page>
- return <Page footer={<><Button big label={t('Allow access')} fill={c.ink} onPress={allow} disabled={busy}/><Button quiet label={t('Skip')} onPress={next} disabled={busy}/></>}>
+ return <Page back={()=>set(step-1)} footer={<><Button big label={t('Allow access')} fill={c.ink} onPress={allow} disabled={busy}/><Button quiet label={t('Skip')} onPress={next} disabled={busy}/></>}>
  <View accessible accessibilityLabel={t('Step {n} of {all}',{n:step+1,all:permissions.length})} style={[st.row,{gap:6,paddingTop:12}]}>{permissions.map((v,i)=><View key={v.title} style={{flex:1,height:4,borderRadius:2,backgroundColor:i<=step?c.red:c.line}}/>)}</View>
  <View style={{flex:1,justifyContent:'center',gap:16}}>
  <Icon name={item.icon} size={64}/>

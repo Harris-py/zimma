@@ -122,7 +122,8 @@ export function CrewVoice({id}:{id:string}){
     if(asking.current)return
     asking.current=true;say(t('Opening the microphone…'))
     try{
-      const mic=await navigator.mediaDevices.getUserMedia({audio:true}),off=()=>mic.getTracks().forEach(x=>x.stop())
+      const ctx=new AudioContext() // Safari needs it made during the tap
+      const mic=await navigator.mediaDevices.getUserMedia({audio:true}).catch(x=>{void ctx.close();throw x}),off=()=>mic.getTracks().forEach(x=>x.stop())
       if(gone.current)return off()
       try{
         const bits:Blob[]=[],r=tape.current=new MediaRecorder(mic)
@@ -132,7 +133,7 @@ export function CrewVoice({id}:{id:string}){
           if(gone.current)return
           set('sending')
           try{
-            const {file,seconds}=await toWav(new Blob(bits,{type:r.mimeType})),form=new FormData()
+            const {file,seconds}=await toWav(new Blob(bits,{type:r.mimeType||'audio/mp4'}),ctx),form=new FormData()
             form.set('kind','voice');form.set('clientId',crypto.randomUUID?.()??String(Math.random()));form.set('seconds',seconds.toFixed(1));form.set('file',file,'voice.wav')
             kept.current=form
           }catch{set('idle');say(t('Could not record. Use the buttons.'));return}

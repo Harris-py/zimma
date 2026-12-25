@@ -13,7 +13,7 @@ function mime(b:Buffer){
  if(b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WAVE')return 'audio/wav'
  if(b.toString('ascii',4,8)==='ftyp'&&['M4A ','isom','iso2','mp41','mp42','M4B '].includes(b.toString('ascii',8,12))&&!b.includes('vide'))return 'audio/mp4'
 }
-export async function upload(req:FastifyRequest){
+export async function upload(req:FastifyRequest,audioOnly=false){
  let file:Buffer|undefined
  const fields:Record<string,unknown>={}
  for await(const p of req.parts()){
@@ -23,7 +23,9 @@ export async function upload(req:FastifyRequest){
     check(!p.file.truncated,'File too large.',413)
    }else if(p.fieldname==='kind'||p.fieldname==='seconds'||p.fieldname==='clientId'||p.fieldname==='body_part')fields[p.fieldname]=p.value
  }
+ if(audioOnly&&fields.kind===undefined)fields.kind='voice'
  const {kind,seconds,clientId,body_part}=z.object({clientId:z.string().trim().min(1).max(160).optional(),kind:z.enum(['photo_back','photo_front','photo','voice','injury']),body_part:z.string().trim().max(40).regex(/^[^<>\p{Cc}]*$/u).optional(),seconds:z.coerce.number().min(0).max(3600).optional()}).parse(fields)
+ if(audioOnly)check(kind==='voice','Choose an M4A, MP4, WebM or WAV audio file.',415)
  const type=file&&mime(file)
  check(file&&type&&type.startsWith(kind==='voice'?'audio':'image'),'Choose a JPEG, PNG, M4A, MP4, WebM or WAV audio file.',415)
  return {kind,seconds,clientId,file,type,bodyPart:kind==='injury'?body_part:undefined}

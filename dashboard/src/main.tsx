@@ -9,7 +9,7 @@ import './connect.css'
 import {Suspense,useEffect,useState,useRef} from 'react'
 import {again} from './again'
 import {createRoot} from 'react-dom/client'
-import {Cable, LogOut, Map as MapIcon, WifiOff, X, Ambulance, Hospital as Clinic, Headset} from 'lucide-react'
+import {Brain, Cable, LogOut, Map as MapIcon, WifiOff, X, Ambulance, Hospital as Clinic, Headset} from 'lucide-react'
 import type {State} from '../../shared/types'
 import {api, Expired, ApiError, key, errorText, type Session,type Body} from './api'
 import {Brand,Demo,Context,LangButton,Signal} from './ui'
@@ -33,7 +33,7 @@ function Workspace({session,logout}:{session:Session;logout:(reason?:string)=>vo
   const [now,tick]=useState(Date.now)
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
-  const [view,show]=useState<'desk'|'connections'>('desk')
+  const [view,show]=useState<'desk'|'connections'|'ai'>('desk')
   const {recent,toasts,unread,add,close,read}=useNotices()
   const before=useRef<State>(undefined)
   const [open,aim]=useState<{id:string;n:number}>()
@@ -95,7 +95,7 @@ function Workspace({session,logout}:{session:Session;logout:(reason?:string)=>vo
   return <div className={'workspace '+me.role}>
     <header>
       <Brand/><span className="account"><RoleIcon/><span>{me.role==='hospital'?demoName(me.label):t(me.label)}</span></span>
-      {me.role==='control'&&<nav className="views" aria-label={t('Control room pages')}>{(['desk','connections'] as const).map(v=><button key={v} aria-current={view===v?'page':undefined} aria-pressed={view===v} onClick={()=>show(v)}>{v==='desk'?<MapIcon/>:<Cable/>}{v==='desk'?t('Live desk'):t('Connections')}</button>)}</nav>}
+      {me.role==='control'&&<nav className="views" aria-label={t('Control room pages')}>{(['desk','connections','ai'] as const).map(v=><button key={v} aria-current={view===v?'page':undefined} aria-pressed={view===v} onClick={()=>show(v)}>{v==='desk'?<MapIcon/>:v==='connections'?<Cable/>:<Brain/>}{v==='desk'?t('Live desk'):v==='connections'?t('Connections'):t('AI')}</button>)}</nav>}
       <div className="grow"/><Demo/>
       <span className={'badge live '+(warning?'warn':'safe')}>{warning?<WifiOff/>:<i/>}<span>{warning?t('Reconnecting'):t('Live')}</span></span>
       <time>{hm(now)}</time>

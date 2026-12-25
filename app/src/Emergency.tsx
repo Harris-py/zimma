@@ -166,7 +166,7 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  {row('where','Where','pin',unknown?<Hint color={c.amber}>{t('Location unknown. Lahore centre shown to control.')}</Hint>:<View style={{gap:4}}><Where at={e} place={e.place} pinned={other}/><Hint>{t('Reported at {time}',{time:time(e.locationAt)})}</Hint></View>,unknown?undefined:name)}
  {row('state','Condition','ill',<Condition e={e}/>)}
  {row('log','Updates','clock',<View style={{gap:10}}><Hint>{t('Report {code}',{code:e.code})}</Hint>{hospital?<><T medium>{hospital.name+(hospital.name.endsWith(' (demo)')?'':' (demo)')}</T><Hint>{t('Confirmed by {name}',{name:hospital.confirmedBy})}</Hint></>:<Hint>{t('No hospital confirmed yet')}</Hint>}
-  {e.log.map((l,i)=><Hint key={i}>{time(l.at)} · {l.text}</Hint>)}</View>)}
+  {e.log.map((l,i)=><Hint key={i}>{time(l.at)} · {known(t,l.text)}</Hint>)}</View>)}
  {!other&&<Row icon="share" label={t('Share live status with family')} disabled={busy} onPress={share} detail={t('No medical details. In this demo it opens only on the same network.')}/>}
  {!other&&<Row icon="text" label={t('Text my family')} onPress={()=>family.length?textTo(family,`Zimma demo · ${profile.name||'I'} requested help. Report ${e.code}.${unknown?'':` https://maps.google.com/?q=${e.lat},${e.lng}`}`,t):Alert.alert(t('No family contacts on your medical card.'))}/>}
  <Row icon="hospital" label={t('Call my hospital')} onPress={()=>profile.myHospital?.phone?dial(profile.myHospital.phone,t):Alert.alert(t('No hospital number on your medical card.'))}/>

@@ -80,8 +80,8 @@ export function Family({token}:{token:string}){
           <li key={en} className={at2>n||at2===n&&n===0?'done':at2===n?'now':'next'}><i><Icon/></i><b>{en}</b><b lang="ur" dir="rtl">{ur}</b></li>)}</ol>}
       </section>
       {(data.unit&&!over||data.hospital)&&<section className="going">
-        {data.unit&&!over&&<div><i className="disc"><Ambulance/></i><span><b dir="auto">{data.unit.label}</b><small>Ambulance</small></span></div>}
-        {data.hospital&&<div><i className="disc yes"><Building2/></i><span><b dir="auto">{demoName(data.hospital.name)}</b><small>Hospital</small></span></div>}
+        {data.unit&&!over&&<div><i className="disc"><Ambulance/></i><span><b dir="auto">{data.unit.label}</b><small><Both en="Ambulance" ur="ایمبولینس"/></small></span></div>}
+        {data.hospital&&<div><i className="disc yes"><Building2/></i><span><b dir="auto">{demoName(data.hospital.name)}</b><small><Both en="Hospital" ur="ہسپتال"/></small></span></div>}
       </section>}
       {data.hospital&&<a className="button big" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+(data.hospital.lat??center.lat)+','+(data.hospital.lng??center.lng)}><Navigation/><Both en="Directions" ur="راستہ دیکھیں"/></a>}
       {!over&&<section className="public-foot">
