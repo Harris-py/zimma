@@ -107,6 +107,9 @@ function Actions({e}:{e:Emergency}){
   const [action,act]=useState('')
   const units=s.units.filter(canSend).sort((a,b)=>km(e,a)-km(e,b))
   const near=units.slice(0,3),path='/emergencies/'+e.id+'/',chosen=units.find(u=>u.id===choice)
+  // The nearest free unit is ready to send, so it takes one press. If it is taken meanwhile, a person picks again: the button never changes under a finger.
+  const nearest=units[0]?.id
+  useEffect(()=>{if(e.status==='open')set(old=>old||(nearest??''))},[e.status,!nearest])
   const canReplace=(e.status==='assigned'||e.status==='on_scene')&&has('replace')
   if(done(e))return null
   const more=([['locate','Location',MapPinned,has('locate-link')&&['open','assigned','on_scene'].includes(e.status)],['note','Note',StickyNote,true],['add-patient','Add patient',UserPlus,e.status!=='checking'],
@@ -133,7 +136,7 @@ function Actions({e}:{e:Emergency}){
         <option value="">{t('Other units')} ({units.length-3})</option>
         {units.slice(3).map(u=><option key={u.id} value={u.id}>{u.label} · {unitText(u)} · {t('{n} km',{n:km(e,u).toFixed(1)})}</option>)}
       </select>}
-      <button className="primary big" disabled={busy||!chosen} onClick={()=>send(path+'assign',{unitId:choice})}><Ambulance/>{chosen?t('Send {x}',{x:chosen.label.replace(' (demo)','')}):t('Choose who goes')}</button>
+      <button className="primary big" disabled={busy||!chosen} onClick={()=>send(path+'assign',{unitId:choice})}><Ambulance/>{chosen?t('Send {x}',{x:chosen.label.replace(' (demo)','')})+' · '+t('{n} min',{n:estimate(km(e,chosen))}):t('Choose who goes')}</button>
     </div>:<p className="notice warn"><Ambulance/>{t('No units free.')}</p>)}
     {canReplace&&<button type="button" className="quiet big" disabled={busy} onClick={()=>act('replace')}><Ambulance/>{t('Send another ambulance')}</button>}
     </>}
@@ -174,6 +177,16 @@ export default function Control({view:page}:{view:'desk'|'connections'|'ai'}){
   const {data:places}=useGet<{bloodBanks?:BloodPlace[]}>('/places',token,3600000)
   const audio=useRef<AudioContext|null>(null)
   const seen=useRef<Set<string>|undefined>(undefined)
+  // Sound starts on. A browser that blocks it until a click keeps the button honest: it says off.
+  useEffect(()=>{
+    const a=new AudioContext(),check=()=>{if(a.state==='running')toggle(true)}
+    audio.current=a;check();a.addEventListener('statechange',check,{once:true})
+    if(navigator.userActivation?.hasBeenActive)void a.resume()
+    // The sound button looks after itself.
+    const wake=(ev:Event)=>{if(!(ev.target as Element).closest?.('.sound'))void a.resume().catch(()=>{})}
+    window.addEventListener('pointerdown',wake,{once:true})
+    return ()=>window.removeEventListener('pointerdown',wake)
+  },[])
   useEffect(()=>{
     const live=s.emergencies.filter(e=>!done(e)&&e.status!=='checking').map(e=>e.id)
     const a=audio.current
@@ -218,7 +231,7 @@ export default function Control({view:page}:{view:'desk'|'connections'|'ai'}){
         <div className="pane-top">
           <div className="row between"><h2>{t('Queue')}</h2>
             <div className="row icons-row">
-              <button className="icon" aria-label={sound?t('Turn sound off'):t('Turn sound on')} title={sound?t('Sound on'):t('Sound off')} aria-pressed={sound} onClick={()=>{
+              <button className="icon sound" aria-label={sound?t('Turn sound off'):t('Turn sound on')} title={sound?t('Sound on'):t('Sound off')} aria-pressed={sound} onClick={()=>{
                 if(!sound){audio.current??=new AudioContext();void audio.current.resume()}toggle(!sound)
               }}>{sound?<Volume2/>:<VolumeX/>}</button>
               {tools.map(([v,name,Icon])=>v!=='call'&&<button key={v} className="icon" aria-pressed={panel===v} aria-label={t(name)} title={t(name)} onClick={()=>{if(panel===v)back();else{open(v);show('record')}}}><Icon/></button>)}</div>

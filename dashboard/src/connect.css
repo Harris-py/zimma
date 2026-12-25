@@ -47,13 +47,14 @@
 .public-head{display:flex;justify-content:space-between;align-items:center}.public-head small{font-variant-numeric:tabular-nums}
 .public-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--s-6)}
 .public h1{display:block;font-size:var(--t-3xl);letter-spacing:-.035em}
-.both{gap:2px}.both [lang=ur]{font-family:Nastaliq,Naskh,sans-serif;letter-spacing:0;line-height:2;font-size:.82em}
+.both{gap:6px}.both [lang=ur]{font-family:Nastaliq,Naskh,sans-serif;letter-spacing:0;line-height:2;font-size:.82em}
 .public button,.public .button{min-height:60px;border-radius:var(--r-l);font-size:18px}
 .public button.huge{min-height:104px;border-radius:var(--r-xl);font-size:26px;width:100%}
 .public button.huge .both [lang=ur]{line-height:2;font-size:.76em}
 .public .both{text-align:start}.public :is(button,.button) .both{text-align:center;align-items:center}
 .public .both [lang=ur]{text-align:start}.public h1 .both [lang=ur]{text-align:right}.public p{font-size:17px}
-.public .eta{color:var(--slate-ink)}
+.public .eta{color:var(--slate-ink);display:flex;align-items:center;gap:14px}.public .eta strong{font-size:72px;line-height:1}
+
 .public .disc{width:88px;height:88px}.public .disc svg{width:40px;height:40px}.public .disc.yes{background:var(--green);color:#fff}
 .public .going .disc{width:44px;height:44px}.public .going .disc svg{width:21px;height:21px}
 .public-foot{display:grid;gap:10px}.public .notice{align-items:center}.public .notice .both{flex:1}

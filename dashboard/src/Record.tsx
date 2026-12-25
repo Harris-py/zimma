@@ -99,14 +99,14 @@ export function RecordDetails({e,answer=false}:{e:Emergency;answer?:boolean}){
   const edit=answer&&can&&!done(e)&&has('answers')
   return <div className="details">
     {can&&<section><MedicalCard p={e.profile} e={e}/></section>}
-    {injuries.length>0&&<section><h3><Bandage/>{t('Injury photos')}</h3><Photos list={injuries}/></section>}
-    {media.length>(mine?1:0)&&<section><h3><Images/>{t('Photos and voice')}</h3><div className="stack tight">{voice.filter(m=>m!==mine).map((m:Photo)=><div key={m.id}>{m.by==='crew'&&<small>{t('Said by the crew')} · {since(m.at,now)}</small>}<Voice m={m}/><Heard m={m} e={e} change={edit&&s.me.role==='control'&&m.by!=='crew'}/></div>)}<Photos list={photos}/></div></section>}
     {can&&(e.answers||edit)&&<section><h3><Activity/>{t('Condition')}</h3>
       <Condition a={e.answers} disabled={busy} change={edit?(k,v)=>void soft('/emergencies/'+e.id+'/answers',{[k]:v,at:new Date().toISOString()}):undefined}/>
       {e.answers&&groups(e.answers,now).map((g,_,all)=><small key={g.asks[0]} className="told">{all.length>1&&g.asks.map(k=>t(({awake:'Awake',breathing:'Breathing',bleeding:'Heavy bleeding'} as const)[k])).join(lang()==='ur'?'، ':', ')+': '}{t(({person:'Told by the person',control:'Written by control',crew:'Checked by the crew'} as const)[g.by])} · {g.when}</small>)}
       {crew&&<CrewVoice id={e.id}/>}
       {mine&&<div><small>{t('Said by the crew')} · {since(mine.at,now)}</small><Voice m={mine}/><Heard m={mine} e={e} change/></div>}
     </section>}
+    {injuries.length>0&&<section><h3><Bandage/>{t('Injury photos')}</h3><Photos list={injuries}/></section>}
+    {media.length>(mine?1:0)&&<section><h3><Images/>{t('Photos and voice')}</h3><div className="stack tight">{voice.filter(m=>m!==mine).map((m:Photo)=><div key={m.id}>{m.by==='crew'&&<small>{t('Said by the crew')} · {since(m.at,now)}</small>}<Voice m={m}/><Heard m={m} e={e} change={edit&&s.me.role==='control'&&m.by!=='crew'}/></div>)}<Photos list={photos}/></div></section>}
     {e.sensor&&<section><Sensor e={e}/></section>}
     <section><h3><History/>{t('What happened')}</h3><Timeline e={e}/></section>
     {!!sms?.length&&<section><h3><MessageSquareText/>SMS</h3><Messages list={sms}/></section>}

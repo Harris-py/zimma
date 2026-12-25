@@ -37,6 +37,8 @@ export function referralProblem(f:Record<string,unknown>,needs:number,targets:nu
 const hasAll=(h:Hospital,want:Need[])=>want.every(n=>h.services.includes(n))
 // Best first: has every needed service, offered to take this patient, can be asked, then nearest in a straight line.
 // A hospital in a major incident is last. This only sorts: nothing is hidden, and a person chooses.
+// The crew asks these unless it changes them: the nearest that have everything the patient needs.
+export const askFirst=(list:Hospital[],origin:Point,want:Need[],ready:string[]=[])=>want.length?rankHospitals(list.filter(h=>hasAll(h,want)&&!h.majorIncident),origin,want,ready).slice(0,3).map(h=>h.id):[]
 export function rankHospitals<H extends Hospital>(list:H[],origin:Point,want:Need[],ready:string[]=[]){
   const score=(h:H)=>(h.majorIncident?8:0)+(hasAll(h,want)?0:4)+(ready.includes(h.id)?0:2)+(want.length&&h.status==='call_first'?1:0)
   return [...list].sort((a,b)=>score(a)-score(b)||km(origin,a)-km(origin,b))

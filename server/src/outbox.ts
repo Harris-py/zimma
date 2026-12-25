@@ -3,7 +3,7 @@ import type {Profile,Sms} from '../../shared/types.ts'
 
 // Two ways out: a SIM in an Android phone (url, user, pass) or Twilio (SMS, calls, or WhatsApp). Twilio wins when both are set.
 export interface Twilio {sid:string; token:string; from:string; call?:boolean; api?:string}
-export interface Gateway {url?:string; user?:string; pass?:string; key?:string; number?:string; twilio?:Twilio}
+export interface Gateway {url?:string; user?:string; pass?:string; key?:string; number?:string; twilio?:Twilio; dropTests?:boolean}
 const ready=(g:Gateway)=>!!g.twilio||!!(g.url&&g.user&&g.pass)
 const whatsapp=(t?:Twilio)=>!!t?.from.startsWith('whatsapp:')
 // Twilio needs the full number. 0300 1234567 is a number in Pakistan.
@@ -41,8 +41,8 @@ export async function queue(tx:Tx,g:Gateway,number:string,text:string,id:string)
 export async function notifyContacts(tx:Tx,g:Gateway,id:string){
  const rows=await tx.query<{data:Profile;code:string;lat:number;lng:number;unknown:boolean}>(`
   select p.data,i.code,i.lat,i.lng,i.unknown_location unknown from incidents i join incident_reports r on i.id=r.incident_id
-    join profiles p on p.owner_id=r.reporter where i.id=$1 and not i.sim and not i.demo and not r.for_other
-    and p.data->>'share'='true' and not r.notified and i.status in ('open','assigned','on_scene') for update of r`,[id],'contacts')
+    join profiles p on p.owner_id=r.reporter where i.id=$1 and not i.sim and (not i.demo or $2) and not r.for_other
+    and p.data->>'share'='true' and not r.notified and i.status in ('open','assigned','on_scene') for update of r`,[id,!!g.dropTests],'contacts')
  for(const r of rows)for(const c of r.data.contacts){
    const who=r.data.name.slice(0,80)||'Your contact',where=r.unknown?'We do not know where they are.':`Location: ${r.lat},${r.lng}.`
    await queue(tx,g,c.phone,`Zimma demo: ${who} asked for help. ${r.code}. ${where} Please phone them.`,id)

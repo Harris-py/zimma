@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import type {Connection,Hospital,Unit} from '../../shared/types'
-import {redCells,referralProblem,rankHospitals,leaveOrder,connectionView,canSend,unitText,shareToken,type Group} from './rules'
+import {askFirst,redCells,referralProblem,rankHospitals,leaveOrder,connectionView,canSend,unitText,shareToken,type Group} from './rules'
 import {checkCsv} from './mockConnect'
 
 describe('red cell table',()=>{
@@ -40,6 +40,12 @@ describe('hospital order for a crew',()=>{
   const burns:Partial<Hospital>={services:['general','burns']}
   const rank=(list:Hospital[],want:Hospital['services'],ready:string[]=[])=>rankHospitals(list,here,want,ready).map(x=>x.id)
   const leave=(list:Hospital[],want?:Hospital['services'])=>leaveOrder(list,here,want).map(x=>x.id)
+  it('ticks only the nearest three that can treat it, and none before a need is picked',()=>{
+    const list=[h('far',9,burns),h('no',1),h('busy',2,{...burns,majorIncident:true}),h('a',3,burns),h('b',4,burns),h('c',5,burns)]
+    expect(askFirst(list,here,['burns'])).toEqual(['a','b','c'])
+    expect(askFirst(list,here,[])).toEqual([])
+    expect(askFirst([h('no',1)],here,['burns'])).toEqual([])
+  })
   it('puts every needed service above an offer',()=>{
     expect(rank([h('offered',1),h('able',9,{...burns,status:'call_first'})],['burns'],['offered'])).toEqual(['able','offered'])
   })

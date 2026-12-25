@@ -42,7 +42,7 @@ export function SharedMap({token}:{token:string}){
   </div>
 }
 
-type FamilyData={status:Status;updatedAt:string;code:string;unit?:{label:string;etaMin:number};hospital?:{name:string;lat:number;lng:number}}
+type FamilyData={status:Status;handedOver?:boolean;updatedAt:string;code:string;unit?:{label:string;etaMin:number};hospital?:{name:string;lat:number;lng:number}}
 const words:Record<Status,[string,string]>={
   checking:['Checking if help is needed','پتا کیا جا رہا ہے کہ مدد چاہیے یا نہیں'],
   open:['Waiting for an ambulance','ایمبولینس کا انتظار ہے'],
@@ -74,7 +74,7 @@ export function Family({token}:{token:string}){
     {error&&<div className="strip" role="status"><WifiOff/><Both en={'Connection lost.'+(at?' This is from '+since(new Date(at).toISOString(),now)+'.':'')} ur="رابطہ نہیں ہو رہا۔ یہ خبر پرانی ہو سکتی ہے۔"/><button onClick={reload}><Both en="Retry" ur="دوبارہ کوشش"/></button></div>}
     {!data?<div className="public-main"><p><Both en="Loading…" ur="انتظار کریں…"/></p></div>:<>
       <section className="public-main" aria-live="polite">
-        <h1><Both en={words[data.status][0]} ur={words[data.status][1]}/></h1>
+        <h1>{data.status==='closed'&&data.handedOver?<Both en="They are at the hospital" ur="وہ ہسپتال پہنچ گئے ہیں"/>:<Both en={words[data.status][0]} ur={words[data.status][1]}/>}</h1>
         {data.unit&&data.status==='assigned'&&<div className="eta"><strong>{data.unit.etaMin}</strong><Both en="minutes (estimate)" ur="منٹ (اندازہ)"/></div>}
         {data.status!=='false_alarm'&&<ol className="journey" aria-label="Journey">{([[Send,'Sent','بھیج دیا'],[Ambulance,'Ambulance','ایمبولینس'],[MapPinCheck,'Arrived','پہنچ گئی'],[Building2,'Hospital','ہسپتال']] as const).map(([Icon,en,ur],n)=>
           <li key={en} className={at2>n||at2===n&&n===0?'done':at2===n?'now':'next'}><i><Icon/></i><b>{en}</b><b lang="ur" dir="rtl">{ur}</b></li>)}</ol>}
@@ -84,7 +84,7 @@ export function Family({token}:{token:string}){
         {data.hospital&&<div><i className="disc yes"><Building2/></i><span><b dir="auto">{demoName(data.hospital.name)}</b><small><Both en="Hospital" ur="ہسپتال"/></small></span></div>}
       </section>}
       {data.hospital&&<a className="button big" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?api=1&destination='+(data.hospital.lat??center.lat)+','+(data.hospital.lng??center.lng)}><Navigation/><Both en="Directions" ur="راستہ دیکھیں"/></a>}
-      {!over&&<section className="public-foot">
+      {at2<2&&<section className="public-foot">
         {step==='sent'?<p className="notice safe" role="status"><Check/><Both en="Sent. The control room will phone to confirm." ur="پیغام بھیج دیا گیا۔ کنٹرول روم تصدیق کے لیے فون کرے گا۔"/></p>:<>
           {step==='idle'?<button className="go huge" onClick={()=>set('confirm')}><Both en="They are safe" ur="وہ خیریت سے ہیں"/></button>:<>
             <button className="go huge" disabled={step==='sending'} onClick={safe}><Both en={step==='sending'?'Sending…':'Yes, tell the control room'} ur="جی ہاں، کنٹرول روم کو بتائیں"/></button>

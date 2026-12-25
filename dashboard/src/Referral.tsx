@@ -3,7 +3,7 @@ import {ArrowRight,Check,Hospital as Clinic,Sparkle,Baby,User,Accessibility,Sire
 import type {Point,Referral,Emergency,Need,Team,Hospital,BringTo} from '../../shared/types'
 import {blood,needs,words,km,estimate,demoName,finished,hm} from './model'
 import {useDesk,Availability,Empty,Choice,NeedIcon,Needs} from './ui'
-import {referralProblem,rankHospitals,leaveOrder,gates,escorts,teams} from './rules'
+import {askFirst,referralProblem,rankHospitals,leaveOrder,gates,escorts,teams} from './rules'
 import {spotNames} from './next'
 import {MapsLink} from './Record'
 import {Photos} from './media'
@@ -25,15 +25,19 @@ export function BringBig({b}:{b?:BringTo}){
 
 export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;advised?:Need[];complete:()=>void}){
   const {s,send,busy}=useDesk()
-  const [selected,choose]=useState<Need[]>([...new Set([...advised,...(e?.needs??[])])])
-  const [targets,target]=useState<string[]>([])
-  const [rush,setRush]=useState<string>('1')
+  const ready=e?.ready?.map(o=>o.hospitalId)??[]
+  const first=(want:Need[])=>e?askFirst(s.hospitals,origin,want,ready):[]
+  const [selected,setNeeds]=useState<Need[]>([...new Set([...advised,...(e?.needs??[])])])
+  const [targets,setTargets]=useState<string[]>(()=>first(selected)),[own,mine]=useState(false)
+  // Ticked for the crew until it ticks or unticks one itself. Nothing is sent before a person presses the button.
+  const choose=(want:Need[])=>{setNeeds(want);if(!own)setTargets(first(want))}
+  const target=(ids:string[])=>{mine(true);setTargets(ids)}
+   const [rush,setRush]=useState<string>('1')
   const [age,setAge]=useState<string>(()=>{const a=e?.profile?.age;return a==null?'adult':a<13?'child':a>=65?'elderly':'adult'})
   const photos=e?.injuries??[]
   const [skip,leaveOut]=useState<string[]>([])
   const [all,showAll]=useState(false),[search,look]=useState('')
   const [problem,complain]=useState('')
-  const ready=e?.ready?.map(o=>o.hospitalId)??[]
   const ranked=rankHospitals(s.hospitals.filter(h=>h.id!==s.me.hospitalId),origin,selected,ready)
   const find=search.trim().toLowerCase(),found=find?ranked.filter(h=>h.name.toLowerCase().includes(find)):ranked
   const visible=[...found.filter((h,i)=>all||i<5||targets.includes(h.id)),...ranked.filter(h=>targets.includes(h.id)&&!found.includes(h))]
@@ -66,6 +70,7 @@ export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;ad
       <fieldset><legend>{t('Age')}</legend><Choice label={t('Age')} options={ages.map(a=>({...a,text:t(a.text)}))} value={age as 'adult'} change={setAge}/></fieldset></div>
     {photos.length>0&&<fieldset><legend>{t('Injury photos to send')}</legend><Photos list={photos} picked={photos.filter(p=>!skip.includes(p.id)).map(p=>p.id)} pick={id=>leaveOut(o=>o.includes(id)?o.filter(x=>x!==id):[...o,id])}/></fieldset>}
     <fieldset><legend>{t('Choose 1 to 5 hospitals')} <span className="count">{targets.length} / 5</span></legend>
+      {!own&&targets.length>0&&<p className="row safe-text" role="status"><Check/>{t('Nearest that can treat this are ticked. Change them if you want.')}</p>}
       <small>{t('Distance is a straight line, not the road. Minutes are a guess.')}</small>
       {ranked.length>5&&<input type="search" value={search} onChange={ev=>look(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter')ev.preventDefault()}} placeholder={t('Search a hospital')} aria-label={t('Search a hospital')}/>}
       <div className="hospital-cards">{visible.map(h=>{const on=targets.includes(h.id),d=km(origin,h);return <button type="button" key={h.id} className="hospital-card" aria-pressed={on} disabled={targets.length===5&&!on} onClick={()=>target(on?targets.filter(id=>id!==h.id):[...targets,h.id])}>

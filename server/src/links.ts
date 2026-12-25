@@ -229,7 +229,7 @@ export function linkRoutes(app:FastifyInstance,route:Route,db:DB,links:Links,lim
    const r=await watched(tx,(req.params as {token:string}).token),{emergencies:[e]}=await roadMinutes(tx,roads,{emergencies:await emergencies(tx,everything,r.id)},r.id)
    const ended=['closed','false_alarm'].includes(e.status)
    const h=e.hospital&&(await hospitals(tx)).find(h=>h.id===e.hospital!.id)
-   return {status:e.status,updatedAt:r.updated,code:e.code,unit:e.unit&&!ended?{label:e.unit.label,etaMin:e.unit.etaMin}:undefined,
+   return {status:e.status,handedOver:e.times?.handedOver?true:undefined,updatedAt:r.updated,code:e.code,unit:e.unit&&!ended?{label:e.unit.label,etaMin:e.unit.etaMin}:undefined,
     hospital:h?{name:h.name,lat:h.lat,lng:h.lng}:undefined}
   })
  })

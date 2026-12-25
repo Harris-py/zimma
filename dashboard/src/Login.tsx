@@ -23,7 +23,7 @@ function Illustration(){
 
 export default function Login({onLogin,message}:{onLogin:(v:Session)=>void;message:string}){
   const [accounts,setAccounts]=useState<Account[]>()
-  const [role,choose]=useState<Account['role']>('control')
+  const [role,choose]=useState<Account['role']>(()=>roles.find(([r])=>r===localStorage.getItem('zimma.role'))?.[0]??'control')
   const [selected,select]=useState('')
   const [pin,setPin]=useState('')
   const [show,reveal]=useState(false)
@@ -50,7 +50,7 @@ export default function Login({onLogin,message}:{onLogin:(v:Session)=>void;messa
       <form onSubmit={login} className="stack">
         <h1>{t('Where do you work?')}</h1>
         <fieldset disabled={busy}><legend className="sr">{t('Your role')}</legend>
-          <div className="roles">{roles.filter(([v])=>v==='control'||v==='ambulance'||v==='hospital'||accounts?.some(a=>a.role===v)).map(([v,label,Icon])=><button key={v} type="button" aria-pressed={role===v} onClick={()=>{choose(v);select('')}}><Icon/><span>{t(label)}</span></button>)}</div>
+          <div className="roles">{roles.filter(([v])=>v==='control'||v==='ambulance'||v==='hospital'||accounts?.some(a=>a.role===v)).map(([v,label,Icon])=><button key={v} type="button" aria-pressed={role===v} onClick={()=>{choose(v);select('');localStorage.setItem('zimma.role',v)}}><Icon/><span>{t(label)}</span></button>)}</div>
         </fieldset>
         {choices&&choices.length>1&&<label><span className="sr">{words(role)}</span><select value={account?.account} onChange={ev=>select(ev.target.value)} disabled={busy}>
           {choices.map(a=><option key={a.account} value={a.account}>{role==='hospital'?demoName(a.label):a.label}</option>)}
