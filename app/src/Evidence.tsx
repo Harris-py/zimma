@@ -85,7 +85,7 @@ function Voice({finish}:{finish:(uri?:string)=>void}){
 // A photo you can open or a voice note you can play. The flag is drawn over the picture on screen, never into the file.
 function Tile({kind,uri,note,progress,fresh,open}:{kind:Kind;uri:string;note:string;progress?:number;fresh?:boolean;open:()=>void}){
  const {t}=useApp()
- return <View style={{width:96,gap:4}}><Pressable accessibilityRole="button" accessibilityLabel={t(names[kind])+'. '+note+'. '+t('Open')} onPress={open} style={{width:96,height:96,borderRadius:18,overflow:'hidden',backgroundColor:c.ink,alignItems:'center',justifyContent:'center'}}>
+ return <View style={{width:96,gap:4}}><Pressable accessibilityRole="button" accessibilityLabel={t(names[kind])+'. '+note+'. '+t('Open')} onPress={open} style={{width:96,height:96,borderRadius:18,overflow:'hidden',backgroundColor:c.raise,alignItems:'center',justifyContent:'center'}}>
  <Image source={{uri}} style={{position:'absolute',width:96,height:96}}/>
  {fresh&&<Flag size={64} drop/>}
  {progress!==undefined&&<View style={{position:'absolute',left:0,right:0,bottom:0,height:5,backgroundColor:'rgba(255,255,255,.35)'}}><View style={{height:5,width:`${progress}%`,backgroundColor:'white'}}/></View>}
@@ -100,7 +100,7 @@ function Voice10({uri,note,quiet}:{uri:string;note:string;quiet:boolean}){
  return <View style={{width:148,gap:4}}><Pressable accessibilityRole="button" disabled={quiet} accessibilityState={{disabled:quiet}} accessibilityLabel={t('Voice note')+'. '+note+'. '+t(playing?'Pause':'Play')} onPress={()=>{if(playing)player.pause();else player.play()}}
   style={[st.row,{height:96,borderRadius:18,backgroundColor:c.soft,paddingHorizontal:14,opacity:quiet?.45:1}]}>
  <Icon name={playing?'pause':'play'} size={28}/>
- <View style={[st.row,{gap:3,flex:1}]}>{[14,26,38,22,44,30,18,34,24,12].map((h,i)=><View key={i} style={{flex:1,height:h,borderRadius:3,backgroundColor:i/10<part?c.ink:'#b4b4bd'}}/>)}</View>
+ <View style={[st.row,{gap:3,flex:1}]}>{[14,26,38,22,44,30,18,34,24,12].map((h,i)=><View key={i} style={{flex:1,height:h,borderRadius:3,backgroundColor:i/10<part?c.ink:'#55525a'}}/>)}</View>
  </Pressable><T size={13} center color={c.muted}>{note}</T></View>
 }
 // Stays mounted while help is on its way, so uploads never stop. `full` also shows the buttons and files.
@@ -210,7 +210,7 @@ export default function Evidence({id,other,full,paused,quiet}:{id:string;other:b
  return <View style={{gap:12}}>
  {active&&job?<View style={{gap:10,borderRadius:22,backgroundColor:c.soft,padding:14}}>
  <View style={st.row}><View style={st.grow}>{wait>0?<><T medium>{t('Sharing in {n} s',{n:wait})}</T><Hint>{jobs.map(k=>t(names[k])).join(' · ')}</Hint></>:job==='voice'?<Voice finish={finish}/>:<T medium>{t(names[job])}</T>}</View>
- <Button label={t('Skip')} fill="white" color={c.ink} onPress={()=>{queue([]);setWait(0)}}/></View>
+ <Button label={t('Skip')} fill={c.raise} onPress={()=>{queue([]);setWait(0)}}/></View>
  {!wait&&job!=='voice'&&<Photo key={job} kind={job} auto={auto} quiet={quiet} finish={finish}/>}
  </View>:<View style={[st.row,{flexWrap:'wrap'}]}>{other?action('photo','camera'):<>{action('photo_back','camera')}{action('photo_front','face')}</>}{action('voice','mic')}</View>}
  {full&&<>

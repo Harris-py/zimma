@@ -24,6 +24,8 @@ With Demo Dispatch, give both programs the same two values:
 | `DATABASE_URL` | use a Postgres server in place of `.data/` |
 | `CORS_ORIGINS` | extra web origins, comma separated. Local network addresses are always allowed |
 | `SMS_URL`, `SMS_USER`, `SMS_PASS` | SMS Gateway for Android. Missing: messages are logged as `not_configured` |
+| `TWILIO_SID`, `TWILIO_TOKEN`, `TWILIO_FROM` | send texts with Twilio in place of the Android phone. Needs an upgraded account: the free trial does not list Pakistan and does not allow our own text |
+| `TWILIO_CALL` | `on`: also ring each family contact and read the alert aloud, twice |
 | `SMS_WEBHOOK_KEY`, `SMS_NUMBER` | checks incoming SMS; number shown to phones |
 | `PARTNER_DEMO_KEY`, `PARTNER_DEMO_SECRET` | makes the "Demo Dispatch" connection. Ignored in production |
 | `ROUTES` | `off`: never ask router.project-osrm.org, every route is a straight line. Set it for tests and offline demos |

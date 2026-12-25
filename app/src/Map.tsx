@@ -6,7 +6,7 @@ import {canMap} from './device'
 import {distance} from './domain'
 import {bearing,glide} from './find'
 import {useApp} from './runtime'
-import {Icon,Pulse,T,c,useStill} from './ui'
+import {Icon,Pulse,T,c,useStill,onBlack} from './ui'
 import MapNative from './MapNative'
 
 // Follows the server's position over three seconds instead of jumping.
@@ -30,9 +30,9 @@ function Radar({point,unit,height}:{point:Point;unit?:Point;height:number}){
  const step=[.1,.25,.5,1,2,5,10,25].find(v=>v*2.2>=km)??50
  const cy=height/2+4,r=Math.min(width/2,cy)-34,cx=width/2,k=Math.min(1,km/(step*2.2)),a=unit?bearing(point,unit)*Math.PI/180:0
  const x=cx+Math.sin(a)*r*k,y=cy-Math.cos(a)*r*k
- return <View onLayout={e=>set(e.nativeEvent.layout.width)} style={{height,backgroundColor:'#eceef1',direction:'ltr',overflow:'hidden'}}>
- <Svg width={width} height={height} style={{position:'absolute'}}>{[1,2].map(n=><Circle key={n} cx={cx} cy={cy} r={r*n/2.2} fill="none" stroke="#d3d6dc" strokeWidth={1.5}/>)}
- {unit&&<Line x1={cx} y1={cy} x2={x} y2={y} stroke={c.moving} strokeWidth={3} strokeDasharray={[2,8]} strokeLinecap="round"/>}</Svg>
+ return <View onLayout={e=>set(e.nativeEvent.layout.width)} style={{height,backgroundColor:'#141416',direction:'ltr',overflow:'hidden'}}>
+ <Svg width={width} height={height} style={{position:'absolute'}}>{[1,2].map(n=><Circle key={n} cx={cx} cy={cy} r={r*n/2.2} fill="none" stroke="#34343a" strokeWidth={1.5}/>)}
+ {unit&&<Line x1={cx} y1={cy} x2={x} y2={y} stroke={onBlack(c.moving)} strokeWidth={3} strokeDasharray={[2,8]} strokeLinecap="round"/>}</Svg>
  {unit&&height>150&&<View style={{position:'absolute',left:14,top:46}}><T size={13} color={c.muted}>{t('Straight line, not the road.')}</T></View>}
  <View accessible accessibilityLabel={t('Help here')} style={{position:'absolute',left:cx-22,top:cy-22,width:44,height:44,alignItems:'center',justifyContent:'center'}}>
  <Pulse size={40} color={c.red}/><View style={{width:40,height:40,borderRadius:20,backgroundColor:c.red,borderWidth:3,borderColor:'white',alignItems:'center',justifyContent:'center'}}><Icon name="pin" color="white" size={20}/></View></View>

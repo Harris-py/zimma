@@ -1,3 +1,4 @@
+import {useEffect} from 'react'
 import {View} from 'react-native'
 import type {Emergency} from '../../shared/types'
 import {Page,T,Hint,Button,time,c} from '../src/ui'
@@ -7,6 +8,7 @@ const kinds:Record<Emergency['kind'],Key>={fall:'Fall',crash:'Crash',hurt:'Hurt'
 const states:Record<Emergency['status'],Key>={checking:'Checking',open:'Open now',assigned:'On the way',on_scene:'At the scene',to_hospital:'To hospital',closed:'Closed',false_alarm:'Cancelled'}
 export default function History(){
  const {s,t}=useApp()
+ useEffect(()=>{s.refresh()},[s])
  const items=s.state?.emergencies??[]
  return <Page title={t('History')} footer={<Button label={t('Refresh')} onPress={()=>s.refresh()}/>}>
  {s.loading?<Hint>{t('Loading reports…')}</Hint>:!s.online?<Hint color={c.amber}>{t('Offline. Only reports already loaded are shown.')}</Hint>:!items.length&&<Hint>{t('No reports yet.')}</Hint>}

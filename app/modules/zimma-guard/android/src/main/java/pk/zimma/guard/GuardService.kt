@@ -68,6 +68,7 @@ class GuardService : Service(), SensorEventListener, LocationListener {
   private val falls by lazy { try { Falls(Trees(resources.openRawResource(R.raw.zimma_falls).bufferedReader().readText())) } catch (_: Exception) { null } }
   @Volatile private var fix: Location? = null
   private var fast = false
+  private var placing = false
   private var slowSince = 0L
   private var player: MediaPlayer? = null
   private var voice: TextToSpeech? = null
@@ -118,6 +119,7 @@ class GuardService : Service(), SensorEventListener, LocationListener {
       watchingFalls = on
       if (on) listen() else { sensors.unregisterListener(this); try { places.removeUpdates(this) } catch (_: Exception) { }; steady?.let { if (it.isHeld) it.release() }; lastReading = 0 }
     }
+    else if (on && !placing) track(false)
     Relay.of(this).carry(s.optBoolean("near"))
   }
 
@@ -174,15 +176,20 @@ class GuardService : Service(), SensorEventListener, LocationListener {
     main.post { raise(hit, false) }
   }
 
+  private val calm = Runnable { if (fast) track(false) }
   // Once a minute from cheap sources. Every two seconds from GPS only while travelling.
   private fun track(now: Boolean) {
+    placing = false
     if (checkSelfPermission(ACCESS_FINE_LOCATION) != PERMISSION_GRANTED) return
     fast = now
+    // Indoors GPS goes silent and nothing would ever switch back. After 4 minutes without travelling, use the cheap source.
+    work.removeCallbacks(calm); if (now) work.postDelayed(calm, 240_000)
     try {
       places.removeUpdates(this)
       val all = places.allProviders
       val source = if (now || Build.VERSION.SDK_INT < 31 || LocationManager.FUSED_PROVIDER !in all) (if (now || LocationManager.NETWORK_PROVIDER !in all) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER) else LocationManager.FUSED_PROVIDER
       places.requestLocationUpdates(source, if (now) 2000L else 60_000L, 0f, this, thread.looper)
+      placing = true
     } catch (_: Exception) { }
   }
   override fun onLocationChanged(l: Location) {
@@ -190,14 +197,14 @@ class GuardService : Service(), SensorEventListener, LocationListener {
     val gap = was?.let { (l.elapsedRealtimeNanos - it.elapsedRealtimeNanos) / 1e9 } ?: 0.0
     val moved = if (was != null && gap > 5) (was.distanceTo(l) - was.accuracy - l.accuracy) / gap * 3.6 else 0.0
     val kmh = maxOf(if (l.hasSpeed()) l.speed * 3.6 else 0.0, moved)
-    if (kmh > 15) { slowSince = 0; if (!fast) track(true) }
+    if (kmh > 15) { slowSince = 0; if (!fast) track(true) else { work.removeCallbacks(calm); work.postDelayed(calm, 240_000) } }
     else if (fast) {
       if (slowSince == 0L) slowSince = SystemClock.elapsedRealtime()
       else if (SystemClock.elapsedRealtime() - slowSince > 240_000) track(false)
     }
   }
-  override fun onProviderEnabled(p: String) {}
-  override fun onProviderDisabled(p: String) {}
+  override fun onProviderEnabled(p: String) { if (watchingFalls) track(false) }
+  override fun onProviderDisabled(p: String) { if (fast) track(false) }
   @Deprecated("Old Android versions still call it") override fun onStatusChanged(p: String?, s: Int, b: Bundle?) {}
 
   // --- Asking ---

@@ -44,7 +44,7 @@ class AlarmActivity : Activity() {
     else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     ur = Store.settings(this).optString("lang") == "ur"
-    val ink = Color.rgb(17, 17, 19); val muted = Color.rgb(92, 92, 102); val red = Color.rgb(194, 39, 27)
+    val ink = Color.rgb(245, 242, 241); val paper = Color.rgb(10, 10, 11); val muted = Color.rgb(168, 165, 171); val red = Color.rgb(217, 45, 32)
     val d = resources.displayMetrics.density
     fun px(v: Int) = (v * d).toInt()
     fun text(size: Float, color: Int, bold: Boolean = false) = TextView(this).apply { textSize = size; setTextColor(color); gravity = Gravity.CENTER; if (bold) typeface = Typeface.DEFAULT_BOLD }
@@ -56,15 +56,15 @@ class AlarmActivity : Activity() {
     title = text(34f, ink, true); other = text(24f, muted); count = text(64f, ink, true); note = text(17f, muted)
     count.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_NONE; note.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     ok = button(say("I'm OK", "میں ٹھیک ہوں"), Color.rgb(46, 125, 70), Color.WHITE, 112) { GuardService.live?.choose("ok") ?: later("ok") }
-    send = button(say("Send help now", "ابھی مدد بھیجیں"), Color.WHITE, red, 72) { GuardService.live?.choose("send-now") ?: later("send-now") }
-    open = button(say("Open Zimma", "ذمہ کھولیں"), ink, Color.WHITE, 72) { app() }
+    send = button(say("Send help now", "ابھی مدد بھیجیں"), red, Color.WHITE, 72) { GuardService.live?.choose("send-now") ?: later("send-now") }
+    open = button(say("Open Zimma", "ذمہ کھولیں"), ink, paper, 72) { app() }
     val box = LinearLayout(this).apply {
-      orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(px(24), px(48), px(24), px(40)); setBackgroundColor(Color.WHITE)
+      orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(px(24), px(48), px(24), px(40)); setBackgroundColor(paper)
       for ((v, gap) in listOf(title to 0, other to 4, count to 20, note to 8, ok to 28, send to 14, open to 14))
         addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(gap) })
     }
     // Large text must still reach the buttons.
-    setContentView(ScrollView(this).apply { isFillViewport = true; setBackgroundColor(Color.WHITE); addView(box) })
+    setContentView(ScrollView(this).apply { isFillViewport = true; setBackgroundColor(paper); addView(box) })
   }
   // The service was closed by the phone. Its next start reads the answer.
   private fun later(v: String) { Store.asking(this)?.let { q -> Store.change(this, q.getString("clientId")) { it.put("choice", v) } }; GuardService.start(this, if (v == "ok") GuardService.OK else GuardService.SEND); draw() }

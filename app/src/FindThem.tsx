@@ -104,12 +104,12 @@ export default function FindThem({point,name,close}:{point:Point;name?:string;cl
  useEffect(()=>{if(!ahead)return;const tick=setInterval(()=>Vibration.vibrate(buzz.ahead),1500);return ()=>clearInterval(tick)},[ahead])
  useAloud(here?{id:'here',say:l=>say(l)('You are close. Look around.')}:steady&&fix?{id:steady+(km<.1?Math.ceil(km*50):Math.ceil(km*10)),say:l=>say(l)(steady)+'. '+(km>=1?say(l)('{n} km',{n:km.toFixed(1)}):say(l)('{n} m',{n:metres(km)}))}:undefined,voice,lang,here?buzz.here:buzz.ahead)
  const ink=camera?'white':c.ink,panel={backgroundColor:camera?'rgba(11,11,12,.72)':c.soft,borderRadius:24,padding:16}
- return <View accessibilityViewIsModal style={[StyleSheet.absoluteFill,{backgroundColor:camera?'black':'white',direction:'ltr'}]}>
- <StatusBar style={camera?'light':'dark'}/>
+ return <View accessibilityViewIsModal style={[StyleSheet.absoluteFill,{backgroundColor:camera?'black':c.paper,direction:'ltr'}]}>
+ <StatusBar style="light"/>
  {camera&&<CameraView style={StyleSheet.absoluteFill} facing="back" onMountError={()=>fail(true)}/>}
  {camera&&fix&&!here&&a&&<Animated.View pointerEvents="none" style={{position:'absolute',left:0,top:0,transform:[{translateX:x},{translateY:y}]}}>
  {a.inside?<View style={{position:'absolute',left:-104,bottom:0,width:208,alignItems:'center'}}>
- <View style={{zIndex:2,backgroundColor:c.ink,borderRadius:16,paddingHorizontal:14,paddingVertical:4,marginBottom:8}}><T bold color="white" size={22}>{far}</T></View><Planter size={km<.1?170:km<.5?140:112} play={!planted} done={done}/></View>
+ <View style={{zIndex:2,backgroundColor:c.raise,borderRadius:16,paddingHorizontal:14,paddingVertical:4,marginBottom:8}}><T bold color="white" size={22}>{far}</T></View><Planter size={km<.1?170:km<.5?140:112} play={!planted} done={done}/></View>
  :<View style={{position:'absolute',left:-34,top:-34,width:68,height:68,borderRadius:34,backgroundColor:c.red,alignItems:'center',justifyContent:'center',transform:[{rotate:a.side==='ahead'?'0deg':a.side==='right'?'90deg':'-90deg'}]}}><Icon name="arrow" color="white" size={36}/></View>}
  </Animated.View>}
  <SafeAreaView style={{flex:1,padding:16}} pointerEvents="box-none">
@@ -129,8 +129,8 @@ export default function FindThem({point,name,close}:{point:Point;name?:string;cl
  {!here&&(guess||!compass)&&<T center size={15} color={camera?'#e4e4e7':c.muted}>{t(guess?'Direction is estimated from your walk.':'Walk a few steps to see the direction.')}</T>}</View>}
  {!!name&&<T center size={15} color={camera?'#e4e4e7':c.muted}>{name}</T>}
  <T center size={14} color={camera?'#e4e4e7':c.muted}>{t('Watch the road, not the screen.')}</T>
- <View style={fontScale>1.2?{gap:8}:st.row}>{allowed&&!broken&&<Button style={fontScale>1.2?{}:st.grow} label={t(on?'Hide camera':'Use camera')} fill={camera?c.shade:'white'} color={ink} onPress={()=>show(!on)}/>}
- <Button style={fontScale>1.2?{}:st.grow} label={t('Open directions')} fill={camera?'white':c.ink} color={camera?c.ink:'white'} onPress={()=>directions(point,t)}/></View>
+ <View style={fontScale>1.2?{gap:8}:st.row}>{allowed&&!broken&&<Button style={fontScale>1.2?{}:st.grow} label={t(on?'Hide camera':'Use camera')} fill={c.raise} color={ink} onPress={()=>show(!on)}/>}
+ <Button style={fontScale>1.2?{}:st.grow} label={t('Open directions')} fill={c.ink} onPress={()=>directions(point,t)}/></View>
  </ScrollView>
  </SafeAreaView></View>
 }

@@ -52,8 +52,8 @@ export default function FromPhoto({current,patch,blood,form}:{current:Profile;pa
  <Hint>{t(names[f.field])} · {t('Is this correct?')}</Hint>
  {edit===undefined?<T bold size={28} accessibilityLiveRegion="polite">{f.value}</T>:<Field label={t(names[f.field])} value={edit} onChangeText={change} autoFocus/>}
  <Hint>{t('The report says: {line}',{line:f.line})}</Hint>
- {edit===undefined?<View style={st.row}><Button style={st.grow} label={t('Yes')} fill="white" color={c.ink} onPress={()=>accept(f.value)}/><Button style={st.grow} label={t('Edit')} fill="white" color={c.ink} onPress={()=>change(f.value)}/><Button style={st.grow} label={t('No')} fill="white" color={c.ink} onPress={next}/></View>
- :<View style={st.row}><Button style={st.grow} label={t('Save')} fill={c.ink} disabled={!edit.trim()} onPress={()=>accept(edit)}/><Button style={st.grow} label={t('Cancel')} fill="white" color={c.ink} onPress={()=>change(undefined)}/></View>}
+ {edit===undefined?<View style={st.row}><Button style={st.grow} label={t('Yes')} fill={c.raise} onPress={()=>accept(f.value)}/><Button style={st.grow} label={t('Edit')} fill={c.raise} onPress={()=>change(f.value)}/><Button style={st.grow} label={t('No')} fill={c.raise} onPress={next}/></View>
+ :<View style={st.row}><Button style={st.grow} label={t('Save')} fill={c.ink} disabled={!edit.trim()} onPress={()=>accept(edit)}/><Button style={st.grow} label={t('Cancel')} fill={c.raise} onPress={()=>change(undefined)}/></View>}
  </View>:!result.found.length&&<T medium>{t('Nothing clear was found. Look at the photo and type below.')}</T>}
  <Hint>{t('We can miss things. Read the photo yourself too.')}</Hint></>}
  {!!uri&&!busy&&<><T medium size={18}>{t('Pick the blood group yourself')}</T>{!!result?.blood&&<Hint>{t('The report says: {line}',{line:result.blood})}</Hint>}{blood}{form}</>}

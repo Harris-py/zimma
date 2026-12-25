@@ -33,23 +33,23 @@ function Track({e,brought}:{e?:Emergency;brought?:boolean}){
  return <View><View style={{position:'absolute',top:21,start:'12.5%',width:'75%',flexDirection:'row'}}>{steps.slice(1).map(x=><View key={x.id} style={{flex:1,height:3,backgroundColor:x.done?c.ink:c.line}}/>)}</View>
  <View style={{flexDirection:'row'}}>{steps.map(({id,done,at},i)=><View key={id} accessible accessibilityLabel={t(look[id][0])+', '+(at?time(at):t(done?'done':'waiting'))} style={{flex:1,alignItems:'center',gap:2}}>
  <View style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}>{!!e&&i===next&&<Pulse size={44} color={c.moving}/>}
- <View style={{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:done?c.ink:'white',borderWidth:done?0:2,borderColor:i===next?c.moving:c.line}}><Icon name={look[id][1]} size={21} color={done?'white':i===next?c.moving:c.edge}/></View></View>
+ <View style={{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:done?c.ink:c.paper,borderWidth:done?0:2,borderColor:i===next?c.red:c.line}}><Icon name={look[id][1]} size={21} color={done?c.paper:i===next?c.red:c.edge}/></View></View>
  <T size={13} medium={done} center color={done?c.ink:c.muted} maxFontSizeMultiplier={1.15}>{t(look[id][0])}</T>{!!at&&<T size={12} center color={c.muted} maxFontSizeMultiplier={1.15}>{time(at)}</T>}</View>)}</View></View>
 }
 // Loud and bright so the crew can find the phone. The light changes less than once a second.
 function RingScreen({until}:{until:string}){
  const {s,active,recording,t}=useApp()
  const v=useLoop(1300,.5),{height,fontScale}=useWindowDimensions(),compact=height<660||fontScale>1.3
- return <View accessibilityViewIsModal style={[StyleSheet.absoluteFill,{backgroundColor:c.ink}]}>
+ return <View accessibilityViewIsModal style={[StyleSheet.absoluteFill,{backgroundColor:c.paper}]}>
  <StatusBar style="light"/>
  {active&&!recording&&<Alarm started={()=>s.heard(until)}/>}
  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'white',opacity:v.interpolate({inputRange:[0,.5,1],outputRange:[0,1,0]})}]}/>
  <SafeAreaView style={st.grow}><ScrollView contentContainerStyle={{flexGrow:1,padding:compact?12:20,justifyContent:'center'}}>
- <View style={{backgroundColor:c.ink,borderRadius:32,padding:compact?16:24,gap:compact?10:18}}>
+ <View style={{backgroundColor:c.paper,borderRadius:32,padding:compact?16:24,gap:compact?10:18}}>
  {fontScale<=1.3&&<Icon name="ambulance" color="white" size={compact?40:56}/>}
  <T bold maxFontSizeMultiplier={1.3} size={compact?28:36} color="white" accessibilityLiveRegion="assertive">{t('Ambulance is looking for you')}</T>
  {fontScale<=1.3&&<T color={c.dim}>{t('Your phone is ringing so they can find you.')}</T>}
- <Button big label={t('Stop')} fill="white" color={c.ink} onPress={()=>s.stopRing(until,false)}/>
+ <Button big label={t('Stop')} fill={c.ink} onPress={()=>s.stopRing(until,false)}/>
  <Button label={t('Stay silent')} icon="mute" fill={c.shade} onPress={()=>s.stopRing(until,true)}/>
  {fontScale>1.3&&<T color={c.dim}>{t('Your phone is ringing so they can find you.')}</T>}
  <T size={15} color={c.dim}>{t('Not safe to make noise? Tap Stay silent. The crew will be told.')}</T>
@@ -143,7 +143,7 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  <View style={st.grow} accessibilityElementsHidden={covered} importantForAccessibility={covered?'no-hide-descendants':'auto'}>
  <Page title={more?t('More'):undefined} back={()=>open(false)}
   hero={more||unknown?undefined:<View><Map point={e} unit={status==='assigned'||status==='to_hospital'?unit:undefined} height={tall}/>
-  {!!name&&!card&&!question&&tall>=200&&!unit&&<View style={[st.row,{position:'absolute',bottom:38,start:16,maxWidth:'82%',gap:8,backgroundColor:'white',borderRadius:20,paddingHorizontal:14,paddingVertical:4}]}><Icon name="pin" size={18}/><T medium size={15} numberOfLines={1} style={{flexShrink:1}}>{name}</T></View>}</View>}
+  {!!name&&!card&&!question&&tall>=200&&!unit&&<View style={[st.row,{position:'absolute',bottom:38,start:16,maxWidth:'82%',gap:8,backgroundColor:c.raise,borderRadius:20,paddingHorizontal:14,paddingVertical:4}]}><Icon name="pin" size={18}/><T medium size={15} numberOfLines={1} style={{flexShrink:1}}>{name}</T></View>}</View>}
   footer={more?undefined:<>{sound}{!card&&!question&&main}
   <View style={st.row}><Button style={st.grow} icon="phone" label={t('Call 1122')} onPress={()=>dial('1122',t)}/><Button style={st.grow} icon="more" label={t('More')} onPress={()=>open(true)}/></View></>}>
  {!more&&<View style={{gap:8}}>
@@ -252,6 +252,11 @@ export default function EmergencyScreen(){
     return ()=>clearInterval(timer)
    }
  },[waiting,!left,p.action,e?.status,s])
+ useEffect(()=>{
+   if(!ended)return
+   const back=BackHandler.addEventListener('hardwareBackPress',()=>{s.finish();return true})
+   return ()=>back.remove()
+ },[ended,s])
  const cancelled=e?.status==='false_alarm'
  if(ended)return <Page footer={<Button big label={t('Done')} fill={c.ink} onPress={()=>s.finish()}/>}><View style={{flex:1,justifyContent:'center',gap:18}}>
  <Icon name="check" size={72} color={cancelled?c.green:c.ink}/>

@@ -11,6 +11,7 @@ import {blank,invited} from '../src/domain'
 import {testServer} from '../src/api'
 import {configure} from '../src/guard'
 import {Button,T} from '../src/ui'
+import {clearNotes} from '../src/device'
 import {clearUploads} from '../src/uploads'
 import Welcome from '../src/Welcome'
 import {say,ur} from '../src/words'
@@ -79,7 +80,7 @@ function Root({s,erase}:{s:Session;erase:()=>Promise<void>}){
  useEffect(()=>{
   const restarted=!started.current
   started.current=true
-  if(!pending){clearUploads();return}
+  if(!pending){clearUploads();if(!restarted)clearNotes().catch(()=>{});return}
   // Return to Home afterwards, and do not let the Back key close the alarm.
   // On a restart Home is already the first screen, and the router may not be ready yet.
   if(!restarted){

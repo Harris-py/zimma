@@ -21,7 +21,7 @@ function Hold({send}:{send:()=>void}){
  const ask=()=>Alert.alert(t('Send help now?'),t('You can also hold the button for one second.'),[{text:t('Cancel'),style:'cancel'},{text:t('Send help'),onPress:send}])
  const second=say(lang==='ur'?'en':'ur')('Help')
  return <Pressable accessibilityLabel={t('Help. Hold for one second, or tap to confirm.')} accessibilityRole="button" onPressIn={hold} onPressOut={stop} onPress={ask} onLongPress={()=>{stop();send()}} delayLongPress={1000}
-  style={{alignSelf:'center',width:size+44,height:size+44,borderRadius:size,backgroundColor:'#fdeceb',alignItems:'center',justifyContent:'center'}}>
+  style={{alignSelf:'center',width:size+44,height:size+44,borderRadius:size,backgroundColor:'#33100d',alignItems:'center',justifyContent:'center'}}>
  <View style={{width:size,height:size,borderRadius:size,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:c.red}}>
  <Animated.View style={{position:'absolute',width:size,height:size,borderRadius:size,backgroundColor:'#8f1a12',opacity:fill.interpolate({inputRange:[0,.01,1],outputRange:[0,1,1]}),transform:[{scale:fill}]}}/>
  <T bold center maxFontSizeMultiplier={1.1} size={Math.min(56,Math.round(size*.24))} color="white">{t('Help')}</T>
@@ -47,7 +47,7 @@ export default function Home(){
   style={[st.row,{minHeight:72,gap:12,backgroundColor:c.soft,borderRadius:24,paddingHorizontal:16,paddingVertical:8}]}>
  <View style={{width:12,height:12,borderRadius:6,backgroundColor:status.attention?c.amber:status.on?c.green:c.edge}}/>
  <View style={st.grow}><T bold size={18}>{t(status.parts[0])}</T><Hint color={status.attention?c.amber:c.muted}>{[...(armed&&mode==='drop'?[t('Drop test')+'.']:[]),...status.parts.slice(1).map(k=>t(k))].join(' ')}</Hint></View>
- <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Switch focusable={false} trackColor={{true:c.ink,false:'#8e8e97'}} thumbColor="white" ios_backgroundColor="#8e8e97" value={armed}/></View></Pressable></View>
+ <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Switch focusable={false} trackColor={{true:c.red,false:'#55525a'}} thumbColor="white" ios_backgroundColor="#55525a" value={armed}/></View></Pressable></View>
  <View style={{flexDirection:tall?'column':'row',gap:10}}>
  {choice("I'm hurt",'hurt',()=>send('hurt'),true)}{choice("I'm ill",'ill',()=>send('ill'),true)}{choice('Help someone else','other',()=>router.push('/other'),false)}
  </View></Page>

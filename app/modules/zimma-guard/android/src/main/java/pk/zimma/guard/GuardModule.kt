@@ -70,7 +70,11 @@ class GuardModule : Module() {
       } catch (e: Exception) { promise.reject("ERR_READ", "Could not read the photo.", e) }
     }
 
-    OnActivityEntersForeground { GuardService.appOpen = true }
+    OnActivityEntersForeground {
+      GuardService.appOpen = true
+      // Location may have been allowed in the settings meanwhile. Only an open app may start it again.
+      if (Store.settings(c).let { it.optBoolean("on") || it.optBoolean("near") }) GuardService.start(c)
+    }
     OnActivityEntersBackground { GuardService.appOpen = false }
     OnActivityDestroys { GuardService.appOpen = false }
     OnDestroy { GuardService.appOpen = false }

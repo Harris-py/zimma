@@ -1,6 +1,6 @@
 {
  "expo":{
- "name":"Zimma","slug":"zimma-phone","scheme":"zimma","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","icon":"./assets/icon.png",
+ "name":"Zimma","slug":"zimma-phone","scheme":"zimma","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"dark","backgroundColor":"#0a0a0b","icon":"./assets/icon.png",
  "ios":{"bundleIdentifier":"pk.zimma.phone","infoPlist":{
  "NSLocationWhenInUseUsageDescription":"Show where help is needed and find nearby hospitals.",
  "NSCameraUsageDescription":"Share emergency photos while Zimma is open.",

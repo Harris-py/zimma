@@ -67,7 +67,7 @@ export async function emergencies(tx:Tx,me:Me,id?:string):Promise<Emergency[]>{
       case when $6 then (select client_id from submission_keys where incident_id=i.id and owner_id=$1 limit 1) end "clientId",
       jsonb_strip_nulls(jsonb_build_object('controlAt',i.seen_control,'unitAt',i.seen_unit,'hospitalAt',i.seen_hospital)) "seenAt",i.answers,i.battery,i.landmark,
       case when $2 or $6 or i.unit_id=$3 or ($4::uuid is not null and i.privileged) or (i.status='open' and exists(select 1 from offers where incident_id=i.id and unit_id=$3 and state in ('offered','missed'))) then nullif(i.dangers,'{}') end dangers,
-      case when $2 or i.owner then jsonb_strip_nulls(jsonb_build_object('seen',i.seen_control,'accepted',i.accepted_at,'arrived',i.on_scene_at,'hospitalYes',i.yes_at,'handedOver',i.handed_at)) end times,
+      case when $2 or i.owner then jsonb_strip_nulls(jsonb_build_object('seen',least(i.seen_control,i.seen_unit),'accepted',i.accepted_at,'arrived',i.on_scene_at,'hospitalYes',i.yes_at,'handedOver',i.handed_at)) end times,
       case when i.ring_until is not null then jsonb_strip_nulls(jsonb_build_object('until',i.ring_until,'heardAt',i.ring_heard,'refused',nullif(i.ring_refused,false))) end ring,
       case when i.privileged or i.owner then (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id',id,'card',card,'at',at,'answer',answer,'answeredAt',answered_at)) order by at)
         from prompts where incident_id=i.id) end prompts,

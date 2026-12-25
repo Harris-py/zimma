@@ -5,7 +5,7 @@ import {useApp} from '../src/runtime'
 import {statusLine} from '../src/signals'
 import {guard} from '../src/guard'
 import {allowNear} from '../src/device'
-import {Button,Page,T,c,st,Hint,Toggle,Pick} from '../src/ui'
+import {Button,Page,T,c,st,Hint,Toggle,Pick,onBlack} from '../src/ui'
 const hears={yes:'During the question the phone listens for “help”. The sound stays on this phone and is not saved.',
  no:'This phone cannot listen by itself. Use the buttons during the question.',
  add:'This phone can listen for “help” after you add its free speech language. If Urdu is not offered, Hindi also hears “madad”. Until then, use the buttons.',
@@ -53,7 +53,7 @@ export default function Sensors(){
  <Hint>{t(mode==='drop'?'TEST · Below 0.4 g for 100 ms, then above 2.5 g within 0.5 s. You have 10 seconds to answer.':'Above 25 km/h, then a hit above 4 g, then below 5 km/h within 10 seconds. You have 30 seconds to answer.')}</Hint>
  {armed&&graph.length?<View style={{direction:'ltr'}}><Svg width="100%" height={150} viewBox="0 0 300 160" preserveAspectRatio="none">
  {[10,80,150].map(y=><Line key={y} x1={0} y1={y} x2={300} y2={y} stroke={c.line}/>)}
- {(['g','spin'] as const).map(k=><Polyline key={k} strokeWidth={2} strokeDasharray={k==='spin'?[4,3]:undefined} fill="none" stroke={k==='g'?c.ink:c.moving} points={graph.map((v,i)=>`${300-(graph.length-1-i)*3.33},${150-Math.min(140,v[k]*(k==='g'?28:12))}`).join(' ')}/>)}
+ {(['g','spin'] as const).map(k=><Polyline key={k} strokeWidth={2} strokeDasharray={k==='spin'?[4,3]:undefined} fill="none" stroke={k==='g'?c.ink:onBlack(c.moving)} points={graph.map((v,i)=>`${300-(graph.length-1-i)*3.33},${150-Math.min(140,v[k]*(k==='g'?28:12))}`).join(' ')}/>)}
  </Svg><Hint>{t('Solid line: g. Dashed line: spin.')}</Hint></View>:<Hint>{t(armed?'Waiting for motion…':'Turn protection on to see live readings.')}</Hint>}
  <View style={{gap:8}}>
  {line(t('Motion'),(last?.g.toFixed(2)??'…')+' g')}{line(t('Spin'),(last?.spin.toFixed(2)??'…')+' rad/s')}{line(t('Last free fall'),(motion.lastFall??0).toFixed(0)+' ms')}{line(t('Peak'),(motion.peak?.toFixed(2)??'0')+' g')}{line(t('Speed'),last?.speed===undefined?'…':last.speed.toFixed(1)+' km/h')}

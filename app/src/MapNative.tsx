@@ -18,7 +18,7 @@ export default function MapNative({point,unit,seen,height,other}:{point:Point;un
  const span=unit?Math.max(.008,Math.abs(point.lat-unit.lat)*2,Math.abs(point.lng-unit.lng)*2):.012
  const region={...coords(mid),latitudeDelta:span,longitudeDelta:span},first=useRef(region)
  useEffect(()=>{map.current?.animateToRegion(region,700)},[mid.lat,mid.lng,span])
- return <Boundary other={other}><MapView ref={map} userInterfaceStyle="light" style={{height}} initialRegion={first.current} scrollEnabled={false} zoomEnabled={false} rotateEnabled={false} pitchEnabled={false} toolbarEnabled={false}>
+ return <Boundary other={other}><MapView ref={map} userInterfaceStyle="dark" style={{height}} initialRegion={first.current} scrollEnabled={false} zoomEnabled={false} rotateEnabled={false} pitchEnabled={false} toolbarEnabled={false}>
  <Marker title={t('Help here')} coordinate={coords(point)} pinColor={c.red}/>
  {seen&&<Marker title={t('Ambulance')} coordinate={coords(seen)} anchor={{x:.5,y:.5}} zIndex={2}>
  <View style={{width:46,height:46,borderRadius:23,borderWidth:3,borderColor:'white',backgroundColor:c.moving,alignItems:'center',justifyContent:'center'}}><Icon name="ambulance" color="white" size={24}/></View></Marker>}

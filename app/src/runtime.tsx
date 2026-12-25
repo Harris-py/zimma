@@ -69,7 +69,7 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
  const [fix,setFix]=useState<Fix>()
  const [location,setLocation]=useState('Finding location')
  const [cycle,recheck]=useState(0)
- const [mode,choose]=useState<Mode>('vehicle')
+ const mode:Mode=s.data.mode??'vehicle',choose=(m:Mode)=>{s.save({mode:m})}
  // Kept on the phone, so protection that was on is on again after an emergency or a restart.
  const armed=!!s.data.protect,arm=(on:boolean)=>{s.save({protect:on})},idle=s.idle
  const [recording,record]=useState(false)

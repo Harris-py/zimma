@@ -35,6 +35,6 @@ export function Connect({told}:{told?:(way:Relayed)=>void}){
  return <View style={{gap:10,padding:16,borderRadius:16,backgroundColor:c.soft}}>
  <T medium size={19} color={good?c.green:c.ink} accessibilityLiveRegion="polite">{t(way==='delivered'?'A phone nearby brought your request to the control room.':way==='carried'?'A phone nearby has your request. It sends it as soon as it has internet.':step.text)}</T>
  {good?<Hint>{t('Nobody can read it on that phone.')}</Hint>
- :step.button&&<Button fill="white" color={c.ink} label={t(step.button)} onPress={()=>{if(step.open)guard?.connect(step.open);else allowNear().catch(()=>{})}}/>}
+ :step.button&&<Button fill={c.raise} label={t(step.button)} onPress={()=>{if(step.open)guard?.connect(step.open);else allowNear().catch(()=>{})}}/>}
  </View>
 }

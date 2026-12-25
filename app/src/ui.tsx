@@ -1,5 +1,5 @@
 import {useContext,useEffect,useRef,useState,type ReactNode} from 'react'
-import {AccessibilityInfo,Animated,Easing,Pressable,Text,View,TextInput,ScrollView,KeyboardAvoidingView,Platform,Switch,StyleSheet,useWindowDimensions,type TextInputProps,type TextProps,type ViewStyle} from 'react-native'
+import {AccessibilityInfo,Animated,Easing,Pressable,Text,View,TextInput,ScrollView,Keyboard,KeyboardAvoidingView,Platform,Switch,StyleSheet,useWindowDimensions,type TextInputProps,type TextProps,type ViewStyle} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import {StatusBar} from 'expo-status-bar'
 import {router} from 'expo-router'
@@ -7,12 +7,15 @@ import Svg,{Path} from 'react-native-svg'
 import {Context,useApp} from './runtime'
 import type {Lang} from './words'
 
-// Red is only for help, green only for safe, amber only for attention.
-export const c={ink:'#0b0b0c',muted:'#5d5d66',line:'#e4e4e7',soft:'#f4f4f5',edge:'#85858f',red:'#d92d20',green:'#15803d',amber:'#a04a06',moving:'#3d5a78',dim:'#b4b4bd',shade:'#27272a',warm:'#ffbc78'}
+// Black, red and a soft white. Red is for help and for what is switched on, green only for safe, amber only for attention.
+export const c={ink:'#f5f2f1',paper:'#0a0a0b',soft:'#1a1a1d',raise:'#2b2b30',muted:'#a8a5ab',line:'#2e2e33',edge:'#8a878f',red:'#d92d20',green:'#15803d',amber:'#f2a65a',moving:'#3d5a78',dim:'#b4b4bd',shade:'#2b2b30',warm:'#ffbc78'}
+// The same colours as writing on black, where the darker ones cannot be read.
+const lit:Record<string,string>={[c.red]:'#ff6a5c',[c.green]:'#55cf84',[c.moving]:'#93b8df'}
+export const onBlack=(x:string)=>lit[x]??x
 export const st=StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center',gap:12},
  grow:{flex:1},
- input:{borderRadius:14,borderWidth:1,borderColor:c.edge,paddingHorizontal:16,paddingVertical:14,fontFamily:'Regular',fontSize:18,minHeight:56,color:c.ink,backgroundColor:'white'}
+ input:{borderRadius:14,borderWidth:1,borderColor:c.edge,paddingHorizontal:16,paddingVertical:14,fontFamily:'Regular',fontSize:18,minHeight:56,color:c.ink,backgroundColor:c.soft}
 })
 const arabic=/[\u0600-\u06ff]/
 // Every line starts at the reading side of the app's language, also an English name inside the Urdu app.
@@ -22,7 +25,7 @@ const plain=(x:ReactNode):string=>Array.isArray(x)?x.map(plain).join(''):typeof 
 // Urdu text gets Nastaliq and the tall lines it needs, wherever it appears.
 export function T({size=17,color=c.ink,bold,medium,center,style,...props}:TextProps&{size?:number;color?:string;bold?:boolean;medium?:boolean;center?:boolean}){
  const lang=useContext(Context)?.lang??'en',ur=arabic.test(plain(props.children)),n=ur?Math.round(size*.86):size
- return <Text maxFontSizeMultiplier={size>=30?1.35:2} {...props} style={[{color,fontSize:n,textAlign:center?'center':side(ur,lang),writingDirection:ur?'rtl':'ltr',
+ return <Text maxFontSizeMultiplier={size>=30?1.35:2} {...props} style={[{color:onBlack(color),fontSize:n,textAlign:center?'center':side(ur,lang),writingDirection:ur?'rtl':'ltr',
   fontFamily:ur?bold?'UrduBold':'Urdu':bold?'Bold':medium?'Medium':'Regular',lineHeight:Math.round(n*(ur?2.35:n>=28?1.12:1.4)),letterSpacing:!ur&&bold?-n*.025:0},style]}/>
 }
 export const Hint=({children,color=c.muted,center}:{children:ReactNode;color?:string;center?:boolean})=><T color={color} size={15} center={center}>{children}</T>
@@ -47,7 +50,7 @@ export type IconName=keyof typeof icons
 export function Icon({name,color=c.ink,size=24}:{name:IconName;color?:string;size?:number}){
  const {lang}=useApp()
  const flip=lang==='ur'&&['back','next'].includes(name)
- return <View style={flip&&{transform:[{scaleX:-1}]}} accessible={false}><Svg width={size} height={size} viewBox="0 0 24 24"><Path d={icons[name]} fill="none" stroke={color} strokeWidth={name==='more'?3.2:1.9} strokeLinecap="round" strokeLinejoin="round"/></Svg></View>
+ return <View style={flip&&{transform:[{scaleX:-1}]}} accessible={false}><Svg width={size} height={size} viewBox="0 0 24 24"><Path d={icons[name]} fill="none" stroke={onBlack(color)} strokeWidth={name==='more'?3.2:1.9} strokeLinecap="round" strokeLinejoin="round"/></Svg></View>
 }
 export function useStill(){
  const [still,set]=useState(false)
@@ -76,7 +79,7 @@ export function Pulse({size,color}:{size:number;color:string}){
   opacity:v.interpolate({inputRange:[0,1],outputRange:[.3,0]}),transform:[{scale:v.interpolate({inputRange:[0,1],outputRange:[1,1.9]})}]}}/>
 }
 export function Button({label,onPress,fill,quiet,disabled,big,style,icon,color,hint}:{label:string;onPress:()=>void;fill?:string;quiet?:boolean;disabled?:boolean;big?:boolean;style?:ViewStyle;icon?:IconName;color?:string;hint?:string}){
- const ink=color??(fill?'white':c.ink)
+ const ink=color??(fill===c.ink?c.paper:fill?'white':c.ink)
  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} disabled={disabled} accessibilityState={{disabled}} onPress={onPress}
   style={({pressed})=>[st.row,{minHeight:big?84:60,borderRadius:big?26:20,paddingHorizontal:quiet?6:16,paddingVertical:6,justifyContent:'center',gap:quiet?8:10,backgroundColor:fill??(quiet?'transparent':c.soft),opacity:disabled?.45:pressed?.75:1},style]}>
  {icon&&<Icon name={icon} color={ink}/>}
@@ -93,31 +96,37 @@ export function Row({label,detail,icon,onPress,open,color,disabled}:{label:strin
 export function Field({label,plain,...p}:TextInputProps&{label:string;plain?:boolean}){
  const {lang}=useApp()
  const ur=lang==='ur'&&!plain,own=arabic.test(p.value??'')||ur&&!p.value
- return <View style={{gap:8}}><T medium size={15} color={c.muted}>{label}</T><TextInput maxLength={1600} accessibilityLabel={label} placeholderTextColor="#6b6b75" {...p}
+ return <View style={{gap:8}}><T medium size={15} color={c.muted}>{label}</T><TextInput maxLength={1600} accessibilityLabel={label} placeholderTextColor="#8f8c95" {...p}
   style={[st.input,own&&{fontFamily:'Urdu',fontSize:16,minHeight:64},{textAlign:ur?'right':'left'},p.multiline&&{minHeight:104,textAlignVertical:'top'},p.style]}/></View>
 }
 export function Toggle({label,value,change}:{label:string;value:boolean;change:(x:boolean)=>void}){
- return <View style={[st.row,{minHeight:56}]}><T medium size={18} style={st.grow}>{label}</T><Switch accessibilityLabel={label} trackColor={{true:c.ink,false:'#8e8e97'}} thumbColor="white" ios_backgroundColor="#8e8e97" value={value} onValueChange={change}/></View>
+ return <View style={[st.row,{minHeight:56}]}><T medium size={18} style={st.grow}>{label}</T><Switch accessibilityLabel={label} trackColor={{true:c.red,false:'#55525a'}} thumbColor="white" ios_backgroundColor="#55525a" value={value} onValueChange={change}/></View>
 }
 export function Pick<K extends string>({options,value,change}:{options:readonly (readonly [K,string])[];value?:K;change:(k:K)=>void}){
  return <View style={[st.row,{gap:8,flexWrap:'wrap'}]}>{options.map(([k,label])=><Pressable key={k} accessibilityRole="radio" accessibilityState={{checked:value===k}} accessibilityLabel={label} onPress={()=>change(k)}
-  style={{flexGrow:1,maxWidth:'100%',minWidth:68,minHeight:56,paddingHorizontal:14,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:value===k?c.ink:c.soft}}><T medium center color={value===k?'white':c.ink}>{label}</T></Pressable>)}</View>
+  style={{flexGrow:1,maxWidth:'100%',minWidth:68,minHeight:56,paddingHorizontal:14,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:value===k?c.red:c.soft}}><T medium center color={value===k?'white':c.ink}>{label}</T></Pressable>)}</View>
 }
 // `hero` fills the top (the live map). `footer` stays in reach, unless the text is so large that it would cover the page.
 export function Chips<K extends string>({options,value,change}:{options:readonly (readonly [K,string,IconName?])[];value:readonly K[];change:(v:K[])=>void}){
  const big=useWindowDimensions().fontScale>1.2
  return <View style={[st.row,{gap:8,flexWrap:'wrap'}]}>{options.map(([k,label,icon])=>{const on=value.includes(k),ink=on?'white':c.ink
   return <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{checked:on}} accessibilityLabel={label} onPress={()=>change(on?value.filter(x=>x!==k):[...value,k])}
-   style={{flexGrow:1,maxWidth:'100%',flexBasis:icon?big?'40%':70:undefined,minHeight:icon?84:56,paddingHorizontal:icon?4:16,paddingVertical:6,gap:4,borderRadius:18,alignItems:'center',justifyContent:'center',backgroundColor:on?c.ink:c.soft}}>{icon&&<Icon name={icon} color={ink}/>}<T medium center size={icon?13:16} color={ink}>{label}</T></Pressable>})}</View>
+   style={{flexGrow:1,maxWidth:'100%',flexBasis:icon?big?'40%':70:undefined,minHeight:icon?84:56,paddingHorizontal:icon?4:16,paddingVertical:6,gap:4,borderRadius:18,alignItems:'center',justifyContent:'center',backgroundColor:on?c.red:c.soft}}>{icon&&<Icon name={icon} color={ink}/>}<T medium center size={icon?13:16} color={ink}>{label}</T></Pressable>})}</View>
+}
+// Android can leave a gap after the keyboard closes, so the room for it is only made while it is open.
+export function useTyping(){
+ const [on,set]=useState(false)
+ useEffect(()=>{const a=Keyboard.addListener('keyboardDidShow',()=>set(true)),b=Keyboard.addListener('keyboardDidHide',()=>set(false));return ()=>{a.remove();b.remove()}},[])
+ return Platform.OS==='ios'||on
 }
 export function Page({title,children,dark,back,footer,hero}:{title?:string;children:ReactNode;dark?:boolean;back?:()=>void;footer?:ReactNode;hero?:ReactNode}){
  const {s,mode,armed,t}=useApp()
- const {fontScale}=useWindowDimensions()
- const bg=dark?c.ink:'white',fixed=!!dark||fontScale<=1.35
+ const {fontScale}=useWindowDimensions(),typing=useTyping()
+ const bg=c.paper,fixed=!!dark||fontScale<=1.35
  const foot=!!footer&&<View style={{gap:8,paddingHorizontal:fixed?20:0,paddingTop:8,paddingBottom:fixed?10:0,width:'100%',maxWidth:600,alignSelf:'center'}}>{footer}</View>
  return <SafeAreaView edges={hero?['bottom','left','right']:['top','bottom','left','right']} style={{flex:1,backgroundColor:bg}}>
- <StatusBar style={dark?'light':'dark'}/>
- <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={st.grow}>
+ <StatusBar style="light"/>
+ <KeyboardAvoidingView behavior="padding" enabled={typing} style={st.grow}>
  {hero}
  <ScrollView keyboardShouldPersistTaps="handled" style={[st.grow,!!hero&&{marginTop:-26,borderTopLeftRadius:26,borderTopRightRadius:26,backgroundColor:bg}]} contentContainerStyle={{paddingHorizontal:20,paddingTop:hero?20:8,paddingBottom:16,flexGrow:1,gap:16,maxWidth:600,width:'100%',alignSelf:'center'}}>
  {title&&<View style={{gap:4}}><Pressable accessibilityLabel={t('Back')} accessibilityRole="button" onPress={back??(()=>router.canGoBack()?router.back():router.replace('/'))} style={{width:56,height:56,justifyContent:'center'}}><Icon name="back"/></Pressable>

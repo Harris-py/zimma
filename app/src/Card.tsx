@@ -52,7 +52,7 @@ export default function Card({done}:{done?:()=>void}){
   if(p.contacts.some(v=>!recipient(v.phone)||!v.name.trim()))return Alert.alert(t('Add each contact’s name and a valid non-emergency phone number.'))
   if(p.myHospital?.phone&&!recipient(p.myHospital.phone))return Alert.alert(t('Check the hospital phone number. Emergency numbers are blocked.'))
   if(who!==undefined&&!p.name.trim()){show('me');return Alert.alert(t('Write a name first.'))}
-  const profile=tidy({...p,age:age?+age:undefined,checkedAt:new Date().toISOString()})
+  const profile=tidy({...p,...(who===undefined?{share:s.data.profile.share}:{}),age:age?+age:undefined,checkedAt:new Date().toISOString()})
   s.setProfile(put(s.data.profile,who,profile));load(profile)
  }
  if(!part){

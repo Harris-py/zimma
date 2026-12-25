@@ -49,6 +49,8 @@ export async function notify(text:string){
  n.setNotificationHandler({handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:false,shouldSetBadge:false})})
  if((await n.getPermissionsAsync()).granted)await n.scheduleNotificationAsync({content:{title:'Zimma',body:text},trigger:Platform.OS==='android'?{channelId:'alerts'}:null})
 }
+// Old updates must not stay on the lock screen after the emergency is over.
+export async function clearNotes(){if(Platform.OS!=='web')await (await import('expo-notifications')).dismissAllNotificationsAsync()}
 export async function dial(number:string,t:Say){
  const target=recipient(number)
  if(!target)return Alert.alert(t('Demo: no call was made'))
