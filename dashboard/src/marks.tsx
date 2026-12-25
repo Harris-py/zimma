@@ -86,7 +86,7 @@ export function AllergyBand({p}:{p:Pick<Profile,'allergies'|'noneKnown'>}){
   const f=filled(p as Profile,'allergies')
   return <div className={'allergy '+f}><small><TriangleAlert/>{t('Allergies')}</small><strong dir="auto">{f==='names'?p.allergies.join(', '):f==='none'?t('None known (person said)'):t('NOT FILLED')}</strong></div>
 }
-// The order is fixed (ROUND3 section 9) so staff always look in the same place.
+// The order is fixed so staff always look in the same place.
 export function MedicalCard({p}:{p?:Profile}){
   const {now,s}=useDesk()
   if(!p)return <div className="medical none"><User/><span>{t('Card not known')}</span></div>

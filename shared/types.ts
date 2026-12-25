@@ -33,7 +33,7 @@ export interface Emergency { id: string; clientId?: string; code: string; kind: 
   answers?: Answers; ring?: { until: string; heardAt?: string; refused?: boolean }; locate?: { sentAt: string; sharedAt?: string };
   prompts?: Prompt[]; battery?: number; landmark?: string;                     // see FEATURES.md for who may see these
   injuries?: InjuryPhoto[]; bringTo?: BringTo; ready?: ReadyOffer[]; nextSignal?: Junction;               // injuries, bringTo: control, assigned unit, accepting hospital. The other two: control and assigned unit
-  dangers?: ('crash' | 'fire' | 'trapped' | 'electric')[];                       // ROUND3 section 10. Control, asked and assigned unit, accepting hospital, the person
+  dangers?: ('crash' | 'fire' | 'trapped' | 'electric')[];                       // Control, asked and assigned unit, accepting hospital, the person
   times?: { seen?: string; accepted?: string; arrived?: string; hospitalYes?: string; handedOver?: string };
   offered?: boolean }                                                          // ambulance view: this unit was asked
 export interface Unit { id: string; label: string; service: string; lat: number; lng: number; kind: 'ambulance' | 'motorbike' | 'transport'; partner?: string; onDuty: boolean; busy: boolean; emergencyId?: string; sim: boolean; seenAt: string }

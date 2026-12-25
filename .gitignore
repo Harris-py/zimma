@@ -8,13 +8,11 @@ dist/
 *.apk
 *.keystore
 *.jks
-.switchboard/
 .data/
 dist/
 .expo/
 .env
 .cache/
-.claude/
 work
 # Team notes and logs stay on our own machines
 briefs/

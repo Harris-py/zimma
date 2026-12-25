@@ -181,3 +181,30 @@ async function seedRound3(tx:Tx){
   await q("insert into on_call(facility_id,shift,dms,cmo,unit_medical,unit_surgical) values($1,'evening',$2,$3,$4,$5)",[f.id,dr(0),[dr(1),dr(2)],'Medical Unit '+(1+i%4),'Surgical Unit '+(1+i%3)])
  }
 }
+
+// Every other named hospital in Lahore from OpenStreetMap, so the map is complete. Places are real, all figures are invented.
+// Runs at each start of the demo and adds only what is missing.
+export async function addAllHospitals(db:DB){
+ const file=JSON.parse(readFileSync(root+'data/lahore-more.json','utf8')) as {hospitals:{name:string;lat:number;lng:number}[]}
+ return db.transaction(async tx=>{
+  const q=tx.query,have=new Set((await q<{name:string}>('select name from facilities')).map(f=>f.name))
+  const missing=file.hospitals.map((h,i)=>({...h,i,name:h.name+' (demo)'})).filter(h=>!have.has(h.name))
+  const items=['ct','mri','xray','ultrasound','cath_lab','lab_24h','blood_bank','burns_unit','neonatal','dialysis','oxygen']
+  for(const {i,name,lat,lng} of missing){
+   const id=randomUUID(),user=await addStaff(tx,null,'hospital',name)
+   const can=['general',...['trauma','maternity','children','orthopaedic','icu','cardiac'].filter((_,j)=>(i+j)%3===0)]
+   const has=(item:string)=>['xray','ultrasound','oxygen'].includes(item)||item==='cath_lab'&&can.includes('cardiac')||item==='neonatal'&&can.includes('children')||item==='lab_24h'&&i%2===0
+   await q(`insert into facilities(id,name,kind,city,lat,lng,safety_net,simulated,duty_doctor) values($1,$2,'public','Lahore',$3,$4,false,true,'Dr Ali (demo)')`,[id,name,lat,lng])
+   await q('insert into staff(user_id,facility_id) values($1,$2)',[user,id])
+   await q('insert into facility_services select $1,unnest($2::text[])',[id,can])
+   await q("insert into beds(facility_id,bed,total,occupied,reserve) values($1,'er',10,$2,1),($1,'icu',4,$3,1),($1,'ventilator',2,1,0),($1,'ot',2,1,0)",[id,3+i%6,1+i%3])
+   await q('insert into blood_stock(facility_id,blood_group,bags) select $1,g,2 from unnest($2::text[]) g',[id,groups])
+   await q("insert into roster select $1,t,'Dr Sana (demo)',true from unnest(array['emergency','surgery','anaesthesia']) t",[id])
+   for(const item of items)await q('insert into kit(facility_id,item,state) values($1,$2,$3)',[id,item,has(item)?'working':'none'])
+   await q("insert into rules(facility_id,need,by) select $1,unnest($2::text[]),'Demo start'",[id,can])
+   await q('insert into flow(facility_id,in_er,waiting,waiting_icu,arrived,sent,longest_wait) values($1,$2,2,0,12,1,15)',[id,3+i%6])
+   await q("insert into on_call(facility_id,shift,dms,cmo,unit_medical,unit_surgical) values($1,'evening','Dr Zara (demo)',array['Dr Omar (demo)','Dr Hina (demo)'],'Medical Unit 1','Surgical Unit 1')",[id])
+  }
+  return missing.length
+ })
+}

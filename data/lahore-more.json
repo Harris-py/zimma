@@ -1,0 +1,701 @@
+{
+ "source": "OpenStreetMap contributors, ODbL 1.0. Names and places only.",
+ "hospitals": [
+  {
+   "id": "osm-n5255279615",
+   "name": "Arif Children Hospital",
+   "lat": 31.57777,
+   "lng": 74.38139
+  },
+  {
+   "id": "osm-w1564503959",
+   "name": "Cavalry Hospital",
+   "lat": 31.50193,
+   "lng": 74.36278
+  },
+  {
+   "id": "osm-n5259837119",
+   "name": "Defence National Hospital",
+   "lat": 31.55424,
+   "lng": 74.35731
+  },
+  {
+   "id": "osm-n3228646369",
+   "name": "Fauji Foundation Hospital",
+   "lat": 31.5001,
+   "lng": 74.39492
+  },
+  {
+   "id": "osm-n5255562363",
+   "name": "Hameed Latif Hospital Misri Shah Branch",
+   "lat": 31.58555,
+   "lng": 74.33782
+  },
+  {
+   "id": "osm-n5259593880",
+   "name": "Mian Muhammad Nawaz Sharif Hospital",
+   "lat": 31.58459,
+   "lng": 74.32699
+  },
+  {
+   "id": "osm-n5259958810",
+   "name": "Mumtaz Bakhtawar Memorial Hospital",
+   "lat": 31.49436,
+   "lng": 74.27928
+  },
+  {
+   "id": "osm-n5254181760",
+   "name": "Omar Hospital",
+   "lat": 31.53708,
+   "lng": 74.33806
+  },
+  {
+   "id": "osm-n4399541791",
+   "name": "Rasheed Hospital",
+   "lat": 31.50038,
+   "lng": 74.31923
+  },
+  {
+   "id": "osm-w164230651",
+   "name": "Shaukat Khanum Memorial Cancer Hospital & Research Center",
+   "lat": 31.44831,
+   "lng": 74.27184
+  },
+  {
+   "id": "osm-n674141730",
+   "name": "Social Security Hospital",
+   "lat": 31.49678,
+   "lng": 74.26318
+  },
+  {
+   "id": "osm-n5255279607",
+   "name": "Surgimed Hospital Lahore",
+   "lat": 31.53809,
+   "lng": 74.35127
+  },
+  {
+   "id": "osm-n563684371",
+   "name": "United Christian Hospital",
+   "lat": 31.50868,
+   "lng": 74.34049
+  },
+  {
+   "id": "osm-n8597534130",
+   "name": "University of Lahore Teaching Hospital",
+   "lat": 31.40273,
+   "lng": 74.2326
+  },
+  {
+   "id": "osm-w363559899",
+   "name": "WAPDA Hospital",
+   "lat": 31.52382,
+   "lng": 74.32281
+  },
+  {
+   "id": "osm-n5259654969",
+   "name": "Geo Hospital",
+   "lat": 31.48002,
+   "lng": 74.42296
+  },
+  {
+   "id": "osm-n5259747063",
+   "name": "Ayesha Hospital",
+   "lat": 31.49496,
+   "lng": 74.39282
+  },
+  {
+   "id": "osm-n271105745",
+   "name": "DHA Medical Center Phase III",
+   "lat": 31.47673,
+   "lng": 74.3715
+  },
+  {
+   "id": "osm-n5255424745",
+   "name": "Prime Care Hospital",
+   "lat": 31.49362,
+   "lng": 74.37547
+  },
+  {
+   "id": "osm-n5259958805",
+   "name": "Makhdoom Memorial Hospital",
+   "lat": 31.45563,
+   "lng": 74.36596
+  },
+  {
+   "id": "osm-n4763503521",
+   "name": "PKLI Hospital",
+   "lat": 31.4557,
+   "lng": 74.46219
+  },
+  {
+   "id": "osm-n5259958811",
+   "name": "PAF Hospital",
+   "lat": 31.5181,
+   "lng": 74.38543
+  },
+  {
+   "id": "osm-n5213730433",
+   "name": "Zia Hospital",
+   "lat": 31.43617,
+   "lng": 74.35572
+  },
+  {
+   "id": "osm-n5255465170",
+   "name": "Avicenna Hospital",
+   "lat": 31.43377,
+   "lng": 74.46768
+  },
+  {
+   "id": "osm-n5255673576",
+   "name": "Bari Clinic & Hospital",
+   "lat": 31.50218,
+   "lng": 74.34483
+  },
+  {
+   "id": "osm-n5260103790",
+   "name": "Noor Hospital",
+   "lat": 31.42454,
+   "lng": 74.3573
+  },
+  {
+   "id": "osm-n4920146640",
+   "name": "Al-Rehman Hospital",
+   "lat": 31.4912,
+   "lng": 74.33736
+  },
+  {
+   "id": "osm-n2405855921",
+   "name": "Zarrar Shaheed Trust hospital",
+   "lat": 31.53244,
+   "lng": 74.43764
+  },
+  {
+   "id": "osm-n5259747059",
+   "name": "Fazal Cardiac Hospital",
+   "lat": 31.50878,
+   "lng": 74.3458
+  },
+  {
+   "id": "osm-n5254181765",
+   "name": "Hijaz Hospital Lahore",
+   "lat": 31.51531,
+   "lng": 74.34565
+  },
+  {
+   "id": "osm-n13417622920",
+   "name": "MedEast Hospital",
+   "lat": 31.53188,
+   "lng": 74.45381
+  },
+  {
+   "id": "osm-n13417617884",
+   "name": "HMC Hospital",
+   "lat": 31.54463,
+   "lng": 74.41978
+  },
+  {
+   "id": "osm-w1532929630",
+   "name": "Model Town Hospital",
+   "lat": 31.48322,
+   "lng": 74.3219
+  },
+  {
+   "id": "osm-w363567235",
+   "name": "Masood Hospital",
+   "lat": 31.50529,
+   "lng": 74.33042
+  },
+  {
+   "id": "osm-n5260103789",
+   "name": "Mufaza Tul Hayat Hospital",
+   "lat": 31.4249,
+   "lng": 74.33783
+  },
+  {
+   "id": "osm-w761929357",
+   "name": "Safia Hanif Trust Hospital",
+   "lat": 31.5464,
+   "lng": 74.38365
+  },
+  {
+   "id": "osm-n5255562361",
+   "name": "Cantonment General Hospital",
+   "lat": 31.54676,
+   "lng": 74.38219
+  },
+  {
+   "id": "osm-n5255279604",
+   "name": "Medicare Hospital",
+   "lat": 31.51319,
+   "lng": 74.32763
+  },
+  {
+   "id": "osm-n5255461650",
+   "name": "Saira Memorial Hospital",
+   "lat": 31.48121,
+   "lng": 74.31223
+  },
+  {
+   "id": "osm-n5254181763",
+   "name": "Akram Complex Hospital",
+   "lat": 31.53345,
+   "lng": 74.34365
+  },
+  {
+   "id": "osm-n5254181762",
+   "name": "Punjab Medical Center",
+   "lat": 31.53441,
+   "lng": 74.34481
+  },
+  {
+   "id": "osm-n5255461651",
+   "name": "National Medical Centre",
+   "lat": 31.48091,
+   "lng": 74.3108
+  },
+  {
+   "id": "osm-n5253925862",
+   "name": "Ammar Medical Complex",
+   "lat": 31.53503,
+   "lng": 74.34303
+  },
+  {
+   "id": "osm-n5259958806",
+   "name": "Lahore Speciality Hospital",
+   "lat": 31.49412,
+   "lng": 74.31185
+  },
+  {
+   "id": "osm-n5276934827",
+   "name": "Mian Medical Complex",
+   "lat": 31.53501,
+   "lng": 74.33998
+  },
+  {
+   "id": "osm-n3356330684",
+   "name": "Naseer Hospital",
+   "lat": 31.50644,
+   "lng": 74.31503
+  },
+  {
+   "id": "osm-r12285216",
+   "name": "CDGL Govt Hospital Mian Meer",
+   "lat": 31.54924,
+   "lng": 74.35991
+  },
+  {
+   "id": "osm-n5259747066",
+   "name": "Chaudhry Rehmat Ali Memorial Hospital",
+   "lat": 31.44981,
+   "lng": 74.3076
+  },
+  {
+   "id": "osm-n5267413985",
+   "name": "Mian Meer Welfare Hospital",
+   "lat": 31.54843,
+   "lng": 74.35716
+  },
+  {
+   "id": "osm-n5260103785",
+   "name": "Rashida Hospital",
+   "lat": 31.55217,
+   "lng": 74.36244
+  },
+  {
+   "id": "osm-n4916785718",
+   "name": "Clapp Hospital",
+   "lat": 31.47282,
+   "lng": 74.30287
+  },
+  {
+   "id": "osm-n5259958801",
+   "name": "Ghaziabad Government Hospital Lahore",
+   "lat": 31.56074,
+   "lng": 74.38941
+  },
+  {
+   "id": "osm-n1357553198",
+   "name": "Saadan Hospital",
+   "lat": 31.46985,
+   "lng": 74.29927
+  },
+  {
+   "id": "osm-n4295683022",
+   "name": "Nobel Hospital",
+   "lat": 31.52378,
+   "lng": 74.31763
+  },
+  {
+   "id": "osm-n14003822851",
+   "name": "Pak Hospital",
+   "lat": 31.53199,
+   "lng": 74.3246
+  },
+  {
+   "id": "osm-n8205628886",
+   "name": "Shazia Zahid Medical Centre",
+   "lat": 31.47373,
+   "lng": 74.29568
+  },
+  {
+   "id": "osm-n5254181752",
+   "name": "Salma Sarfraz Hospital",
+   "lat": 31.51171,
+   "lng": 74.30583
+  },
+  {
+   "id": "osm-n5255279609",
+   "name": "Lahore Medical Complex",
+   "lat": 31.54219,
+   "lng": 74.33143
+  },
+  {
+   "id": "osm-n5259958802",
+   "name": "Wazir Hospital",
+   "lat": 31.44266,
+   "lng": 74.29579
+  },
+  {
+   "id": "osm-n4406333889",
+   "name": "Farouque Hospital",
+   "lat": 31.51265,
+   "lng": 74.29974
+  },
+  {
+   "id": "osm-n4238889189",
+   "name": "Naz Hospital",
+   "lat": 31.53947,
+   "lng": 74.31977
+  },
+  {
+   "id": "osm-n4552343394",
+   "name": "Mustashifa Ali Hospital",
+   "lat": 31.57268,
+   "lng": 74.38116
+  },
+  {
+   "id": "osm-n5259958807",
+   "name": "Mother Care Center",
+   "lat": 31.56243,
+   "lng": 74.34448
+  },
+  {
+   "id": "osm-n5253925861",
+   "name": "Al Shafi Hospital",
+   "lat": 31.51721,
+   "lng": 74.2933
+  },
+  {
+   "id": "osm-n10816641505",
+   "name": "Asghar Hospital",
+   "lat": 31.53826,
+   "lng": 74.30588
+  },
+  {
+   "id": "osm-n5255461649",
+   "name": "Chinese Heart & General Hospital (CHGH)",
+   "lat": 31.54849,
+   "lng": 74.31598
+  },
+  {
+   "id": "osm-n5163148223",
+   "name": "Zhong Ba Hospital",
+   "lat": 31.45857,
+   "lng": 74.27647
+  },
+  {
+   "id": "osm-n5259654960",
+   "name": "Mussarat Razzaq Hospital",
+   "lat": 31.58212,
+   "lng": 74.37672
+  },
+  {
+   "id": "osm-n5255643554",
+   "name": "Liaqat Hospital",
+   "lat": 31.44418,
+   "lng": 74.27782
+  },
+  {
+   "id": "osm-n5255673578",
+   "name": "Hina Hospital",
+   "lat": 31.58532,
+   "lng": 74.38746
+  },
+  {
+   "id": "osm-n4974663321",
+   "name": "Bajwa Hospital",
+   "lat": 31.51814,
+   "lng": 74.28593
+  },
+  {
+   "id": "osm-w617274671",
+   "name": "Mozang Teaching Hospital",
+   "lat": 31.55483,
+   "lng": 74.31521
+  },
+  {
+   "id": "osm-n5255461644",
+   "name": "Bismillah Hospital",
+   "lat": 31.55667,
+   "lng": 74.31644
+  },
+  {
+   "id": "osm-n5255461642",
+   "name": "Kazi Hospital",
+   "lat": 31.5586,
+   "lng": 74.31742
+  },
+  {
+   "id": "osm-n4666716091",
+   "name": "Hussain Memorial Hospital",
+   "lat": 31.53609,
+   "lng": 74.29061
+  },
+  {
+   "id": "osm-n5260103793",
+   "name": "Badar Medical Complex",
+   "lat": 31.55924,
+   "lng": 74.31258
+  },
+  {
+   "id": "osm-n4407652589",
+   "name": "Suraya Azeem Hospital",
+   "lat": 31.55345,
+   "lng": 74.30575
+  },
+  {
+   "id": "osm-n5259837118",
+   "name": "Roshaan Hospital",
+   "lat": 31.44674,
+   "lng": 74.26931
+  },
+  {
+   "id": "osm-n8927949517",
+   "name": "Sakina hospital johar town",
+   "lat": 31.45197,
+   "lng": 74.26783
+  },
+  {
+   "id": "osm-n4963317421",
+   "name": "Family Hospital",
+   "lat": 31.561,
+   "lng": 74.31262
+  },
+  {
+   "id": "osm-n5259747068",
+   "name": "Gondal Hospital",
+   "lat": 31.50281,
+   "lng": 74.26821
+  },
+  {
+   "id": "osm-n3940075845",
+   "name": "Basic Health Unit Manhala",
+   "lat": 31.52586,
+   "lng": 74.54368
+  },
+  {
+   "id": "osm-n5255578920",
+   "name": "Khushnood Hospital",
+   "lat": 31.52286,
+   "lng": 74.27595
+  },
+  {
+   "id": "osm-n5259837117",
+   "name": "Ishaq Haroon Hospital",
+   "lat": 31.55371,
+   "lng": 74.29814
+  },
+  {
+   "id": "osm-w1234281295",
+   "name": "THQ Manawan",
+   "lat": 31.59171,
+   "lng": 74.45885
+  },
+  {
+   "id": "osm-n5259747070",
+   "name": "Al Noor Hospital",
+   "lat": 31.5038,
+   "lng": 74.26538
+  },
+  {
+   "id": "osm-n5260103794",
+   "name": "City Hospital",
+   "lat": 31.58687,
+   "lng": 74.34685
+  },
+  {
+   "id": "osm-n5259838822",
+   "name": "Rahim Hospital",
+   "lat": 31.56191,
+   "lng": 74.30287
+  },
+  {
+   "id": "osm-n5259838823",
+   "name": "Haq Orthopedic Hospital",
+   "lat": 31.56193,
+   "lng": 74.30068
+  },
+  {
+   "id": "osm-n5255562364",
+   "name": "Tariq Hospital",
+   "lat": 31.58547,
+   "lng": 74.3362
+  },
+  {
+   "id": "osm-w761672831",
+   "name": "Bhatti Hospital",
+   "lat": 31.59441,
+   "lng": 74.35444
+  },
+  {
+   "id": "osm-n4402012889",
+   "name": "Haq Hospital",
+   "lat": 31.56186,
+   "lng": 74.2965
+  },
+  {
+   "id": "osm-n3940059891",
+   "name": "Basic Health Unit (BHU), Chappa, Lahore",
+   "lat": 31.56601,
+   "lng": 74.52084
+  },
+  {
+   "id": "osm-n7244238288",
+   "name": "Malik Jalal Din Hospital",
+   "lat": 31.57887,
+   "lng": 74.31404
+  },
+  {
+   "id": "osm-n5260182540",
+   "name": "Rabia Welfare Hospital",
+   "lat": 31.5899,
+   "lng": 74.32873
+  },
+  {
+   "id": "osm-n5259747067",
+   "name": "Muhammadi Hospital",
+   "lat": 31.57109,
+   "lng": 74.29811
+  },
+  {
+   "id": "osm-n14277412024",
+   "name": "Doctor's Medical Center",
+   "lat": 31.55004,
+   "lng": 74.27642
+  },
+  {
+   "id": "osm-n14277235568",
+   "name": "Riaz Mansoor Trust Hospital",
+   "lat": 31.547,
+   "lng": 74.27317
+  },
+  {
+   "id": "osm-n5260103795",
+   "name": "Faran Hospital",
+   "lat": 31.56673,
+   "lng": 74.29092
+  },
+  {
+   "id": "osm-w607798443",
+   "name": "Saeed Mitha hospital",
+   "lat": 31.58461,
+   "lng": 74.31364
+  },
+  {
+   "id": "osm-n5260103787",
+   "name": "Al Shifa Hospital",
+   "lat": 31.46203,
+   "lng": 74.24485
+  },
+  {
+   "id": "osm-w606849269",
+   "name": "Data Darbar Hospital",
+   "lat": 31.57804,
+   "lng": 74.30182
+  },
+  {
+   "id": "osm-n5255424739",
+   "name": "Ghurki Hospital",
+   "lat": 31.59001,
+   "lng": 74.50206
+  },
+  {
+   "id": "osm-n5259654961",
+   "name": "Hameeda Memorial Hospital",
+   "lat": 31.4082,
+   "lng": 74.26027
+  },
+  {
+   "id": "osm-n3940035722",
+   "name": "Basic Health Unit, Dograi Kalan, Lahore",
+   "lat": 31.59269,
+   "lng": 74.49972
+  },
+  {
+   "id": "osm-n5255461648",
+   "name": "TB Hospital",
+   "lat": 31.58079,
+   "lng": 74.29971
+  },
+  {
+   "id": "osm-n12234728698",
+   "name": "Bahria Nasheman Hospital",
+   "lat": 31.31975,
+   "lng": 74.40237
+  },
+  {
+   "id": "osm-n4912575644",
+   "name": "Dr.A.Q Khan Hospital",
+   "lat": 31.59781,
+   "lng": 74.31051
+  },
+  {
+   "id": "osm-n4912291845",
+   "name": "Alle Fatima Hospital",
+   "lat": 31.59632,
+   "lng": 74.30032
+  },
+  {
+   "id": "osm-n3199397501",
+   "name": "Akhtar Saeed Trust Teaching Hospital",
+   "lat": 31.44453,
+   "lng": 74.21275
+  },
+  {
+   "id": "osm-n5259838821",
+   "name": "PrimeCare Medical Complex",
+   "lat": 31.61499,
+   "lng": 74.26956
+  },
+  {
+   "id": "osm-n4421288390",
+   "name": "Ali Hospital",
+   "lat": 31.62434,
+   "lng": 74.28029
+  },
+  {
+   "id": "osm-n4910585783",
+   "name": "Saira Meraj Hospital",
+   "lat": 31.6122,
+   "lng": 74.26179
+  },
+  {
+   "id": "osm-w1263555396",
+   "name": "Citi Hospital Lahore",
+   "lat": 31.40166,
+   "lng": 74.16044
+  },
+  {
+   "id": "osm-n5510293822",
+   "name": "Life Hospital",
+   "lat": 31.38012,
+   "lng": 74.16959
+  },
+  {
+   "id": "osm-w291545416",
+   "name": "Sharif Medical Hospital",
+   "lat": 31.33611,
+   "lng": 74.19851
+  }
+ ]
+}

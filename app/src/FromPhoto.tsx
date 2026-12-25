@@ -40,6 +40,7 @@ export default function FromPhoto({current,patch,blood,form}:{current:Profile;pa
   next()
  }
  return <View style={{gap:16}}>
+ <T bold>{t('AI reads the report')}</T>
  <Hint>{t('Take or choose a photo of a printed English report. It stays on this phone and is not kept.')}</Hint>
  {!!uri&&<Image source={{uri}} accessibilityLabel={t('Photo')} resizeMode="contain" style={{width:'100%',aspectRatio:Math.max(.7,Math.min(2,ratio)),borderRadius:18,backgroundColor:c.soft}}/>}
  <View style={[st.row,{flexWrap:'wrap'}]}><Button style={{flexGrow:1}} icon="camera" label={t('Take photo')} fill={uri?undefined:c.ink} onPress={()=>choose(true)}/><Button style={{flexGrow:1}} label={t('Choose photo')} onPress={()=>choose(false)}/></View>

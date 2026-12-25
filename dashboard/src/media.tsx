@@ -85,14 +85,14 @@ const nameOf=({k,v}:Sign)=>isDanger(k)||!v||v===worst(k)?signNames[k]:goodNames[
 export function Heard({m,e,change}:{m:Photo;e:Emergency;change:boolean}){
   const {soft,busy}=useDesk(),h=m.heard
   if(!h)return null
-  if(h.state!=='done')return <p className="heard-wait" role="status">{h.state==='waiting'?t('Writing down the voice note…'):h.state==='unclear'?t('No clear words found. Listen to it.'):t('Could not write it down. Listen to it.')}</p>
+  if(h.state!=='done')return <p className="heard-wait" role="status">{h.state==='waiting'?t('AI is writing down the voice note…'):h.state==='unclear'?t('No clear words found. Listen to it.'):t('Could not write it down. Listen to it.')}</p>
   const known=({k,v}:Sign)=>isDanger(k)?!!e.dangers?.includes(k):e.answers?.[k]===(v??worst(k))
   // The answer is as old as the recording. Somebody may have looked again since.
   const newer=({k}:Sign)=>{const f=isDanger(k)?undefined:toldOf(e.answers,k);return !!f&&Date.parse(f.at)>Date.parse(m.at)}
   const accept=({k,v}:Sign)=>void(isDanger(k)?soft('/emergencies/'+e.id+'/dangers',{tags:[...new Set([...e.dangers??[],k])]}):soft('/emergencies/'+e.id+'/answers',{[k]:v??worst(k),at:new Date(m.at).toISOString()}))
   return <div className="heard">
     <p dir="auto">{h.text}</p>
-    <small>{t('Written by a computer. It can be wrong. Listen to check.')}</small>
+    <small>{t('AI wrote this from the voice note. It can be wrong. Listen to check.')}</small>
     {change&&!!h.signs?.length&&<ul aria-label={t('Is this right? Tap to add it.')}><li>{t('Is this right? Tap to add it.')}</li>{h.signs.map(x=><li key={x.k}>
       <button type="button" disabled={busy||known(x)||newer(x)} aria-pressed={known(x)} onClick={()=>accept(x)}>{known(x)?<Check/>:<Plus/>}{t(nameOf(x))}</button>{!known(x)&&newer(x)?<small>{t('There is a newer answer.')}</small>:<q dir="auto">{x.said}</q>}</li>)}</ul>}
   </div>

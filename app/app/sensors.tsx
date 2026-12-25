@@ -20,6 +20,7 @@ function Closed({on}:{on:boolean}){
  return <View style={{gap:12}}>
  <T bold size={20}>{t('While Zimma is closed')}</T>
  <T medium color={on&&now?.running?c.green:c.muted}>{t(!on?'Protection off.':now?.running?'Also watching when Zimma is closed or the phone is locked.':'Protection is starting.')}</T>
+ <View style={{flexDirection:'row',gap:12,backgroundColor:c.soft,borderRadius:18,padding:16}}><View style={{flex:1,gap:4}}><T bold>{t('AI fall check')}</T><Hint>{t('A small AI on this phone looks at the movement and decides if it was a fall. It works without internet. It only asks if you are OK.')}</Hint></View></View>
  <Hint>{t('A hard fall, then 2 seconds without moving, or a crash above 25 km/h. You have 30 seconds to answer.')}</Hint>
  {on&&!!now&&!now.unrestricted&&<View style={{gap:8}}><Hint color={c.amber}>{t('Your phone may stop Zimma to save battery. Open Battery and choose Unrestricted.')}</Hint><Button label={t('Open phone settings')} onPress={()=>guard?.open('app')}/></View>}
  {on&&!!now&&(!now.fullScreen||!now.notifications)&&<View style={{gap:8}}><Hint color={c.amber}>{t('Allow notifications and full screen, so the question shows on a locked phone.')}</Hint><Button label={t('Allow')} onPress={()=>guard?.open(now.notifications?'fullScreen':'app')}/></View>}
