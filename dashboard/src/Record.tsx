@@ -98,7 +98,7 @@ export function RecordDetails({e,answer=false}:{e:Emergency;answer?:boolean}){
   const sms=s.sms?.filter(m=>m.emergencyId===e.id)
   const edit=answer&&can&&!done(e)&&has('answers')
   return <div className="details">
-    {can&&<section><MedicalCard p={e.profile}/></section>}
+    {can&&<section><MedicalCard p={e.profile} e={e}/></section>}
     {injuries.length>0&&<section><h3><Bandage/>{t('Injury photos')}</h3><Photos list={injuries}/></section>}
     {media.length>(mine?1:0)&&<section><h3><Images/>{t('Photos and voice')}</h3><div className="stack tight">{voice.filter(m=>m!==mine).map((m:Photo)=><div key={m.id}>{m.by==='crew'&&<small>{t('Said by the crew')} · {since(m.at,now)}</small>}<Voice m={m}/><Heard m={m} e={e} change={edit&&s.me.role==='control'&&m.by!=='crew'}/></div>)}<Photos list={photos}/></div></section>}
     {can&&(e.answers||edit)&&<section><h3><Activity/>{t('Condition')}</h3>

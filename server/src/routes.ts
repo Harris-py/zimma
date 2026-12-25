@@ -196,6 +196,12 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
  const dest=z.object({hospitalId:s.id.optional()})
  action('leave',['ambulance'],(tx,_m,b,id)=>rescue.leave(tx,id,dest.parse(b).hospitalId))
  action('assign',['control'],(tx,m,b,id)=>rescue.assign(tx,m,id,z.object({unitId:s.id}).parse(b).unitId))
+ // The crew no longer sees the emergency afterwards, so there is nothing to send back.
+ route('POST','emergencies/:id/replace',['control','ambulance'],async(tx,me,b,id)=>{
+  const a=z.object({reason:s.text.min(1),unitId:s.id.optional()}).parse(b)
+  await rescue.replace(tx,me,id,a.reason,me.role==='control'?a.unitId:undefined)
+  return {ok:true}
+ })
  action('note',['control'],(tx,m,b,id)=>rescue.log(tx,id,z.object({text:s.text.min(1)}).parse(b).text,m.label,true))
  action('close',['control'],async(tx,m,b,id)=>{
   const {reason}=z.object({reason:s.text.min(1)}).parse(b)
@@ -208,6 +214,10 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
  route('POST','referrals',['hospital'],async(tx,me,b)=>{
   const id=await rescue.refer(tx,b,s.transfer.parse(b),s.gate)
   return (await referrals(tx,me,id))[0]
+ })
+ route('POST','referrals/:id/withdraw',['hospital'],async(tx,_m,b,id)=>{
+  await rescue.withdraw(tx,id,z.object({reason:s.text.min(1)}).parse(b).reason)
+  return {ok:true}
  })
  route('POST','referrals/:id/answer',['hospital'],(tx,_m,b,id)=>{
   const a=s.reply.parse(b)

@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest'
 import type {Emergency,Me,OwnRule,Profile,SignalRun,State} from '../../shared/types'
 import {bearing,danger,frame,journey,news,onSvg,peaks,sensorWords} from './visual'
 import {arrivals,bedParts,othersSee,sameJunction} from './next'
-import {filled} from './marks'
+import {filled,whatsapp} from './marks'
 import {setLang,t,tServer,ur} from './strings'
 import {account,run,seed,state,tidy} from './mock'
 import {advance,drive,roadLine} from './mockWorld'
@@ -133,4 +133,11 @@ describe('demo roads',()=>{
     expect(route.traffic).toBe(false);expect(junctions.length).toBeGreaterThan(0)
     expect(junctions.filter(j=>j.state==='asked').length).toBeLessThanOrEqual(3)
   })
+})
+
+it('the WhatsApp link needs a full mobile number and never a service number',()=>{
+  const e={code:'Z-1',lat:31.47,lng:74.41,place:{en:'DHA'}}
+  expect(whatsapp('0300 1234567',e,'Ali')).toMatch(/^https:\/\/wa\.me\/923001234567\?text=Zimma%20demo.*31\.47/)
+  expect(whatsapp('+92 300 1234567',{...e,place:undefined},'Ali')).toMatch(/wa\.me\/923001234567.*do%20not%20know/)
+  for(const n of ['1122','15','115','042 1122','+92 42 1122','0421122','130',''])expect(whatsapp(n,e,'Ali'),n).toBeNull()
 })

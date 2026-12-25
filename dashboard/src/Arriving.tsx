@@ -101,13 +101,15 @@ export function Request({r,origin,history=false,print}:{r:Referral;origin:Point;
   </article>
 }
 
+const withdrawReasons=['No bed now','Specialist not available','Major incident at this hospital'] as const
 // The doctor at the door has two or three minutes for each patient. This must be read in three seconds.
 export function Coming({r,origin,slip}:{r:Referral;origin:Point;slip:(id:string)=>void}){
   const {s,send,soft,has,busy,now}=useDesk()
   const [place,choose]=useState(false)
+  const [withdraw,setWithdraw]=useState(false)
   const seen=useSeen()
   const e=s.emergencies.find(e=>e.id===r.emergencyId),p=e?.profile,photo=[...(r.injuries??e?.injuries??[]),...(e?.media.filter(m=>m.kind!=='voice')??[])]
-  const blood=p?.blood&&p.blood!=='unknown'?p.blood:r.blood,left=r.status==='departed'
+  const blood=p?.blood&&p.blood!=='unknown'?p.blood:r.blood,left=r.status==='departed',canWithdraw=r.status==='accepted'&&has('withdraw')
   const spot=(v:Spot,gate?:string)=>soft('/referrals/'+r.id+'/bring-to',{spot:v,...(gate?{gate}:{})}).then(()=>choose(false))
   const picture=photo.length>0||!!e&&onSvg(e),b=e&&brief(e,now)
   return <article className={'patient-card'+(picture?'':' plain')} id={'card-'+r.id}>
@@ -136,6 +138,10 @@ export function Coming({r,origin,slip}:{r:Referral;origin:Point;slip:(id:string)
       {left&&<button className="primary huge" disabled={busy} onClick={()=>send('/referrals/'+r.id+'/arrived')}><MapPinCheck/>{t('Patient has arrived')}</button>}
       <div className="two">{has('police')&&<button aria-pressed={!!r.policeCase} disabled={busy} onClick={()=>soft('/referrals/'+r.id+'/police',{yes:!r.policeCase})}><ShieldAlert/>{t('Police case')}</button>}
         <button onClick={()=>slip(r.id)}><Printer/>{t('Print slip')}</button></div>
+      {canWithdraw&&(withdraw?<div className="reasons">
+        {withdrawReasons.map(reason=><button type="button" key={reason} className="big" disabled={busy} onClick={async()=>{if(await soft('/referrals/'+r.id+'/withdraw',{reason}))setWithdraw(false)}}>{t(reason)}</button>)}
+        <button type="button" className="quiet big" disabled={busy} onClick={()=>setWithdraw(false)}><ArrowLeft className="flip"/>{t('Back')}</button>
+      </div>:<button type="button" className="quiet big" disabled={busy} onClick={()=>setWithdraw(true)}><Undo2/>{t("We can't take this patient now")}</button>)}
     </div>
     {e&&<details className="whole" onToggle={ev=>{if(ev.currentTarget.open)seen(e.id)}}><summary>{t('Full record')} · {hm(r.at)}</summary><div className="record-wide">{photo.length>0&&<MiniMap patient={e} hospital={origin} unit={e.unit} exact={e.exact}/>}<RecordDetails e={e}/></div></details>}
   </article>

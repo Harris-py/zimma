@@ -1,8 +1,8 @@
 // The pictures of one emergency: place, journey, sensor, medical card, condition, timeline.
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
-import {Accessibility,Siren,Eye,Ambulance,MapPinCheck,Hospital,HeartHandshake,Copy,Check,Headset,User,Zap,ArrowDownToLine,TriangleAlert,Phone,Pill,ClipboardList,Building2,Wind,Droplet,Droplets,Smile} from 'lucide-react'
+import {Accessibility,Siren,Eye,Ambulance,MapPinCheck,Hospital,HeartHandshake,Copy,Check,Headset,User,Zap,ArrowDownToLine,TriangleAlert,Phone,MessageCircle,Pill,ClipboardList,Building2,Wind,Droplet,Droplets,Smile} from 'lucide-react'
 import type {Answers,Emergency,Point,Profile,YesNo} from '../../shared/types'
-import {clock,hm,kinds,placeName,position,since,demoName} from './model'
+import {clock,done,hm,kinds,placeName,position,since,demoName} from './model'
 import {toSvg,onSvg,frame,kmToSvg,journey,sensorWords,fallMetres,actor,bad,type Actor,type Ask} from './visual'
 import {helpWith,support} from './brief'
 import {useDesk,Shape,UnitIcon,yesNoIcon,Choice} from './ui'
@@ -86,8 +86,16 @@ export function AllergyBand({p}:{p:Pick<Profile,'allergies'|'noneKnown'>}){
   const f=filled(p as Profile,'allergies')
   return <div className={'allergy '+f}><small><TriangleAlert/>{t('Allergies')}</small><strong dir="auto">{f==='names'?p.allergies.join(', '):f==='none'?t('None known (person said)'):t('NOT FILLED')}</strong></div>
 }
+// Works without any paid service: it opens WhatsApp with the message written. A person must press send.
+// Short service numbers can never pass: only a full mobile number is accepted.
+export function whatsapp(phone:string,e:Pick<Emergency,'code'|'lat'|'lng'|'place'>,name:string){
+  const d=phone.replace(/[^\d+]/g,'').replace(/^(?:\+|00)/,''),to=/^03\d{9}$/.test(d)?'92'+d.slice(1):d
+  if(!/^[1-9]\d{10,14}$/.test(to))return null
+  const place=e.place?`Location: https://maps.google.com/?q=${e.lat},${e.lng}`:'We do not know where they are.'
+  return `https://wa.me/${to}?text=${encodeURIComponent(`Zimma demo: ${name||'Your contact'} asked for help. ${e.code}. ${place} Please phone them.`)}`
+}
 // The order is fixed so staff always look in the same place.
-export function MedicalCard({p}:{p?:Profile}){
+export function MedicalCard({p,e}:{p?:Profile;e?:Emergency}){
   const {now,s}=useDesk()
   if(!p)return <div className="medical none"><User/><span>{t('Card not known')}</span></div>
   return <article className="medical" aria-label={t('Medical card')}>
@@ -100,6 +108,7 @@ export function MedicalCard({p}:{p?:Profile}){
     <Lines p={p} k="medicines" icon={<Pill/>} name={t('Medicines')}/>
     {(p.phone||p.contacts.length>0||p.myHospital)&&<div className="people">
       {p.contacts.map((c,i)=><a key={i} href={'tel:'+c.phone}><Phone/><span dir="auto">{t('Family')} · {c.name}</span><bdi>{c.phone}</bdi></a>)}
+      {e&&s.me.role==='control'&&!done(e)&&p.contacts.map((c,i)=>{const to=whatsapp(c.phone,e,p.name);return to&&<a key={'w'+i} href={to} target="_blank" rel="noreferrer"><MessageCircle/><span dir="auto">{t('WhatsApp')} · {c.name}</span><bdi>{t('You press send')}</bdi></a>})}
       {p.phone&&<a href={'tel:'+p.phone}><Phone/><span>{t('Their phone')}</span><bdi>{p.phone}</bdi></a>}
       {p.myHospital&&<a href={'tel:'+p.myHospital.phone}><Building2/><span dir="auto">{p.myHospital.name}</span><bdi>{p.myHospital.phone}</bdi></a>}
       {p.hospitalFileNo&&<span className="file"><ClipboardList/><span>{t('File number')}</span><bdi>{p.hospitalFileNo}</bdi></span>}

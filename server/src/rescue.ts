@@ -88,8 +88,49 @@ export async function respond(tx:Tx,id:string,b:z.infer<typeof s.answer>){
  // respond() has locked the unit and incident. A repeated yes for the current
  // holder is an acknowledgement, never a second transition or a new offer.
  if(b.yes&&r.result==='closed'&&(await tx.query("select 1 from incidents where id=$1 and unit_id=my_unit() and status in ('assigned','on_scene')",[id])).length)return {result:'accepted'}
- if(r.result==='accepted')await tx.query("update incidents set needs_human=true where id=$1 and safe_at is not null",[id])
+ if(r.result==='accepted'){
+  await tx.query("update incidents set needs_human=true where id=$1 and safe_at is not null",[id])
+  // A second ambulance on the same record takes over the hospital request of the first.
+  await tx.query("update requests set from_unit=my_unit() where id=(select request_id from incidents where id=$1) and from_unit is not null and status in ('open','escalated','accepted')",[id])
+ }
  return r
+}
+// The ambulance cannot continue. The same record opens again, so nothing the crew learned is lost, and a hospital's yes stays.
+export async function replace(tx:Tx,me:Me,id:string,reason:string,unit?:string){
+ // Same order of locks as respond(): the unit first, then the emergency.
+ const [had]=await tx.query<{unit_id:string|null}>('select unit_id from incidents where id=$1',[id])
+ if(had?.unit_id)await tx.query('select 1 from units where id=$1 for update',[had.unit_id])
+ const [i]=await tx.query<{status:string;unit_id:string|null}>('select status,unit_id from incidents where id=$1 for update',[id])
+ check(i&&(me.role==='control'||i.unit_id===me.unitId),'Emergency not found.',404)
+ check(i.unit_id&&i.unit_id===had.unit_id&&['assigned','on_scene'].includes(i.status),'No ambulance is on this emergency now.',409)
+ check(unit!==i.unit_id,'Choose another unit.',409)
+ const [u]=await tx.query<{connection_id:string|null}>('select connection_id from units where id=$1',[i.unit_id])
+ check(!u.connection_id,'That unit belongs to a connected service. Phone them.',409)
+ const [r]=await tx.query<{status:string}>('select r.status from requests r join incidents n on n.request_id=r.id where n.id=$1 for update of r',[id])
+ check(!r||['open','escalated','accepted'].includes(r.status),'The crew has already left for the hospital. Phone them.',409)
+ await tx.query("update offers set state='declined',reason=$3,answered_at=now() where incident_id=$1 and unit_id=$2",[id,i.unit_id,reason])
+ // The others may be asked again. Only a unit that said no is left out.
+ await tx.query("delete from offers where incident_id=$1 and state in ('withdrawn','missed')",[id])
+ await tx.query('update units set on_duty=false where id=$1',[i.unit_id])
+ await tx.query('delete from signal_runs where incident_id=$1',[id])
+ await tx.query("update incidents set status='open',unit_id=null,accepted_at=null,on_scene_at=null,needs_human=false where id=$1",[id])
+ await log(tx,id,'The ambulance cannot continue. Finding another.')
+ await log(tx,id,reason,me.label,true)
+ if(unit)await assign(tx,me,id,unit)
+ else await tx.query('select offer_nearest($1)',[id])
+}
+// A hospital may take back its yes only before the crew leaves. After that the patient is on the road to its door.
+export async function withdraw(tx:Tx,ref:string,reason:string){
+ const [r]=await tx.query<{status:string}>('select status from requests where id=$1 and accepted_by_facility=my_facility() for update',[ref])
+ check(r,'Referral not found.',404)
+ check(r.status==='accepted','The crew is already on the way. Phone the control room.',409)
+ await tx.query("update targets set reply='declined',decline_reason=$2,replied_by=auth.uid(),replied_at=now() where request_id=$1 and facility_id=my_facility()",[ref,reason])
+ const waiting=await tx.query("update targets set asked_at=now() where request_id=$1 and reply='pending' returning 1",[ref])
+ // Changing going_to gives the held bed back (reconcile_hold).
+ await tx.query("update requests set status=$2::req_status,accepted_by_facility=null,going_to=null,confirmed_by=null,accepted_at=null,police_case=null,prep='{}',bring_spot=null,bring_gate=null where id=$1",[ref,waiting.length?'open':'escalated'])
+ await tx.query("insert into events(request_id,actor,kind,detail) values($1,auth.uid(),'took back yes',$2)",[ref,reason])
+ const [i]=await tx.query<{id:string}>('update incidents set needs_human=true where request_id=$1 returning id',[ref])
+ if(i)await log(tx,i.id,'The hospital cannot take the patient now. Choose another hospital.')
 }
 export async function assign(tx:Tx,me:Me,id:string,unit:string){
  const [u]=await tx.query<{user_id:string;kind:string;connection_id:string|null}>('select user_id,kind,connection_id from units where id=$1 and on_duty for update',[unit])

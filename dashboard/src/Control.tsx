@@ -1,5 +1,5 @@
 import {memo,Suspense,useEffect,useRef,useState} from 'react'
-import {Ambulance,Check,CircleX,Headset,Link2,ListOrdered,Map as MapIcon,MapPinned,MessageSquareText,Phone,Plus,Search,SlidersHorizontal,UserPlus,Volume2,VolumeX,X,MapPin,StickyNote,ListFilter,Timer} from 'lucide-react'
+import {Ambulance,ArrowLeft,Check,CircleX,Headset,Link2,ListOrdered,Map as MapIcon,MapPinned,MessageSquareText,Phone,Plus,Search,SlidersHorizontal,UserPlus,Volume2,VolumeX,X,MapPin,StickyNote,ListFilter,Timer} from 'lucide-react'
 import type {Emergency,Point,Sim,Sms,Stats} from '../../shared/types'
 import {age,attention,done,duration,estimate,hm,kinds,km,placeName,queue,since,statuses,words} from './model'
 import {danger} from './visual'
@@ -100,17 +100,22 @@ function LocationLink({e,close}:{e:Emergency;close:()=>void}){
   </div>
 }
 
+const replaceReasons=['Vehicle broke down','Crew needs help','Road is blocked'] as const
 function Actions({e}:{e:Emergency}){
-  const {s,send,busy,has}=useDesk()
+  const {s,send,soft,busy,has}=useDesk()
   const [choice,set]=useState('')
   const [action,act]=useState('')
   const units=s.units.filter(canSend).sort((a,b)=>km(e,a)-km(e,b))
   const near=units.slice(0,3),path='/emergencies/'+e.id+'/',chosen=units.find(u=>u.id===choice)
+  const canReplace=(e.status==='assigned'||e.status==='on_scene')&&has('replace')
   if(done(e))return null
   const more=([['locate','Location',MapPinned,has('locate-link')&&['open','assigned','on_scene'].includes(e.status)],['note','Note',StickyNote,true],['add-patient','Add patient',UserPlus,e.status!=='checking'],
     ['close','Close it',CircleX,['open','assigned','on_scene'].includes(e.status)]] as const).filter(x=>x[3])
   return <div className="stack tight">
-    {action==='locate'?<LocationLink e={e} close={()=>act('')}/>:action?<form key={action} className="box stack tight" onSubmit={async ev=>{
+    {action==='locate'?<LocationLink e={e} close={()=>act('')}/>:action==='replace'&&canReplace?<div className="box stack tight">
+      {replaceReasons.map(reason=><button type="button" key={reason} className="big" disabled={busy} onClick={async()=>{if(await soft(path+'replace',{reason}))act('')}}>{t(reason)}</button>)}
+      <button type="button" className="quiet big" disabled={busy} onClick={()=>act('')}><ArrowLeft className="flip"/>{t('Back')}</button>
+    </div>:action?<form key={action} className="box stack tight" onSubmit={async ev=>{
       ev.preventDefault()
       const data=Object.fromEntries(new FormData(ev.currentTarget))
       const ok=action==='safe'?await send(path+'close',{reason:'Confirmed safe by phone'}):await send(path+action,data)
@@ -130,6 +135,7 @@ function Actions({e}:{e:Emergency}){
       </select>}
       <button className="primary big" disabled={busy||!chosen} onClick={()=>send(path+'assign',{unitId:choice})}><Ambulance/>{chosen?t('Send {x}',{x:chosen.label.replace(' (demo)','')}):t('Choose who goes')}</button>
     </div>:<p className="notice warn"><Ambulance/>{t('No units free.')}</p>)}
+    {canReplace&&<button type="button" className="quiet big" disabled={busy} onClick={()=>act('replace')}><Ambulance/>{t('Send another ambulance')}</button>}
     </>}
     <div className="more-actions">{more.map(([k,label,Icon])=><button key={k} aria-pressed={action===k} onClick={()=>act(action===k?'':k)}><Icon/><span>{t(label)}</span></button>)}</div>
   </div>

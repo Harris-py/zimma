@@ -63,7 +63,7 @@ Voice notes to text run locally on your laptop using `whisper.cpp`. Everything e
 
 ## 5. Messages to family (optional)
 
-When a person asks for help and turns on family sharing, the server can notify their emergency contacts in one of three ways. Pass these settings as environment variables when starting the server, and keep all keys, tokens, and passwords out of the repo.
+When a person asks for help and turns on family sharing, the server can notify their emergency contacts in one of three ways. Without any of them, the control room still has a WhatsApp button next to each contact: it opens WhatsApp with the message written, and a person presses send. Pass these settings as environment variables when starting the server, and keep all keys, tokens, and passwords out of the repo.
 
 1. **SMS Gateway for Android (spare Android phone with its own SIM):** install SMS Gateway for Android on a spare phone and set `SMS_URL`, `SMS_USER`, and `SMS_PASS`. You only pay your own SIM cost.
 2. **Twilio WhatsApp sandbox:** each family phone must first send the join code shown in the Twilio console to the sandbox number. Then set `TWILIO_SID`, `TWILIO_TOKEN`, and `TWILIO_FROM=whatsapp:+14155238886`. Voice calls are not made from a `whatsapp:` number.

@@ -47,6 +47,8 @@ Types are in `types.ts`. All JSON. Errors: `{ "error": "short plain English" }` 
 | control | `POST /api/sms/simulate` `{number,text}` | pretends an SMS arrived, same path as a real one |
 | control | `GET /api/ai` | `{voice:boolean}`. True when the voice AI is set up and answers within 1 s |
 | control | `POST /api/ai/try` | multipart: `file` (same audio types and 8 MB limit as voice upload) -> `{text:string\|null,signs,ms}`. One at a time (429 if busy, 503 if off); saves nothing |
+| control, assigned crew | `POST /api/emergencies/:id/replace` | `{reason, unitId?}` before the crew leaves for a hospital. Same record, asks other units, the old unit goes off duty |
+| hospital | `POST /api/referrals/:id/withdraw` | `{reason}` takes back a yes, only before the crew leaves. The bed is free again |
 | gateway | `POST /api/sms/inbound` | webhook of the open-source "SMS Gateway for Android" (docs.sms-gate.app), event `sms:received`, signature checked with env `SMS_WEBHOOK_KEY` |
 | partner | `POST /v1/emergencies` with `X-Zimma-Key` | see `docs/CONNECTORS.md`; same `external_id` never creates two |
 

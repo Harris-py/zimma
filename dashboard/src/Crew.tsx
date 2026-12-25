@@ -1,6 +1,6 @@
 import {Suspense,useRef,useState} from 'react'
 import {again} from './again'
-import {Check,Plus,X,MapPinCheck,UserX,Camera,Contact,Lock} from 'lucide-react'
+import {ArrowLeft,Check,Plus,TriangleAlert,X,MapPinCheck,UserX,Camera,Contact,Lock} from 'lucide-react'
 import type {Emergency,Route,Unit} from '../../shared/types'
 import {km,estimate,demoName,done,queue,placeName,kinds,hm,duration} from './model'
 import {useDesk,Availability,Empty,UnitIcon,Shape,Signal} from './ui'
@@ -39,9 +39,10 @@ function Offer({e,unit}:{e:Emergency;unit:Unit}){
   </section>
 }
 
+const replaceReasons=['Vehicle broke down','Crew needs help','Road is blocked'] as const
 // Left: the job now, with everything needed to do it. Right: the map and the patient.
 function Patient({e,unit}:{e:Emergency;unit:Unit}){
-  const {s,token,send,has,busy,now}=useDesk()
+  const {s,token,send,soft,has,busy,now}=useDesk()
   const [confirm,set]=useState('')
   const route=useRoute(e,token)
   const r=s.referrals?.find(r=>r.id===e.requestId)??s.referrals?.find(r=>r.emergencyId===e.id)
@@ -77,7 +78,11 @@ function Patient({e,unit}:{e:Emergency;unit:Unit}){
       {e.status!=='to_hospital'&&<section className="other-steps">
         {here&&<button className="quiet" disabled={busy} onClick={()=>set('nobody-there')}><UserX/>{t('Nobody there')}</button>}
         <button className="quiet" disabled={busy} onClick={()=>set('add-patient')}><Plus/>{t('Add patient')}</button>
-        {confirm&&<div className="card stack tight"><b>{confirm==='add-patient'?t('Ask for another ambulance for a second patient?'):t('Are you sure nobody was here?')}</b>
+        {(going||here)&&has('replace')&&<button type="button" className="quiet" disabled={busy} onClick={()=>set(confirm==='replace'?'':'replace')}><TriangleAlert/>{t("We can't continue")}</button>}
+        {confirm==='replace'?<div className="card stack tight">
+          {replaceReasons.map(reason=><button type="button" key={reason} className="big" disabled={busy} onClick={async()=>{if(await soft('/emergencies/'+e.id+'/replace',{reason}))set('')}}>{t(reason)}</button>)}
+          <button type="button" className="quiet" disabled={busy} onClick={()=>set('')}><ArrowLeft className="flip"/>{t('Back')}</button>
+        </div>:confirm&&<div className="card stack tight"><b>{confirm==='add-patient'?t('Ask for another ambulance for a second patient?'):t('Are you sure nobody was here?')}</b>
           <div className="pair"><button onClick={()=>set('')}>{t('Cancel')}</button><button disabled={busy} className="primary" onClick={async()=>{if(await action(confirm))set('')}}>{t('Yes')}</button></div></div>}
       </section>}
     </div>

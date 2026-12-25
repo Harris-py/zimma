@@ -121,5 +121,11 @@ export const ur:Record<string,string>={
   'Voice note to text':'وائس نوٹ سے تحریر', 'Record a voice note':'وائس نوٹ ریکارڈ کریں', 'Stop and check':'روکیں اور چیک کریں', 'Checking voice AI…':'وائس AI چیک ہو رہا ہے…',
   'The voice AI is not running on this computer.':'وائس AI اس کمپیوٹر پر نہیں چل رہا۔', 'Voice notes need a secure address (https).':'وائس نوٹ کے لیے محفوظ ایڈریس (https) چاہیے۔', 'Could not record.':'ریکارڈ نہیں ہو سکا۔',
   'No clear words found.':'صاف لفظ نہیں ملے۔', 'Words to check':'چیک کرنے کے لفظ', 'Nothing is saved. A person must confirm before anything changes.':'کچھ محفوظ نہیں ہوتا۔ تبدیلی سے پہلے انسان کی تصدیق ضروری ہے۔',
-  'AI never':'AI کبھی نہیں کرتا', 'Choose who gets help':'یہ طے کرنا کہ مدد کس کو ملے', 'Choose an ambulance or hospital':'ایمبولینس یا ہسپتال چننا', 'Give medical advice':'طبی مشورہ دینا', 'Change the record by itself':'خود سے ریکارڈ بدلنا'
+  'AI never':'AI کبھی نہیں کرتا', 'Choose who gets help':'یہ طے کرنا کہ مدد کس کو ملے', 'Choose an ambulance or hospital':'ایمبولینس یا ہسپتال چننا', 'Give medical advice':'طبی مشورہ دینا', 'Change the record by itself':'خود سے ریکارڈ بدلنا',
+  // replace ambulance and withdraw hospital acceptance
+  "We can't continue":'ہم آگے نہیں جا سکتے', 'Vehicle broke down':'گاڑی خراب ہو گئی', 'Crew needs help':'عملے کو مدد چاہیے', 'Road is blocked':'سڑک بند ہے', 'Send another ambulance':'دوسری ایمبولینس بھیجیں',
+  "We can't take this patient now":'ہم اب یہ مریض نہیں لے سکتے', 'No bed now':'ابھی بیڈ نہیں ہے', 'Specialist not available':'اسپیشلسٹ موجود نہیں',
+  'WhatsApp':'واٹس ایپ', 'You press send':'بھیجیں آپ دبائیں',
+  'The ambulance cannot continue. Finding another.':'ایمبولینس آگے نہیں جا سکتی۔ دوسری ڈھونڈ رہے ہیں۔',
+  'The hospital cannot take the patient now. Choose another hospital.':'ہسپتال اب مریض نہیں لے سکتا۔ دوسرا ہسپتال چنیں۔'
 }
