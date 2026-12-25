@@ -18,5 +18,17 @@ sed -i '' 's/const {fontScale}=useWindowDimensions()/const fontScale=window.scal
 sed -i '' 's/useWindowDimensions()/({...useWindowDimensions(),fontScale:window.scale})/g' src/{ui,Emergency,FindThem}.tsx app/index.tsx
 sed -i "" "s/Camera.requestCameraPermissionsAsync()/Promise.resolve({granted:false})/;s/if(!active)return/if(true)return/" src/FindThem.tsx
 sed -i '' "s|import {Accelerometer,Gyroscope} from 'expo-sensors'|const Accelerometer={isAvailableAsync:async()=>true,requestPermissionsAsync:async()=>({granted:true}),setUpdateInterval:()=>{},addListener:()=>({remove(){}})},Gyroscope={isAvailableAsync:async()=>false}|" src/runtime.tsx
+sed -i '' "s#form.append('file',{uri,.*as unknown as Blob)#form.append('file',await (await fetch(uri)).blob(),kind==='voice'?'voice.m4a':'photo.jpg')#" src/Evidence.tsx
+grep -q 'fetch(uri)).blob' src/Evidence.tsx
+# The web build has no pop-ups of its own, so draw them: a tap that asks first can then be tested.
+cat > node_modules/react-native-web/dist/exports/Alert/index.js <<'JS'
+export default class Alert{static alert(title,text,buttons){
+ const box=document.createElement('div'),card=document.createElement('div')
+ box.id='popup';box.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000a'
+ card.style.cssText='width:280px;padding:20px;border-radius:24px;background:#29282b;color:#fff;font:17px sans-serif;display:grid;gap:12px'
+ for(const words of [title,text])if(words){const line=document.createElement('div');line.textContent=words;card.append(line)}
+ for(const b of buttons?.length?buttons:[{text:'OK'}]){const tap=document.createElement('button');tap.textContent=b.text;tap.style.cssText='padding:12px;border:0;border-radius:14px;background:#444;color:#fff;font:inherit';tap.onclick=()=>{box.remove();b.onPress?.()};card.append(tap)}
+ box.append(card);document.body.append(box)}}
+JS
 CI=1 EXPO_OFFLINE=1 npx expo export --platform web --output-dir out
 node screens.mjs "$@"

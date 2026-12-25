@@ -8,9 +8,10 @@ import {useKeepAwake} from 'expo-keep-awake'
 import type {Emergency,YesNo} from '../../shared/types'
 import {useApp} from './runtime'
 import {message} from './session'
-import {seconds,smsText,closed,unknownPlace} from './domain'
+import {randomUUID} from 'expo-crypto'
+import {createReport,seconds,smsText,closed,unknownPlace} from './domain'
 import {dial,directions,textTo} from './device'
-import {cards,choices,dangers,nextCard,nextQuestion,place,questions,ringing,silent,times,track,type Stage} from './signals'
+import {cards,choices,dangers,ending,nextCard,nextQuestion,place,questions,ringing,silent,times,track,type Stage} from './signals'
 import {known,say,type Key} from './words'
 import {helperCard} from './medical'
 import Helper from './Helper'
@@ -127,6 +128,8 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
   }catch(err){Alert.alert(t('Link not shared'),known(t,message(err)))}
   finally{set(false)}
  }
+ // Once the crew is with them, "I'm safe" is the wrong big button. The family wants to know where they are.
+ const met=status==='on_scene'||status==='to_hospital'
  const name=usePlace(unknown?undefined:e,e.place),coming=status==='assigned'&&unit
  const seen=e.seen?.controlAt?t('Control room saw this')+' · '+time(e.seen.controlAt):e.seen?.unitAt?t('Ambulance crew saw this')+' · '+time(e.seen.unitAt):undefined
  const extras=[...Object.values(p.given??{}),...Object.values(p.replies??{})]
@@ -144,28 +147,31 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  <Page title={more?t('More'):undefined} back={()=>open(false)}
   hero={more||unknown?undefined:<View><Map point={e} unit={status==='assigned'||status==='to_hospital'?unit:undefined} height={tall}/>
   {!!name&&!card&&!question&&tall>=200&&!unit&&<View style={[st.row,{position:'absolute',bottom:38,start:16,maxWidth:'82%',gap:8,backgroundColor:c.raise,borderRadius:20,paddingHorizontal:14,paddingVertical:4}]}><Icon name="pin" size={18}/><T medium size={15} numberOfLines={1} style={{flexShrink:1}}>{name}</T></View>}</View>}
-  footer={more?undefined:<>{sound}{!card&&!question&&main}
+  footer={more?undefined:<>{sound}{!card&&!question&&(met&&!other?<TellFamily e={e}/>:main)}
   <View style={st.row}><Button style={st.grow} icon="phone" label={t('Call 1122')} onPress={()=>dial('1122',t)}/><Button style={st.grow} icon="more" label={t('More')} onPress={()=>open(true)}/></View></>}>
  {!more&&<View style={{gap:8}}>
  <T bold size={card||question?20:32} color={card||question?c.muted:c.ink} accessibilityRole="header" accessibilityLiveRegion="polite">{t(titles[status]??'Help is asked for')}</T>
  {!!name&&!card&&!question&&(tall<200||!!unit)&&<Hint>{name}</Hint>}
- {coming&&!card&&(question?<T medium color={c.moving}>{t('About {n} min · {km} km',{n:unit.etaMin,km:unit.km.toFixed(1)})}</T>:<View accessible style={stacked?{gap:4}:[st.row,{gap:14}]}>
- <View><T bold size={width<350?21:26} color={c.moving}>{t('About {n} min',{n:unit.etaMin})}</T><Hint>{t('{n} km',{n:unit.km.toFixed(1)})}</Hint></View>
+ {coming&&!card&&(question?<T medium color={c.moving}>{unit.etaMin<1?t('Arriving now'):t('About {n} min · {km} km',{n:unit.etaMin,km:unit.km.toFixed(1)})}</T>:<View accessible style={stacked?{gap:4}:[st.row,{gap:14}]}>
+ <View><T bold size={width<350?21:26} color={c.moving}>{unit.etaMin<1?t('Arriving now'):t('About {n} min',{n:unit.etaMin})}</T><Hint>{t('{n} km',{n:unit.km.toFixed(1)})}</Hint></View>
  {!stacked&&<View style={{width:1,alignSelf:'stretch',backgroundColor:c.line}}/>}
  <View style={!stacked&&st.grow}><Hint>{t('Look for')}</Hint><T bold size={width<350?19:22}>{unit.label}</T><Hint>{unit.service}</Hint></View></View>)}
+ {met&&!!hospital&&<View accessible style={[st.row,{gap:14}]}><Icon name="hospital" size={30}/><View style={st.grow}><Hint>{t(status==='to_hospital'?'Hospital is expecting you':'Hospital said yes')}</Hint><T bold size={22}>{demoName(hospital.name)}</T></View></View>}
  {!!unit&&p.swapped===unit.id&&status==='assigned'&&<T medium color={c.amber} accessibilityLiveRegion="polite">{t('A different ambulance is coming now.')}</T>}
  {seen&&question&&<View style={[st.row,{gap:8}]}><Icon name="eye" size={20}/><T medium size={16} style={st.grow}>{seen}</T></View>}
  {!s.online&&<Hint color={c.amber}>{t('Offline. Showing the last confirmed update.')}</Hint>}
- {s.online&&s.state?.networkOn===false&&<Hint color={c.amber}>{t('No control room is watching right now. Call for help yourself too.')}</Hint>}
+ {s.online&&!met&&s.state?.networkOn===false&&<Hint color={c.amber}>{t('No control room is watching right now. Call for help yourself too.')}</Hint>}
  {news&&<Hint color={c.amber}>{t(news)}</Hint>}
  </View>}
- <Evidence id={e.id} other={other} full={more||(other&&!card&&!question)} paused={!!ringNow||away||helper} quiet={quiet}/>
+ {/* Under a question the photos go below it, so Yes and No do not move when they finish. Same place in the tree: moving it would stop a recording. */}
+ <View style={{gap:16,flexGrow:1,flexDirection:!more&&(card||question)?'column-reverse':'column',justifyContent:!more&&(card||question)?'flex-end':'flex-start'}}>
+ <Evidence id={e.id} other={other} again={more} full={more||(!card&&!question&&status!=='to_hospital')} paused={!!ringNow||away||helper} quiet={quiet}/>
  {more?<View>
  {mine&&<Row icon="card" label={t('Show this to a helper')} detail={t('Medical card. No signal needed.')} onPress={()=>show(true)}/>}
  {row('place','Describe the place','home',<Place/>,e.landmark)}
  {row('where','Where','pin',unknown?<Hint color={c.amber}>{t('Location unknown. Lahore centre shown to control.')}</Hint>:<View style={{gap:4}}><Where at={e} place={e.place} pinned={other}/><Hint>{t('Reported at {time}',{time:time(e.locationAt)})}</Hint></View>,unknown?undefined:name)}
  {row('state','Condition','ill',<Condition e={e}/>)}
- {row('log','Updates','clock',<View style={{gap:10}}><Hint>{t('Report {code}',{code:e.code})}</Hint>{hospital?<><T medium>{hospital.name+(hospital.name.endsWith(' (demo)')?'':' (demo)')}</T><Hint>{t('Confirmed by {name}',{name:hospital.confirmedBy})}</Hint></>:<Hint>{t('No hospital confirmed yet')}</Hint>}
+ {row('log','Updates','clock',<View style={{gap:10}}><Hint>{t('Report {code}',{code:e.code})}</Hint>{hospital?<><T medium>{demoName(hospital.name)}</T><Hint>{t('Confirmed by {name}',{name:hospital.confirmedBy})}</Hint></>:<Hint>{t('No hospital confirmed yet')}</Hint>}
   {e.log.map((l,i)=><Hint key={i}>{time(l.at)} · {known(t,l.text)}</Hint>)}</View>)}
  {!other&&<Row icon="share" label={t('Share live status with family')} disabled={busy} onPress={share} detail={t('No medical details. In this demo it opens only on the same network.')}/>}
  {!other&&<Row icon="text" label={t('Text my family')} onPress={()=>family.length?textTo(family,`Zimma demo · ${profile.name||'I'} requested help. Report ${e.code}.${unknown?'':` https://maps.google.com/?q=${e.lat},${e.lng}`}`,t):Alert.alert(t('No family contacts on your medical card.'))}/>}
@@ -190,14 +196,39 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  {other&&p.going&&<Hint>{t('Control knows you are going.')}</Hint>}
  {quiet&&<Quiet/>}
  {p.late&&!e.saysSafe&&<View><T medium color={c.amber}>{t('Help was already asked for before your answer arrived.')}</T><Hint>{t('Tap the green button. Control will call you and close it.')}</Hint></View>}
- <View style={{gap:8}}><T medium>{t('Danger here?')}</T><Chips options={dangers.map(([k,label,icon])=>[k,t(label),icon] as const)} value={(p.dangers&&!p.dangers.state?p.dangers.value:e.dangers??p.dangers?.value)??[]} change={v=>s.warn(v)}/>{p.dangers?.state==='lost'&&<Hint color={c.amber}>{t('This server did not take it. Tell control when they call.')}</Hint>}</View>
+ {status!=='to_hospital'&&<View style={{gap:8}}><T medium>{t('Danger here?')}</T><Chips options={dangers.map(([k,label,icon])=>[k,t(label),icon] as const)} value={(p.dangers&&!p.dangers.state?p.dangers.value:e.dangers??p.dangers?.value)??[]} change={v=>s.warn(v)}/>{p.dangers?.state==='lost'&&<Hint color={c.amber}>{t('This server did not take it. Tell control when they call.')}</Hint>}</View>}
  {e.saysSafe&&<T medium color={c.green}>{t('Reported safe. Control must call to confirm and close the report.')}</T>}
  </View>}
+ </View>
  </Page></View>
  {helper&&mine&&<Helper p={mine} close={()=>show(false)}/>}
  {away&&<FindThem point={e} name={name} close={shut}/>}
  {ringNow&&<RingScreen until={ringNow}/>}
  </View>
+}
+const demoName=(name:string)=>name.endsWith(' (demo)')?name:name+' (demo)'
+// Opens Messages with the words ready. The person presses Send, never the app.
+function TellFamily({e}:{e:Emergency}){
+ const {s,t}=useApp(),{profile}=s.data,to=profile.contacts.map(p=>p.phone)
+ const where=e.hospital&&(e.status==='to_hospital'||e.status==='closed')?t(e.status==='closed'?'I was taken to {place}.':'I am going to {place}.',{place:demoName(e.hospital.name)}):t(e.status==='closed'?'My emergency is closed.':'The ambulance crew is with me.')
+ const text=`Zimma demo · ${profile.name?profile.name+': ':''}${where}`
+ const send=()=>to.length?textTo(to,text,t):Share.share({message:text}).catch(()=>{})
+ return <Button big label={t('Tell my family')} icon="text" fill={c.ink} onPress={send}/>
+}
+// The end. Where they are, one thing to do, and a way back to help if it was closed too early.
+function Ended({e}:{e:Emergency}){
+ const {s,t,fix}=useApp(),p=s.data.pending!,other=p.body.kind==='other_person',end=ending(e),cancelled=end==='cancelled',missed=end==='missed',there=end==='handed'
+ const [open,show]=useState(false)
+ const again=()=>Alert.alert(t('Send help now?'),undefined,[{text:t('Cancel'),style:'cancel'},{text:t('Send help'),onPress:()=>s.start(createReport(randomUUID(),p.body.kind==='ill'||other?p.body.kind:'hurt',other?unknownPlace(p,e)?undefined:{lat:e.lat,lng:e.lng,locationAt:new Date().toISOString()}:fix))}])
+ return <Page footer={missed?<><Button big label={t('Help is still needed')} fill={c.red} onPress={again}/><Button icon="phone" label={t('Call 1122')} onPress={()=>dial('1122',t)}/><Button quiet label={t('Done')} onPress={()=>s.finish()}/></>:<>{!cancelled&&!other&&<TellFamily e={e}/>}<Button big={cancelled||other} label={t('Done')} fill={cancelled||other?c.ink:undefined} onPress={()=>s.finish()}/>{!cancelled&&<Button quiet label={t('Help is still needed')} onPress={again}/>}</>}>
+ <View style={{flex:1,justifyContent:'center',gap:18}}>
+ <Icon name={missed?'ambulance':there?'hospital':'check'} size={72} color={missed?c.amber:c.green}/>
+ <T bold size={there||missed?36:44} accessibilityRole="header" accessibilityLiveRegion="polite">{t(cancelled?'Check cancelled':missed?'The crew found nobody':there?other?'They are at the hospital':'You are at the hospital':'Emergency closed')}</T>
+ {there&&<T medium size={22}>{demoName(e.hospital!.name)}</T>}
+ <T size={18} color={c.muted}>{t(cancelled?'No ambulance was sent. Going back to Home.':'Nobody is on the way now. Hold Help any time.')}</T>
+ {!cancelled&&!!e.times&&<View><Row icon="clock" label={t('What happened when')} detail={t('Times in this demo')} open={open} onPress={()=>show(!open)}/>
+ {open&&<View style={{gap:6}}>{times.map(([k,label])=>e.times?.[k]?<View key={k} style={st.row}><T style={st.grow}>{t(label)}</T><T medium>{time(e.times[k]!)}</T></View>:null)}<Hint>{t('Report {code}',{code:e.code})}</Hint></View>}</View>}
+ </View></Page>
 }
 const smsWait=10000
 function Unsent({now,sound}:{now:number;sound:ReactNode}){
@@ -257,12 +288,10 @@ export default function EmergencyScreen(){
    const back=BackHandler.addEventListener('hardwareBackPress',()=>{s.finish();return true})
    return ()=>back.remove()
  },[ended,s])
- const cancelled=e?.status==='false_alarm'
- if(ended)return <Page footer={<Button big label={t('Done')} fill={c.ink} onPress={()=>s.finish()}/>}><View style={{flex:1,justifyContent:'center',gap:18}}>
- <Icon name="check" size={72} color={cancelled?c.green:c.ink}/>
- <T bold size={44} accessibilityLiveRegion="polite">{t(cancelled?'Check cancelled':'Emergency closed')}</T>
- <Hint>{e.code}{lang==='en'&&!!e.log.length?' · '+e.log.at(-1)!.text:''}</Hint>
- {!cancelled&&e.times&&<View style={{gap:6}}><Hint>{t('Times in this demo')}</Hint>{times.map(([k,label])=><View key={k} style={st.row}><T style={st.grow}>{t(label)}</T><T medium>{e.times?.[k]?time(e.times[k]):'-'}</T></View>)}</View>}</View></Page>
+ const cancelled=!!e&&ended&&ending(e)==='cancelled'
+ // The Help button is on Home, so do not leave the person on a finished screen.
+ useEffect(()=>{if(!cancelled||!active)return;const id=setTimeout(()=>s.finish(),6000);return ()=>clearTimeout(id)},[cancelled,active,s])
+ if(ended)return <Ended e={e}/>
  const sound=alarm&&<Button label={t('Stop sound')} icon="mute" fill={c.ink} onPress={()=>s.update({muted:true})}/>
  const second=say(lang==='ur'?'en':'ur')
  const total=seconds(p.body.kind)*1000

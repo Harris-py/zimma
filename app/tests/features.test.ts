@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readdirSync,readFileSync} from 'node:fs'
 import {blank,center,createReport,recipient,type Pending} from '../src/domain'
 import {Session,type Saved} from '../src/session'
-import {battery,nextCard,nextQuestion,place,ringing,silent,statusLine,track} from '../src/signals'
+import {ending,gaps,battery,nextCard,nextQuestion,place,ringing,silent,statusLine,track} from '../src/signals'
 import {known,say,ur} from '../src/words'
 import type {Emergency} from '../../shared/types'
 import {fake} from './fake'
@@ -24,12 +24,32 @@ test('F1 seen shows only when a person opened it, and is kept offline',async()=>
 })
 test('F2 the alert goes without answers, then each answer is sent once in order',async()=>{
  const x=await open();assert.equal(sent(x.server,'answers').length,0)
- assert.equal(nextQuestion(x.s.data.pending!,x.s.data.last)?.id,'awake')
+ // They pressed the button themself, so the first question is not "Awake?". A fall still asks it.
+ assert.equal(nextQuestion(x.s.data.pending!,x.s.data.last)?.id,'breathing')
+ assert.equal(nextQuestion(createReport('c','fall',fix()),x.s.data.last)?.id,'awake')
+ assert.equal(nextQuestion(createReport('c','other_person',fix()),x.s.data.last)?.id,'awake')
  await x.s.answer('awake','yes');assert.equal(nextQuestion(x.s.data.pending!,x.s.data.last)?.id,'breathing')
  await x.s.answer('breathing','no');await x.s.poll()
  const got=sent(x.server,'answers');assert.deepEqual(got.map(({at,...b})=>b),[{awake:'yes'},{breathing:'no'}]);assert.ok(got[0].at<=got[1].at)
  assert.equal(x.s.data.pending?.given?.breathing?.state,'sent')
  x.s.update({skipped:true});assert.equal(nextQuestion(x.s.data.pending!,x.s.data.last),undefined);await x.end()
+})
+test('an ending never says "cancelled" when a crew came and found nobody',()=>{
+ const e=(o:object)=>({status:'false_alarm',...o}) as Emergency
+ assert.equal(ending(e({})),'cancelled');assert.equal(ending(e({times:{seen:''}})),'cancelled')
+ assert.equal(ending(e({times:{accepted:'x',arrived:'y'}})),'missed')
+ assert.equal(ending(e({times:{accepted:'x'}})),'closed')
+ assert.equal(ending(e({status:'closed',hospital:{name:'H'},times:{handedOver:'z'}})),'handed')
+ assert.equal(ending(e({status:'closed',hospital:{name:'H'},times:{arrived:'z'}})),'closed')
+})
+test('Home names what would quietly fail, the worst first',()=>{
+ const p={...blank,contacts:[]},on='Location on'
+ assert.deepEqual(gaps({profile:p,location:'Location off'}),['location','family','health'])
+ const contact=[{name:'Ammi',phone:'03001234567'}]
+ // A contact without sharing gets no text, and nothing said so before.
+ assert.deepEqual(gaps({profile:{...p,contacts:contact,share:false},location:on}),['share','health'])
+ assert.deepEqual(gaps({profile:{...p,contacts:contact,share:true,noneKnown:['allergies']},location:on}),[])
+ assert.deepEqual(gaps({profile:{...p,contacts:contact,share:true,blood:'B+'},location:on}),[])
 })
 test('F2 a question control already answered is not asked again',()=>{
  const p=createReport('c','hurt',fix()),e={status:'open',answers:{awake:'yes',breathing:'yes',by:'control',at:''}} as Emergency

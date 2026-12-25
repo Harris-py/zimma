@@ -10,7 +10,7 @@ export function news(p:Pending,e:Emergency):{id:string;say:(lang:Lang)=>string}{
  const card=nextCard(p,e),question=card?undefined:nextQuestion(p,e),unit=e.unit
  const state=(lang:Lang)=>{
   const t=say(lang)
-  if(e.status==='assigned')return [t('An ambulance is coming')+'.',unit&&t('About {n} min',{n:unit.etaMin})+'.',unit&&t('Look for')+': '+unit.label+'.'].filter(Boolean).join(' ')
+  if(e.status==='assigned')return [t('An ambulance is coming')+'.',unit&&(unit.etaMin<1?t('Arriving now'):t('About {n} min',{n:unit.etaMin}))+'.',unit&&t('Look for')+': '+unit.label+'.'].filter(Boolean).join(' ')
   return t(e.status==='on_scene'?'The crew has arrived':e.status==='to_hospital'?'Going to hospital':'Help is asked for')+'.'
  }
  // The team's question comes first. It is the only thing that needs an answer now.

@@ -19,11 +19,13 @@ test('each change is said once, and minutes ticking down are not a change',()=>{
  assert.notEqual(open.id,coming.id);assert.equal(coming.id,later.id)
  assert.equal(coming.say('en'),'An ambulance is coming. About 6 min. Look for: Unit 1 (demo).')
  assert.notEqual(news(p,e({status:'assigned',unit:{...unit,id:'v'}})).id,coming.id)
+ assert.equal(news(p,e({status:'assigned',unit:{...unit,etaMin:0}})).say('en'),'An ambulance is coming. Arriving now. Look for: Unit 1 (demo).')
  assert.match(coming.say('ur'),/[\u0600-\u06ff]/)
 })
 test('a question from the team is said before anything else',()=>{
  const p=createReport('a','hurt'),card={id:'c',card:'inside_building',at:new Date().toISOString()}
- assert.equal(news(p,e()).say('en'),'Help is asked for. Awake?')
+ assert.equal(news(p,e()).say('en'),'Help is asked for. Breathing normally?')
+ assert.equal(news(createReport('a','fall'),e()).say('en'),'Help is asked for. Awake?')
  assert.equal(news(p,e({prompts:[card]})).say('en'),'Are you inside a building?')
 })
 test('old or broken cards stay readable',()=>{

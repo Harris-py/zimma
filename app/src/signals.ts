@@ -1,5 +1,5 @@
 // What the phone shows and says for "seen", condition answers, ring, question cards and the place. No screen code here.
-import type {Card,Emergency,YesNo} from '../../shared/types'
+import type {Card,Emergency,Profile,YesNo} from '../../shared/types'
 import {closed,type Danger,type Pending} from './domain'
 import type {Key} from './words'
 
@@ -11,9 +11,18 @@ export const choices={yes:'Yes',no:'No',unsure:'Not sure'} as const satisfies Re
 
 // Only while help is really asked for: not during the countdown and not after it is closed.
 export const live=(e?:Emergency):e is Emergency=>!!e&&!closed(e)&&e.status!=='checking'
+// Somebody who pressed the button themself is awake, so they are not asked that. "Condition" under More still has it.
 export function nextQuestion(p:Pending,e?:Emergency){
  if(p.skipped)return
- return questions.find(q=>!p.given?.[q.id]&&!e?.answers?.[q.id])
+ const pressed=p.body.kind==='hurt'||p.body.kind==='ill'
+ return questions.find(q=>!(pressed&&q.id==='awake')&&!p.given?.[q.id]&&!e?.answers?.[q.id])
+}
+// What would quietly fail in a real emergency, the worst first. Home shows one at a time.
+export type Gap='location'|'family'|'share'|'health'
+export const gapText={location:'Turn on location, so help can find you',family:'Add someone we can text',share:'Turn on sharing, so help can see your card',health:'Add allergies and blood group'} as const satisfies Record<Gap,Key>
+export function gaps({profile:p,location}:{profile:Profile;location:string}):Gap[]{
+ const health=p.blood!=='unknown'||!!p.allergies.length||!!p.noneKnown?.includes('allergies')
+ return [...(location==='Location off'?['location' as const]:[]),...(!p.contacts.length?['family' as const]:[]),...(!p.share&&(p.contacts.length||health)?['share' as const]:[]),...(!health?['health' as const]:[])]
 }
 // "Is it safe to talk?" comes first, then the newest card.
 export function nextCard(p:Pending,e?:Emergency){
@@ -49,6 +58,12 @@ export type Stage='sent'|'seen'|'ambulance'|'hospital'
 export function track(e?:Emergency):{id:Stage;done:boolean;at?:string}[]{
  const seen=e?.seen?.controlAt??e?.seen?.unitAt??e?.times?.seen
  return [{id:'sent',done:!!e,at:e?.at},{id:'seen',done:!!seen,at:seen},{id:'ambulance',done:!!e?.unit,at:e?.unit&&e.times?.accepted},{id:'hospital',done:!!e?.hospital,at:e?.hospital&&e.times?.hospitalYes}]
+}
+// "false_alarm" is also what the server writes when a crew came and found nobody. That person may still need help.
+export type End='cancelled'|'missed'|'handed'|'closed'
+export function ending(e:Emergency):End{
+ if(e.status==='false_alarm')return e.times?.arrived?'missed':e.times?.accepted?'closed':'cancelled'
+ return e.hospital&&e.times?.handedOver?'handed':'closed'
 }
 export const dangers=[['crash','Road crash','car'],['fire','Fire','fire'],['trapped','Someone trapped','trapped'],['electric','Electric shock','bolt']] as const satisfies [Danger,Key,string][]
 export const times=[['seen','Seen'],['accepted','Ambulance accepted'],['arrived','Ambulance arrived'],['hospitalYes','Hospital said yes'],['handedOver','Handed over']] as const satisfies [keyof NonNullable<Emergency['times']>,Key][]

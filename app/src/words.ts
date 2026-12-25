@@ -23,6 +23,23 @@ export const ur={
  'Try the alarm?':'الارم آزمائیں؟',
  'It rings in 5 seconds. Lock the phone to test it. Tap I’m OK, or help is asked for in the demo.':'5 سیکنڈ میں بجے گا۔ آزمانے کے لیے فون لاک کریں۔ «میں ٹھیک ہوں» دبائیں، ورنہ ڈیمو میں مدد مانگی جائے گی۔',
  'Start':'شروع کریں',
+ 'Not connected':'رابطہ نہیں ہوا','Check the contact':'نمبر دیکھ لیں','Check the hospital':'ہسپتال کا نمبر دیکھ لیں','Too many entries':'بہت زیادہ اندراج',
+ // Health and hospital in the first setup, and the end of an emergency
+ 'Your health':'آپ کی صحت','If you cannot speak, this tells the crew what they must know.':'آپ بول نہ سکیں تو عملے کو ضروری بات یہاں سے پتہ چلے گی۔',
+ 'Skip your health details?':'صحت کی تفصیل چھوڑ دیں؟','The crew will not know your allergies, illnesses or blood group.':'عملے کو آپ کی الرجی، بیماری اور بلڈ گروپ کا پتہ نہیں چلے گا۔','Fill it in':'لکھیں',
+ 'Next':'آگے','I have no usual hospital':'میرا کوئی خاص ہسپتال نہیں','Where do your doctors know you? The crew sees this, but may choose a closer one.':'کس ہسپتال کے ڈاکٹر آپ کو جانتے ہیں؟ عملہ یہ دیکھتا ہے، مگر قریب کا ہسپتال بھی چن سکتا ہے۔','Choose another':'دوسرا چنیں',
+ 'Hospital is expecting you':'ہسپتال آپ کا انتظار کر رہا ہے','Tell my family':'گھر والوں کو بتائیں','I am going to {place}.':'مجھے {place} لے جا رہے ہیں۔','I was taken to {place}.':'مجھے {place} پہنچا دیا گیا ہے۔','My emergency is closed.':'میری ایمرجنسی ختم ہو گئی ہے۔','The ambulance crew is with me.':'ایمبولینس کا عملہ میرے پاس ہے۔',
+ 'You are at the hospital':'آپ ہسپتال میں ہیں','They are at the hospital':'وہ ہسپتال میں ہیں','The crew found nobody':'عملے کو وہاں کوئی نہیں ملا','No ambulance was sent. Going back to Home.':'ایمبولینس نہیں بھیجی گئی۔ واپس جا رہے ہیں۔','Nobody is on the way now. Hold Help any time.':'اب کوئی راستے میں نہیں۔ ضرورت ہو تو مدد کا بٹن دبائے رکھیں۔',
+ 'What happened when':'کب کیا ہوا','Help is still needed':'ابھی بھی مدد چاہیے',
+ // First setup and the reminder on Home
+ 'Show the crew what happened':'عملے کو دکھائیں کیا ہوا','After you ask for help, Zimma takes a back photo, a front photo and a ten second recording. You can skip them each time.':'مدد مانگنے کے بعد ذمہ پیچھے کی تصویر، سامنے کی تصویر اور دس سیکنڈ کی آواز لیتا ہے۔ آپ ہر بار چھوڑ سکتے ہیں۔',
+ 'Who should we tell?':'کس کو بتائیں؟','If you need help, Zimma can text this person where you are.':'آپ کو مدد چاہیے ہو تو ذمہ انہیں میسج کر کے بتا سکتا ہے کہ آپ کہاں ہیں۔',
+ 'Your name':'آپ کا نام','Their name':'ان کا نام','Their phone':'ان کا فون نمبر','Save and share':'محفوظ کریں اور بھیجنے دیں',
+ 'Your card is shared during an emergency with control, your crew and your hospital. You can turn this off on the card.':'ایمرجنسی میں آپ کا کارڈ کنٹرول روم، ایمبولینس اور ہسپتال کو دکھایا جاتا ہے۔ کارڈ پر جا کر اسے بند کر سکتے ہیں۔',
+ 'Watch for falls and crashes':'گرنے اور ٹکر پر نظر','If you fall hard, your phone asks “Are you OK?” If you do not answer, it asks for help.':'آپ زور سے گریں تو فون پوچھتا ہے «آپ ٹھیک ہیں؟» جواب نہ ملے تو مدد مانگ لیتا ہے۔',
+ 'Turn protection on':'حفاظت آن کریں','Not now':'ابھی نہیں',
+ 'Turn on location, so help can find you':'لوکیشن آن کریں تاکہ مدد آپ تک پہنچے','Add someone we can text':'کسی کا نمبر ڈالیں جسے ہم میسج کریں','Turn on sharing, so help can see your card':'شیئرنگ آن کریں تاکہ عملہ آپ کا کارڈ دیکھ سکے','Add allergies and blood group':'الرجی اور بلڈ گروپ لکھیں','{n} things left to set up':'{n} چیزیں باقی ہیں',
+ 'More details':'مزید تفصیل','A note, or how to reach you':'کوئی بات، یا آپ سے رابطہ کیسے ہو','Test and live readings':'ٹیسٹ اور فون کی ریڈنگ',
  // Home and countdown
  'No gyroscope.':'فون کا گھماؤ نہیں ناپ سکتے۔',
  'Help':'مدد','Hold for 1 second':'ایک سیکنڈ دبائیں','Help. Hold for one second, or tap to confirm.':'مدد۔ ایک سیکنڈ دبائے رکھیں، یا ایک بار دبا کر تصدیق کریں۔',
@@ -40,7 +57,7 @@ export const ur={
  'Sending your answer':'آپ کا جواب بھیج رہے ہیں','Asking for help':'مدد مانگ رہے ہیں','Not sent yet':'ابھی نہیں بھیجا گیا','Your answer is not sent yet':'آپ کا جواب ابھی نہیں گیا',
  'About {n} min · {km} km':'تقریباً {n} منٹ · {km} کلومیٹر','Report {code}':'رپورٹ {code}',
  'Control room saw this':'کنٹرول روم نے دیکھ لیا ہے','Ambulance crew saw this':'ایمبولینس والوں نے دیکھ لیا ہے',
- 'Sent':'بھیج دیا','Seen':'دیکھ لیا','Hospital':'ہسپتال','done':'ہو گیا','waiting':'انتظار',
+ 'Sent':'بھیج دیا','Seen':'دیکھ لیا','Hospital':'ہسپتال','done':'ہو گیا','not taken':'نہیں لی گئی','waiting':'انتظار',
  'Stop sound':'آواز بند کریں','Call 1122':'1122 کو کال','More':'مزید','Back':'واپس',"I'm safe":'میں محفوظ ہوں','The person is safe':'وہ محفوظ ہیں',
  'This asks control to call. It does not stop help.':'کنٹرول روم آپ کو کال کرے گا۔ مدد نہیں رکے گی۔',
  'Reported safe. Control must call to confirm and close the report.':'بتا دیا کہ سب ٹھیک ہے۔ کنٹرول روم کال کر کے رپورٹ بند کرے گا۔',
@@ -147,7 +164,7 @@ export const ur={
  'Text reading works only in the installed app. Look at the photo and type below.':'خود پڑھنا صرف انسٹال کی ہوئی ایپ میں چلتا ہے۔ تصویر دیکھ کر نیچے لکھیں۔','Nothing clear was found. Look at the photo and type below.':'کچھ صاف نہیں ملا۔ تصویر دیکھ کر نیچے لکھیں۔','We can miss things. Read the photo yourself too.':'ہم سے کچھ رہ سکتا ہے۔ تصویر خود بھی پڑھیں۔',
  'Name on the report: {name}. Is it the right person?':'رپورٹ پر نام: {name}۔ کیا یہ وہی ہیں؟','Date on the report: {date}. Is it still correct?':'رپورٹ کی تاریخ: {date}۔ کیا یہ اب بھی ٹھیک ہے؟','Is this correct?':'کیا یہ ٹھیک ہے؟','Edit':'بدلیں','The report says: {line}':'رپورٹ پر لکھا ہے: {line}','Pick the blood group yourself':'بلڈ گروپ خود چنیں',
  // Round 3 in an emergency
- 'Look for':'یہ ایمبولینس دیکھیں','A different ambulance is coming now.':'اب دوسری ایمبولینس آ رہی ہے۔','About {n} min':'تقریباً {n} منٹ','Danger here?':'یہاں کوئی خطرہ؟','Road crash':'گاڑی کی ٹکر','Fire':'آگ','Someone trapped':'کوئی پھنسا ہے','Electric shock':'کرنٹ',
+ 'Arriving now':'بس پہنچ رہی ہے','Look for':'یہ ایمبولینس دیکھیں','A different ambulance is coming now.':'اب دوسری ایمبولینس آ رہی ہے۔','About {n} min':'تقریباً {n} منٹ','Danger here?':'یہاں کوئی خطرہ؟','Road crash':'گاڑی کی ٹکر','Fire':'آگ','Someone trapped':'کوئی پھنسا ہے','Electric shock':'کرنٹ',
  'Ambulance accepted':'ایمبولینس نے ہاں کی','Ambulance arrived':'ایمبولینس پہنچی','Hospital said yes':'ہسپتال نے ہاں کی','Handed over':'ہسپتال پہنچا دیا','Times in this demo':'اس ڈیمو کے وقت',
  // No internet: one step at a time, and phones nearby
  'Your request arrived':'آپ کی درخواست پہنچ گئی','Your phone still has no internet, so you cannot see the ambulance here yet.':'آپ کے فون پر ابھی انٹرنیٹ نہیں، اس لیے یہاں ایمبولینس نظر نہیں آ رہی۔',

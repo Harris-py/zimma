@@ -5,7 +5,7 @@ import {useApp} from '../src/runtime'
 import {statusLine} from '../src/signals'
 import {guard} from '../src/guard'
 import {allowNear} from '../src/device'
-import {Button,Page,T,c,st,Hint,Toggle,Pick,onBlack} from '../src/ui'
+import {Button,Page,T,c,st,Hint,Toggle,Pick,Row,onBlack} from '../src/ui'
 const hears={yes:'During the question the phone listens for “help”. The sound stays on this phone and is not saved.',
  no:'This phone cannot listen by itself. Use the buttons during the question.',
  add:'This phone can listen for “help” after you add its free speech language. If Urdu is not offered, Hindi also hears “madad”. Until then, use the buttons.',
@@ -45,11 +45,16 @@ function Near(){
 }
 export default function Sensors(){
  const {s,t,graph,motion,armed,watch,arm,mode,choose,location}=useApp()
+ const [tools,show]=useState(mode==='drop')
  const last=graph.at(-1),status=statusLine({base:s.data.base,loading:s.loading,online:s.online,networkOn:s.state?.networkOn,watch,location})
  const line=(label:string,value:string)=><View style={st.row}><T color={c.muted} style={st.grow}>{label}</T><T medium>{value}</T></View>
  return <Page title={t('Protection')}>
  <T medium color={status.attention?c.amber:c.muted}>{status.parts.map(k=>t(k)).join(' ')}</T>
  <Toggle label={t('Fall and crash watch')} value={armed} change={arm}/>
+ <Closed on={armed}/>
+ <Near/>
+ <View><Row icon="clock" label={t('Test and live readings')} detail={mode==='drop'?t('Drop test'):undefined} open={tools} onPress={()=>show(!tools)}/>
+ {tools&&<View style={{gap:16,paddingTop:8}}>
  <Pick options={[['vehicle',t('Vehicle')],['drop',t('Drop test')]] as const} value={mode} change={choose}/>
  <Hint>{t(mode==='drop'?'TEST · Below 0.4 g for 100 ms, then above 2.5 g within 0.5 s. You have 10 seconds to answer.':'Above 25 km/h, then a hit above 4 g, then below 5 km/h within 10 seconds. You have 30 seconds to answer.')}</Hint>
  {armed&&graph.length?<View style={{direction:'ltr'}}><Svg width="100%" height={150} viewBox="0 0 300 160" preserveAspectRatio="none">
@@ -59,7 +64,6 @@ export default function Sensors(){
  <View style={{gap:8}}>
  {line(t('Motion'),(last?.g.toFixed(2)??'…')+' g')}{line(t('Spin'),(last?.spin.toFixed(2)??'…')+' rad/s')}{line(t('Last free fall'),(motion.lastFall??0).toFixed(0)+' ms')}{line(t('Peak'),(motion.peak?.toFixed(2)??'0')+' g')}{line(t('Speed'),last?.speed===undefined?'…':last.speed.toFixed(1)+' km/h')}
  </View>
- <Closed on={armed}/>
- <Near/>
+ </View>}</View>
  </Page>
 }

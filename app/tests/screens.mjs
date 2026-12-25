@@ -186,6 +186,16 @@ async function run(lang) {
       }
       if (mode === 'closed') {
         e.status = 'closed'
+        delete e.unit
+      }
+      if (mode === 'riding' || mode === 'handed') {
+        e.status = mode === 'riding' ? 'to_hospital' : 'closed'
+        e.hospital = { id: 'h', name: 'Lahore General Hospital (demo)', confirmedBy: 'Demo desk' }
+        e.times = { ...e.times, arrived: at, hospitalYes: at, ...(mode === 'handed' ? { handedOver: at } : {}) }
+      }
+      if (mode === 'cancelled' || mode === 'missed') {
+        e.status = 'false_alarm'
+        e.times = mode === 'missed' ? { seen: at, accepted: at, arrived: at } : {}
       }
       if (mode === 'quiet') pending.silent = true
       if (mode === 'ring') e.ring = { until: new Date(start + 50000).toISOString() }
@@ -205,11 +215,15 @@ async function run(lang) {
     'live',
     'ring',
     'quiet',
+    'riding',
+    'handed',
     'closed',
+    'missed',
+    'cancelled',
     'welcome',
     'find',
   ]) {
-    if (['find', 'closed'].includes(mode)) await go()
+    if (['find', 'riding', 'handed', 'closed', 'missed', 'cancelled'].includes(mode)) await go()
     await change(mode)
     if (mode === 'quiet')
       await p
@@ -252,6 +266,14 @@ async function run(lang) {
         .waitFor()
       assert.ok(await p.evaluate(() => s.data.pending.silent))
     }
+    if (mode === 'handed') {
+      await click('What happened when', 'کب کیا ہوا')
+      await shot('times')
+      await click('Help is still needed', 'ابھی بھی مدد چاہیے')
+      await shot('again')
+      await p.locator('#popup button').last().click()
+      await p.waitForFunction(() => s.data.pending && !s.data.last && s.data.pending.body.kind === 'hurt')
+    }
     if (mode === 'find') {
       await click('Find them', 'انہیں ڈھونڈیں')
       await shot('plant', 1040)
@@ -259,10 +281,27 @@ async function run(lang) {
     }
     if (mode === 'welcome') {
       await click('English', 'اردو')
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 3; i++) {
         await shot('allow' + i)
         await click('Skip', 'چھوڑ دیں')
       }
+      await shot('sethealth')
+      // Skipping health says what it costs, and "Fill it in" stays on the page.
+      await click('Skip', 'چھوڑ دیں')
+      await shot('skiphealth')
+      await p.locator('#popup button').first().click()
+      await click('Save and share', 'محفوظ کریں اور بھیجنے دیں')
+      await p.waitForFunction(() => s.data.profile.share)
+      await shot('sethospital')
+      await p.locator('input:visible').last().fill('Lahore General')
+      await click('Next', 'آگے')
+      await p.waitForFunction(() => s.data.profile.myHospital?.name === 'Lahore General')
+      await shot('setfamily')
+      await click('Skip', 'چھوڑ دیں')
+      await shot('watch')
+      await click('Turn protection on', 'حفاظت آن کریں')
+      await p.waitForFunction(() => s.data.welcomed && s.data.protect)
+      await shot('ready')
     }
   }
 }

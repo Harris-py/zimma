@@ -30,7 +30,8 @@ export function Photo({kind,auto,quiet,tall,finish}:{kind:Kind;auto:boolean;quie
  async function take(){
   if(busy.current||AppState.currentState!=='active')return
   busy.current=true
-  limit.current=setTimeout(()=>{if(alive.current)done.current()},12000)
+  // The picture is already being taken, so give a slow phone time to save it.
+  limit.current=setTimeout(()=>{if(alive.current)done.current()},20000)
   try{
    const photo=await ref.current?.takePictureAsync({quality:.58,shutterSound:!quiet})
    if(alive.current)done.current(photo?.uri)
@@ -103,10 +104,11 @@ function Voice10({uri,note,quiet}:{uri:string;note:string;quiet:boolean}){
  <View style={[st.row,{gap:3,flex:1}]}>{[14,26,38,22,44,30,18,34,24,12].map((h,i)=><View key={i} style={{flex:1,height:h,borderRadius:3,backgroundColor:i/10<part?c.ink:'#55525a'}}/>)}</View>
  </Pressable><T size={13} center color={c.muted}>{note}</T></View>
 }
-// Stays mounted while help is on its way, so uploads never stop. `full` also shows the buttons and files.
-export default function Evidence({id,other,full,paused,quiet}:{id:string;other:boolean;full:boolean;paused:boolean;quiet:boolean}){
+// Stays mounted while help is on its way, so uploads never stop. `full` also shows the files, and the buttons until
+// something is sent. `again` keeps the buttons, for one more photo.
+export default function Evidence({id,other,full,again,paused,quiet}:{id:string;other:boolean;full:boolean;again:boolean;paused:boolean;quiet:boolean}){
  const {s,active,t}=useApp()
- const [jobs,queue]=useState<Kind[]>([])
+ const [jobs,queue]=useState<Kind[]>([]),[plan,setPlan]=useState<Kind[]>([]),[missed,miss]=useState<Kind[]>([])
  const [wait,setWait]=useState(0),[auto,setAuto]=useState(false)
  const [files,setFiles]=useState<Transfer[]>(()=>(s.data.pending?.uploads??[]).filter(present).map(u=>({...u,uri:uriOf(u),progress:0})))
  const [problem,show]=useState(''),[large,enlarge]=useState<string>()
@@ -133,7 +135,7 @@ export default function Evidence({id,other,full,paused,quiet}:{id:string;other:b
    if(s.data.access?.[3]&&(await getRecordingPermissionsAsync()).granted)permitted.push('voice')
    if(dead||AppState.currentState!=='active')return
    s.update({offered:true})
-   if(permitted.length){queue(permitted);setWait(5);setAuto(true)}
+   if(permitted.length){queue(permitted);setPlan(permitted);setWait(5);setAuto(true)}
   }
   prepare().catch(()=>show(t('Check camera and microphone access.')))
   return ()=>{dead=true}
@@ -188,7 +190,7 @@ export default function Evidence({id,other,full,paused,quiet}:{id:string;other:b
  function finish(uri?:string){
   if(!alive.current||AppState.currentState!=='active'){if(uri)discard(uri);return}
   if(uri)send(uri,jobs[0])
-  else show(t('{name} unavailable. Try again.',{name:t(names[jobs[0]])}))
+  else{miss(xs=>[...xs,jobs[0]]);show(t('{name} unavailable. Try again.',{name:t(names[jobs[0]])}))}
   queue(jobs.slice(1))
  }
  async function manual(kind:Kind){
@@ -204,15 +206,16 @@ export default function Evidence({id,other,full,paused,quiet}:{id:string;other:b
  const tiles=[...older.map(m=>({key:m.id,kind:m.kind,uri:link(m.id),note:t('Received'),progress:undefined,fresh:false})),
   ...files.map(f=>({key:f.clientId,kind:f.kind,uri:f.media?link(f.media):f.uri,note:f.error?t(f.error):f.media?t('Received'):f.progress+'%',progress:f.media?undefined:f.progress,fresh:!!f.fresh}))]
  const failed=files.filter(f=>f.error)
- const action=(kind:Kind,icon:IconName)=><Pressable key={kind} accessibilityRole="button" accessibilityLabel={t(kind==='voice'?'Record 10 s':names[kind])} onPress={()=>manual(kind)} style={({pressed})=>({flex:1,minWidth:96,minHeight:96,borderRadius:20,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',gap:8,padding:8,opacity:pressed?.6:1})}>
+ const action=(kind:Kind,icon:IconName)=><Pressable key={kind} accessibilityRole="button" accessibilityLabel={t(kind==='voice'?'Record 10 s':names[kind])} onPress={()=>manual(kind)} style={({pressed})=>({flex:1,minWidth:96,minHeight:84,borderRadius:20,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',gap:8,padding:8,opacity:pressed?.6:1})}>
   <Icon name={icon} size={28}/><T medium center size={14}>{t(kind==='voice'?'Record 10 s':names[kind])}</T></Pressable>
  if(!full&&!job)return null
  return <View style={{gap:12}}>
  {active&&job?<View style={{gap:10,borderRadius:22,backgroundColor:c.soft,padding:14}}>
- <View style={st.row}><View style={st.grow}>{wait>0?<><T medium>{t('Sharing in {n} s',{n:wait})}</T><Hint>{jobs.map(k=>t(names[k])).join(' · ')}</Hint></>:job==='voice'?<Voice finish={finish}/>:<T medium>{t(names[job])}</T>}</View>
+ <View style={st.row}><View style={st.grow}>{wait>0?<T medium>{t('Sharing in {n} s',{n:wait})}</T>:job==='voice'?<Voice finish={finish}/>:<T medium>{t(names[job])}</T>}</View>
  <Button label={t('Skip')} fill={c.raise} onPress={()=>{queue([]);setWait(0)}}/></View>
+ {auto&&plan.length>1&&<View style={[st.row,{gap:14,flexWrap:'wrap'}]}>{plan.map(k=>{const failed=missed.includes(k),done=!failed&&!jobs.includes(k),now=!wait&&k===job,tone=failed?c.amber:done?c.green:now?c.ink:c.muted;return <View key={k} accessible accessibilityLabel={t(names[k])+', '+t(failed?'not taken':done?'done':'waiting')} style={[st.row,{gap:6}]}><Icon name={failed?'close':done?'check':k==='voice'?'mic':k==='photo_front'?'face':'camera'} size={18} color={tone}/><T size={15} medium={now} color={tone}>{t(names[k])}</T></View>})}</View>}
  {!wait&&job!=='voice'&&<Photo key={job} kind={job} auto={auto} quiet={quiet} finish={finish}/>}
- </View>:<View style={[st.row,{flexWrap:'wrap'}]}>{other?action('photo','camera'):<>{action('photo_back','camera')}{action('photo_front','face')}</>}{action('voice','mic')}</View>}
+ </View>:(again||other||!tiles.length||missed.length>0)&&<View style={{gap:8}}>{!other&&<T medium>{t('Show the crew what happened')}</T>}<View style={[st.row,{flexWrap:'wrap'}]}>{other?action('photo','camera'):<>{action('photo_back','camera')}{action('photo_front','face')}</>}{action('voice','mic')}</View></View>}
  {full&&<>
  {!!problem&&<Hint color={c.amber}>{problem}</Hint>}
  {!!tiles.length&&<View style={[st.row,{flexWrap:'wrap',alignItems:'flex-start'}]}>{tiles.map(({key,...x})=>x.kind==='voice'?<Voice10 key={key} uri={x.uri} note={x.note} quiet={quiet}/>:<Tile key={key} {...x} open={()=>enlarge(x.uri)}/>)}</View>}

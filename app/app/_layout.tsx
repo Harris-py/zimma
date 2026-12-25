@@ -15,7 +15,6 @@ import {clearNotes} from '../src/device'
 import {clearUploads} from '../src/uploads'
 import Welcome from '../src/Welcome'
 import {say,ur} from '../src/words'
-import Card from '../src/Card'
 import EmergencyScreen from '../src/Emergency'
 
 async function load(){
@@ -60,10 +59,10 @@ function useInvite(s:Session){
   function ask(link?:string|null){
    const base=invited(link),t=say(s.data.lang)
    if(!base||base===s.data.base)return
-   // Never move a phone to another server while its emergency is open.
-   if(s.data.pending){Alert.alert(t('Finish the open emergency first.'));return}
+   // Never move a phone to another server while its emergency is open. If the old address is dead (new Wi-Fi), let the person choose.
+   if(s.data.pending&&s.online){Alert.alert(t('Finish the open emergency first.'));return}
    Alert.alert(t('Connect to this Zimma server?'),base+'\n\n'+t('Use a trusted server. It receives your reports and saved card.'),[{text:t('Cancel'),style:'cancel'},{text:t('Connect'),onPress:()=>{
-    testServer(base).then(()=>{if(s.data.pending)return;s.configure(base);Alert.alert(t('Connected to the server.'))}).catch(()=>Alert.alert(t('Cannot reach this server. Use the same Wi-Fi, then scan again.')))
+    testServer(base).then(()=>{if(s.data.pending&&s.online)return;s.configure(base);Alert.alert(t('Connected to the server.'))}).catch(()=>Alert.alert(t('Not connected'),t('Cannot reach this server. Use the same Wi-Fi, then scan again.')))
    }}])
   }
   Linking.getInitialURL().then(ask).catch(()=>{})
@@ -73,7 +72,6 @@ function useInvite(s:Session){
 }
 function Root({s,erase}:{s:Session;erase:()=>Promise<void>}){
  const runtime=useRuntime(s,erase)
- const [card,show]=useState(false)
  useEffect(()=>{s.stopped=false;s.flush();return ()=>s.stop()},[s])
  useInvite(s)
  const pending=!!s.data.pending,started=useRef(false)
@@ -91,7 +89,7 @@ function Root({s,erase}:{s:Session;erase:()=>Promise<void>}){
   return ()=>back.remove()
  },[pending])
  const cover=pending?<EmergencyScreen/>:s.data.welcomed?null:
- card?<Card done={()=>s.save({welcomed:true})}/>:<Welcome finish={()=>show(true)}/>
+ <Welcome finish={()=>s.save({welcomed:true})}/>
  const dir=runtime.lang==='ur'?'rtl':'ltr'
  // The router stays mounted underneath so it never loses its place.
  return <Context.Provider value={runtime}>

@@ -1,11 +1,12 @@
 import {useRef,useEffect,useState} from 'react'
-import {Alert,Animated,Easing,Pressable,Switch,View,useWindowDimensions} from 'react-native'
+import {Alert,Animated,Easing,Linking,Pressable,Switch,View,useWindowDimensions} from 'react-native'
 import {router} from 'expo-router'
 import {randomUUID} from 'expo-crypto'
 import {useApp} from '../src/runtime'
-import {Page,T,Icon,c,Button,Hint,st,useStill,type IconName} from '../src/ui'
+import {Page,T,Icon,c,Button,Hint,Row,st,useStill,type IconName} from '../src/ui'
 import {createReport} from '../src/domain'
-import {statusLine} from '../src/signals'
+import {permissions} from '../src/device'
+import {gaps,gapText,statusLine,type Gap} from '../src/signals'
 import {say,type Key} from '../src/words'
 
 function Hold({send}:{send:()=>void}){
@@ -32,9 +33,13 @@ function Hold({send}:{send:()=>void}){
 export default function Home(){
  const app=useApp(),{s,t,fix,watch,location,armed,arm,mode}=app,{fontScale,height}=useWindowDimensions()
  const send=(kind:'hurt'|'ill')=>s.start(createReport(randomUUID(),kind,fix))
+ // One tap must never send an ambulance by accident.
+ const ill=()=>Alert.alert(t('Send help now?'),t("I'm ill"),[{text:t('Cancel'),style:'cancel'},{text:t('Send help'),onPress:()=>send('ill')}])
+ const missing=gaps({profile:s.data.profile,location}),gap=missing[0]
+ const mend=(g:Gap)=>{if(g==='location')permissions[0].ask().then(r=>{s.allow(0,r.granted);if(!r.granted)return Linking.openSettings()}).then(()=>app.recheck()).catch(()=>{});else router.push(g==='share'?'/medical':{pathname:'/medical',params:{part:g}})}
  const status=statusLine({base:s.data.base,loading:s.loading,online:s.online,networkOn:s.state?.networkOn,watch,location})
  const tall=fontScale>1.35
- const choice=(label:Key,icon:IconName,onPress:()=>void,now:boolean)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={t(label)} accessibilityHint={now?t('Asks for help at once'):undefined} onPress={onPress}
+ const choice=(label:Key,icon:IconName,onPress:()=>void)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress}
   style={({pressed})=>({flex:tall?undefined:1,flexDirection:tall?'row':'column',minHeight:tall?72:height<640?96:108,borderRadius:24,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',gap:tall?14:height<640?4:8,padding:height<640?5:8,opacity:pressed?.6:1})}>
   <Icon name={icon} size={28}/><T medium center size={height<640?15:16} style={{flexShrink:1}}>{t(label)}</T></Pressable>
  return <Page footer={<View style={st.row}>
@@ -48,7 +53,8 @@ export default function Home(){
  <View style={{width:12,height:12,borderRadius:6,backgroundColor:status.attention?c.amber:status.on?c.green:c.edge}}/>
  <View style={st.grow}><T bold size={18}>{t(status.parts[0])}</T><Hint color={status.attention?c.amber:c.muted}>{[...(armed&&mode==='drop'?[t('Drop test')+'.']:[]),...status.parts.slice(1).map(k=>t(k))].join(' ')}</Hint></View>
  <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Switch focusable={false} trackColor={{true:c.red,false:'#55525a'}} thumbColor="white" ios_backgroundColor="#55525a" value={armed}/></View></Pressable></View>
+ {!!gap&&<View style={{backgroundColor:c.soft,borderRadius:24,paddingHorizontal:16}}><Row icon="plus" color={c.amber} label={t(gapText[gap])} detail={missing.length>1?t('{n} things left to set up',{n:missing.length}):undefined} onPress={()=>mend(gap)}/></View>}
  <View style={{flexDirection:tall?'column':'row',gap:10}}>
- {choice("I'm hurt",'hurt',()=>send('hurt'),true)}{choice("I'm ill",'ill',()=>send('ill'),true)}{choice('Help someone else','other',()=>router.push('/other'),false)}
+ {choice("I'm ill",'ill',ill)}{choice('Help someone else','other',()=>router.push('/other'))}
  </View></Page>
 }
