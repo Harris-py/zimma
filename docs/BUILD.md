@@ -1,6 +1,6 @@
 # How we build Zimma for Android and iPhone
 
-**One app for both phones, using Expo (React Native).** The dashboard is a web page, and both use one Supabase database.
+**One app for both phones, using Expo (React Native).** The dashboard is a web page, and both use the same Zimma server.
 
 ## What works on each phone
 
@@ -15,6 +15,8 @@
 | Message to family | Opens a ready SMS. The person taps Send | Same | `expo-sms` |
 | Call 1122 | Opens the dialler | Opens a call prompt | `tel:` link |
 | Fill the card from a photo | Printed English only | Later | ML Kit, in the Android build |
+| A phone nearby carries the alert with no internet | Installed app, Android 10+ | No | Bluetooth Low Energy, in `app/modules/zimma-guard` |
+| Steps to get back online | Installed app opens the right setting | Text only | Android settings panels |
 | Detection with the phone locked | Installed app | Later | Our own Android service (`app/modules/zimma-guard`). Apple's approval for iPhone |
 
 ## How to install it on the demo phones

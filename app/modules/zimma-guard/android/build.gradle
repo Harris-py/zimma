@@ -11,4 +11,5 @@ dependencies {
   // The reader is inside the app, so a report photo is read without internet. Printed Latin letters only.
   implementation 'com.google.mlkit:text-recognition:16.0.1'
   testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.json:json:20240303'
 }

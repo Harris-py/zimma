@@ -64,6 +64,7 @@ Some of the pieces already exist. Punjab's [Public Safety app](https://play.goog
 | Help for people with disabilities | **Built:** "How to help me" on the medical card, spoken updates and vibration. No disabled person has tried it yet |
 | Short hospital summary | **Working**, made only from facts a person confirmed |
 | Voice notes to text (person and crew) | **Working** on a laptop, tested only with a computer voice. [How it works](docs/VOICE.md) |
+| Phones nearby carry an alert when there is no internet (Android) | **Working** between a virtual phone and a pretend one over a simulated Bluetooth radio. Not yet tried between two real phones |
 | SMS | Built, not yet tested with a real SIM |
 
 **For the full picture, read [Where Zimma is now](docs/STATUS.md).**
@@ -81,18 +82,20 @@ All patients, ambulances and hospital figures in the demo are invented. Hospital
 
 ## How AI is used
 
-- **On the phone, without internet:** simple rules use the motion sensors to decide when to ask, "Are you OK?"
+- **On the phone, without internet:** a 64 KB model tells a fall from daily movement, and simple rules catch a dropped phone or a crash. They only decide when to ask, "Are you OK?"
 - **On our own computer:** an Urdu voice note becomes text, and danger words are shown as questions. Nothing changes until a person confirms. Voice notes aren't sent to an AI company.
-- **Built, not yet tested on a phone:** reading a printed medical report to fill in a medical card. The person confirms every detail.
+- **On the phone, without internet:** reading a printed medical report to fill in a medical card. The person confirms every detail.
 - **Never:** AI doesn't decide who gets help, how badly someone is hurt or which hospital they go to.
+
+Every test, number and limit, and the places where we chose not to use AI: [`docs/AI.md`](docs/AI.md).
 
 Claude, GPT and Gemini also helped us with research, planning and code. The team is responsible for checking the work.
 
 ## Limits
 
-- It can't send an alert if the phone is destroyed or has no signal.
-- Some crashes will be missed, and some alarms will be false. We haven't measured how many yet.
-- In the first version, fall and crash detection works only while the app is open.
+- It can't send an alert if the phone is destroyed. With no signal, it needs another Zimma phone nearby (Android), or it waits.
+- Some crashes will be missed, and some alarms will be false. We tested only acted falls from public recordings, not real ones.
+- On iPhone, fall and crash checks work only while the app is open.
 - It can't create ambulances or beds that don't exist.
 
 ## Run the demo
@@ -104,7 +107,7 @@ git clone https://github.com/Harris-py/zimma.git
 cd zimma
 npm install
 for d in server dashboard partner-demo app; do (cd $d && npm install); done
-node demo.mjs            # add --lan so phones on the same Wi-Fi can join
+node demo.mjs            # other devices: scan the code on "Add a phone"
 ```
 
 Open http://localhost:5173 and sign in as `control`, `amb1` or `hosp1` with the PIN `demo`. The phone app's steps are in [`app/NOTES.md`](app/NOTES.md).
@@ -130,6 +133,7 @@ node test/break.mjs      # things going wrong
 | [`shared/`](shared/) | The agreed messages between all parts |
 | [`data/open/`](data/open/) | Open map data and published counts, each with its source and licence |
 | [`docs/STATUS.md`](docs/STATUS.md) | Main features, what works and what doesn't yet |
+| [`docs/AI.md`](docs/AI.md) | Where AI is used, what we measured, and where we chose not to use it |
 | [`docs/VOICE.md`](docs/VOICE.md) | Voice notes to text: how to start it, and its limits |
 | [`docs/CONNECTORS.md`](docs/CONNECTORS.md) | How other apps could connect |
 

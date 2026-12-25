@@ -31,8 +31,10 @@ const split=(text:string)=>text.normalize('NFC').toLowerCase().replace(/[\u064b-
  // A question stays marked: "awake?" is not an answer.
  .replace(/[؟?]/g,' ؟.').split(/[۔.،,!;؛\n]+|\s(?:اور|لیکن|مگر|and|but)\s|(?<=\s(?:ہے|ہیں))\s(?!؟)/).map(s=>s.trim()).filter(Boolean)
 const quote=(s:string)=>s.replace(/ ؟$/,'').slice(0,160)
+// The model sometimes adds a letter to "blood". "Blood … stopped" must never suggest that it still bleeds.
+const halted=/(خون|خن|کھن|بلی[ڈد]نگ)\S*( \S+){0,2} (رک|بند ہو) ?(گیا|گئی|گئے|چکا|چکی)/
 function bad(said:string){
- const over=ended.test(said)&&!again.test(said)
+ const over=(ended.test(said)||halted.test(said))&&!again.test(said)
  return [...turned,...no.test(said)?[]:plain.filter(([k])=>k!=='bleeding'||!over)].filter(([,re])=>re.test(said)).map(([k])=>k)
 }
 export function signs(text:string):Sign[]{

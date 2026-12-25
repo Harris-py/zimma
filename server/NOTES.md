@@ -27,6 +27,7 @@ With Demo Dispatch, give both programs the same two values:
 | `SMS_WEBHOOK_KEY`, `SMS_NUMBER` | checks incoming SMS; number shown to phones |
 | `PARTNER_DEMO_KEY`, `PARTNER_DEMO_SECRET` | makes the "Demo Dispatch" connection. Ignored in production |
 | `ROUTES` | `off`: never ask router.project-osrm.org, every route is a straight line. Set it for tests and offline demos |
+| `RELAY_KEY` | optional private key that opens sealed alerts. Missing: one is made once and kept in the database |
 | `PUBLIC_URL` | start of the location link in a text message. Default: the address control uses |
 | `ZIMMA_KEYS` | old way to list partner keys. Each may only report emergencies. Prefer the Connections screen |
 
@@ -44,6 +45,11 @@ With Demo Dispatch, give both programs the same two values:
   `PUT .../services/:need` `{take,keep?,until?,at}`, `PUT .../beds` `{bed,total,occupied,reserve,down?,at}`, `POST .../ready/:zimmaId` `{ready,at}`.
   Events `request.opened`, `request.updated` carry no clinical note. Scope `signals`: `signal.wanted`, `signal.cleared`, `signal.done`.
 - Changes are kept 7 days, delivered ones 1 day. A partner away longer than that misses changes.
+
+## An alert carried by another phone
+`src/relay.ts`, `db/relay.sql`. A fresh P-256 key per alert, HKDF-SHA256, then AES-256-GCM. Sealed bytes: version `1`, the sender's one-time public key (65),
+nonce (12), text and tag. The receipt is sealed for the first phone with the same shared secret. The key is private data: it is never logged or sent.
+A carried alert goes through the same function as a normal one, and its history says "Brought by another phone nearby".
 
 ## Features F1 to F6 and round 3
 - `db/round3.sql`: tables, `need_public` (the only public word per need), `patient_card()` (whose medical card), `injury_open()` (who may open a photo).

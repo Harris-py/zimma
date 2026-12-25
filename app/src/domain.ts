@@ -68,4 +68,13 @@ export function serverAddress(raw:string){
  if(!/^https?:\/\/[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(url))throw Error('Enter the server address, including http:// or https://')
  return url
 }
+// A link or a QR code may only point to a computer on the same network, or to a safe https address.
+export function invited(link:string|null|undefined){
+ const raw=/^zimma:\/\/\/?connect\/?\?(?:.*&)?server=([^&#]+)/.exec(link??'')?.[1]
+ if(!raw)return
+ try{
+  const url=serverAddress(decodeURIComponent(raw)),host=url.replace(/^https?:\/\//,'').replace(/:\d+$/,'')
+  if(url.startsWith('https://')||/^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(host))return url
+ }catch{/* not an address */}
+}
 export const delay=(failures:number)=>Math.min(30000,1000*2**failures)

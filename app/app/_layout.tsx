@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ActivityIndicator,Alert,BackHandler,Platform,View} from 'react-native'
+import {ActivityIndicator,Alert,BackHandler,Linking,Platform,View} from 'react-native'
 import {Slot,router} from 'expo-router'
 import {useFonts} from 'expo-font'
 import {randomUUID} from 'expo-crypto'
@@ -7,7 +7,8 @@ import * as Secure from 'expo-secure-store'
 import {Session,type Saved} from '../src/session'
 import {Context,useRuntime} from '../src/runtime'
 import {disk,locationKey,track} from '../src/device'
-import {blank} from '../src/domain'
+import {blank,invited} from '../src/domain'
+import {testServer} from '../src/api'
 import {configure} from '../src/guard'
 import {Button,T} from '../src/ui'
 import {clearUploads} from '../src/uploads'
@@ -52,10 +53,28 @@ export default function Layout(){
  if(!session||!fonts&&!error)return <ActivityIndicator style={{flex:1}}/>
  return <Root key={session.data.deviceId} s={session} erase={erase}/>
 }
+// "Connect this phone" on the Add a phone page opens zimma://connect. The person always confirms.
+function useInvite(s:Session){
+ useEffect(()=>{
+  function ask(link?:string|null){
+   const base=invited(link),t=say(s.data.lang)
+   if(!base||base===s.data.base)return
+   // Never move a phone to another server while its emergency is open.
+   if(s.data.pending){Alert.alert(t('Finish the open emergency first.'));return}
+   Alert.alert(t('Connect to this Zimma server?'),base+'\n\n'+t('Use a trusted server. It receives your reports and saved card.'),[{text:t('Cancel'),style:'cancel'},{text:t('Connect'),onPress:()=>{
+    testServer(base).then(()=>{if(s.data.pending)return;s.configure(base);Alert.alert(t('Connected to the server.'))}).catch(()=>Alert.alert(t('Cannot reach this server. Use the same Wi-Fi, then scan again.')))
+   }}])
+  }
+  Linking.getInitialURL().then(ask).catch(()=>{})
+  const live=Linking.addEventListener('url',e=>ask(e.url))
+  return ()=>live.remove()
+ },[s])
+}
 function Root({s,erase}:{s:Session;erase:()=>Promise<void>}){
  const runtime=useRuntime(s,erase)
  const [card,show]=useState(false)
  useEffect(()=>{s.stopped=false;s.flush();return ()=>s.stop()},[s])
+ useInvite(s)
  const pending=!!s.data.pending,started=useRef(false)
  useEffect(()=>{
   const restarted=!started.current

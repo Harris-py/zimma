@@ -2,10 +2,11 @@
 import {t,lang,useLang} from './strings'
 import {Suspense,useEffect,useState} from 'react'
 import {again} from './again'
-import {Ambulance,Building2,Check,MapPin,MapPinCheck,Navigation,RotateCw,Send,Unlink,WifiOff} from 'lucide-react'
+import {Ambulance,Building2,Check,MapPin,MapPinCheck,Navigation,Download,Link2,RotateCw,Send,Smartphone,Unlink,WifiOff} from 'lucide-react'
 import type {Emergency,Hospital,Point,Status,Unit} from '../../shared/types'
 import {api,ApiError,errorText} from './api'
 import {Brand,Demo,Empty,Shape,LangButton} from './ui'
+import Qr from './Qr'
 import {useGet} from './useGet'
 import {center,demoName,kinds,since,statuses} from './model'
 
@@ -135,6 +136,29 @@ export function Locate({token}:{token:string}){
         <button className="primary huge" disabled={busy||!auto&&!point} onClick={()=>auto?find():point&&void send(point)}><Navigation/><Both en={busy?'Sending…':'Send my location'} ur={busy?'جا رہی ہے…':'میری لوکیشن بھیجیں'}/></button>
         {auto&&<button onClick={()=>setAuto(false)} disabled={busy}><MapPin/><Both en="Choose on the map" ur="نقشے پر چنیں"/></button>}</>}
     <small className="public-note"><Both en="This only sends your place to the control room." ur="اس سے صرف آپ کی جگہ کنٹرول روم کو جاتی ہے۔"/></small>
+    <Foot/>
+  </main>
+}
+
+// On the laptop: a code to scan. On the phone: get the app, then connect it to this demo. Nothing has to be typed.
+export function Join(){
+  const {data,error,reload}=useGet<{url?:string;apk?:number}>('/join',undefined,10000)
+  const agent=navigator.userAgent,android=/Android/i.test(agent),iphone=/iPhone|iPad/i.test(agent)
+  const link='zimma://connect?server='+encodeURIComponent(android||iphone?location.origin:data?.url??'')
+  return <main className="public join">
+    <div className="public-head"><Brand/></div>
+    <div className="public-main">
+      <h1><Both en="Add a phone" ur="فون شامل کریں"/></h1>
+      {error&&!data?<p className="notice warn" role="status"><WifiOff/><Both en="No connection. Try again." ur="رابطہ نہیں ہے۔ دوبارہ کوشش کریں۔"/><button onClick={reload}><RotateCw/><span className="sr">Retry</span></button></p>
+      :android?<>
+        {data?.apk?<a className="button huge" href="/zimma.apk" download><Download/><Both en={'1. Get Zimma ('+Math.round(data.apk/1e6)+' MB)'} ur="1۔ ذمہ ڈاؤن لوڈ کریں"/></a>:data&&<p className="notice warn"><Both en="The app file is not on this computer. Ask the team." ur="ایپ کی فائل اس کمپیوٹر پر نہیں ہے۔ ٹیم سے پوچھیں۔"/></p>}
+        <p><Both en="Open the file and allow the install. Android warns you because it is not from the Play Store." ur="فائل کھولیں اور انسٹال کی اجازت دیں۔ یہ Play Store سے نہیں، اس لیے اینڈرائیڈ خبردار کرتا ہے۔"/></p>
+        <a className="button primary huge" href={link}><Link2/><Both en="2. Connect this phone" ur="2۔ یہ فون جوڑیں"/></a></>
+      :iphone?<p className="notice"><Smartphone/><Both en="The iPhone app cannot be installed from here yet. Ask the team to show it in Expo Go." ur="آئی فون ایپ ابھی یہاں سے انسٹال نہیں ہوتی۔ ٹیم سے کہیں کہ Expo Go میں دکھائے۔"/></p>
+      :data&&(data.url?<><div className="join-code"><Qr text={data.url+'/?join'}/></div>
+        <p><Both en="Put the phone on the same Wi-Fi or hotspot as this computer. Then scan this with its camera." ur="فون کو اسی وائی فائی یا ہاٹ سپاٹ پر لائیں۔ پھر کیمرے سے یہ کوڈ سکین کریں۔"/></p><small dir="ltr">{data.url}/?join</small></>
+        :<p className="notice warn"><WifiOff/><Both en="This computer is not on Wi-Fi. Join a Wi-Fi or a phone hotspot first." ur="یہ کمپیوٹر وائی فائی پر نہیں ہے۔ پہلے وائی فائی یا ہاٹ سپاٹ سے جوڑیں۔"/></p>)}
+    </div>
     <Foot/>
   </main>
 }

@@ -40,6 +40,8 @@ export async function setRule(tx:Tx,facility:string,by:string,b:z.infer<typeof s
  return rows.length>0
 }
 export async function setBeds(tx:Tx,facility:string,p:z.infer<typeof s.bed>,at?:string){
+ const [b]=await tx.query<{held:number;down:number}>('select held,down from beds where facility_id=$1 and bed=$2 for update',[facility,p.bed])
+ check(!b?.held||p.occupied+(p.down??b.down)>p.total||p.occupied+(p.down??b.down)+b.held<=p.total,'A bed is held for a patient on the way. If you cannot keep it, phone the control room.',409)
  const rows=await tx.query(`update beds set total=$3,occupied=$4,reserve=least($5,$3*(select reserve_percent from city_settings)/100),down=coalesce($6,down),updated_at=coalesce($7::timestamptz,now())
   where facility_id=$1 and bed=$2 and ($7::timestamptz is null or updated_at<=$7::timestamptz) returning bed`,[facility,p.bed,p.total,p.occupied,p.reserve,p.down??null,at??null])
  return rows.length>0

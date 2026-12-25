@@ -28,7 +28,7 @@ class GuardModule : Module() {
     Function("configure") { json: String ->
       val v = JSONObject(json).put("busyAt", System.currentTimeMillis())
       Store.settings(c, v)
-      if (v.optBoolean("on")) GuardService.start(c) else if (Store.asking(c) == null) GuardService.stop(c)
+      if (v.optBoolean("on") || v.optBoolean("near")) GuardService.start(c) else if (Store.asking(c) == null) GuardService.stop(c)
     }
     // The question the service asked while the app was away. From now on the app looks after it.
     Function("take") {
@@ -48,6 +48,11 @@ class GuardModule : Module() {
         "unrestricted" to c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName),
         "listens" to Ears.state(c))
     }
+    Function("links") { Links.state(c) }
+    Function("relay") { clientId: String, body: String -> try { Relay.of(c).ask(clientId, JSONObject(body)) } catch (_: Exception) { false } }
+    Function("relayed") { clientId: String -> Relay.of(c).state(clientId) }
+    Function("unrelay") { clientId: String -> Relay.of(c).forget(clientId) }
+    Function("connect") { what: String -> Links.open(c, what) }
     Function("addSpeech") { Ears.add(c) }
     Function("open") { what: String ->
       val own = Uri.parse("package:" + c.packageName)

@@ -39,7 +39,7 @@ function Radar({point,unit,height}:{point:Point;unit?:Point;height:number}){
  {unit&&<View accessible accessibilityLabel={t('Ambulance')} style={{position:'absolute',left:x-24,top:y-24,width:48,height:48,borderRadius:24,backgroundColor:c.moving,borderWidth:3,borderColor:'white',alignItems:'center',justifyContent:'center'}}><Icon name="ambulance" color="white" size={25}/></View>}
  </View>
 }
-export default function Map({point,unit,height,pick}:{point:Point;unit?:Point;height:number;pick?:(p:Point)=>void}){
+export default function Map({point,unit,height}:{point:Point;unit?:Point;height:number}){
  const seen=useGlide(unit),radar=<Radar point={point} unit={unit&&(seen??unit)} height={height}/>
- return canMap?<MapNative point={point} unit={unit} seen={unit&&(seen??unit)} height={height} pick={pick} other={radar}/>:pick?null:radar
+ return canMap?<MapNative point={point} unit={unit} seen={unit&&(seen??unit)} height={height} other={radar}/>:radar
 }

@@ -5,7 +5,7 @@ import type {DB,Tx} from './db.ts'
 import {groups} from './db.ts'
 import * as s from './schema.ts'
 import * as rescue from './rescue.ts'
-import {blank,check,emergency,own,referrals,simulation,state,units} from './view.ts'
+import {blank,check,emergency,nowhere,own,referrals,simulation,state,units} from './view.ts'
 import {authenticate} from './auth.ts'
 import {inbound} from './inbound.ts'
 import {notifyContacts,type Gateway} from './outbox.ts'
@@ -65,7 +65,7 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
    check(i,'This emergency has ended.',409)
    await rescue.log(tx,id,'Place changed by the control room.',me.label,true)
   }
-  if(p.lat===undefined)await rescue.describe(tx,id,p)
+  if(p.lat===undefined||me.role==='person'&&nowhere(p))await rescue.describe(tx,id,p)
   else await rescue.relocate(tx,id,p)
   return emergency(tx,me,id)
  })
@@ -177,7 +177,7 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
   return j
  })
  action('ready',['hospital'],async(tx,me,b,id)=>ward.ready(tx,me.hospitalId!,await emergency(tx,me,id),z.object({ready:z.boolean()}).parse(b).ready))
- action('arrived',['ambulance'],(tx,_m,_b,id)=>tx.query("select scene($1,'on_scene')",[id]))
+ action('arrived',['ambulance'],(tx,_m,_b,id)=>rescue.arrive(tx,id))
  action('nobody-there',['ambulance'],(tx,_m,_b,id)=>tx.query("select scene($1,'nobody_there')",[id]))
  action('ask-hospitals',['ambulance'],(tx,_m,b,id)=>rescue.ask(tx,s.transfer.parse(b),id))
  const dest=z.object({hospitalId:s.id.optional()})
@@ -208,7 +208,7 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
  route('GET','referrals/:id/slip',['hospital'],(tx,_m,_b,id)=>ward.slip(tx,id))
  for(const op of ['depart','cancel','arrived']){
   route('POST','referrals/:id/'+op,['hospital'],async(tx,me,b,id)=>{
-   if(op==='arrived')await tx.query("select move($1,'arrived')",[id])
+   if(op==='arrived')await rescue.received(tx,id)
    else if(op==='depart')await rescue.depart(tx,id,dest.parse(b).hospitalId)
    else{
     const rows=await tx.query(`update requests set status='cancelled' where id=$1 and from_facility=my_facility()

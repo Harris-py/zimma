@@ -1,6 +1,6 @@
 import type { State, Emergency, Profile,Point } from '../../shared/types'
 import type { Report } from './domain'
-export type Config={demoMode:boolean;networkOn:boolean;smsNumber:string|null;checkSeconds:number;center:[number,number]}
+export type Config={demoMode:boolean;networkOn:boolean;smsNumber:string|null;checkSeconds:number;center:[number,number];relayKey?:string}
 export type Place=Point & {id:string;name:string}
 
 export class HttpError extends Error{

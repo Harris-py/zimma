@@ -4,7 +4,7 @@ import {as,center,type Tx} from './db.ts'
 import {hash,identity,same} from './auth.ts'
 import {queue,type Gateway} from './outbox.ts'
 import {report,safe} from './rescue.ts'
-import {check} from './view.ts'
+import {check,nowhere} from './view.ts'
 import {kinds,short,text} from './schema.ts'
 
 export function verify(g:Gateway,raw:Buffer,time:string,sig:string){
@@ -33,7 +33,7 @@ export async function inbound(tx:Tx,g:Gateway,number:string,body:string,eventId?
    if(id)await safe(tx,id)
  }else if(asks||/\b(?:help|zimma|fall|crash|ill|hurt|other_person)\b|مدد/i.test(body)){
    const coords=body.match(/(-?\d{1,3}(?:\.\d+)?)\s*[,،]\s*(-?\d{1,3}(?:\.\d+)?)(?:\s+(\d+))?/)
-   const known=coords&&Math.abs(+coords[1])<=90&&Math.abs(+coords[2])<=180
+   const known=coords&&Math.abs(+coords[1])<=90&&Math.abs(+coords[2])<=180&&!nowhere({lat:+coords[1],lng:+coords[2]})
    const p=known?{lat:+coords[1],lng:+coords[2]}:center
    const kind=kinds.find(k=>new RegExp('\\b'+k+'\\b','i').test(body))??'hurt'
    const at=new Date(Date.now()-Math.min(Number(coords?.[3]||0),525600)*60000).toISOString()

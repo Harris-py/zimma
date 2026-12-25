@@ -106,6 +106,9 @@ export async function database(url?:string,dir?:string){
       if(!retries.t)await tx.exec(readFileSync(root+'db/retries.sql','utf8'))
       const [ai]=await tx.query("select to_regclass('public.hearings') t")
       if(!ai.t)await tx.exec(readFileSync(root+'db/ai.sql','utf8'))
+      const [relay]=await tx.query("select to_regclass('public.relay_key') t")
+      if(!relay.t)await tx.exec(readFileSync(root+'db/relay.sql','utf8'))
+      await tx.exec(readFileSync(root+'db/fixes.sql','utf8'))
       await tx.query('update simulation set running=false')
     })
     return db

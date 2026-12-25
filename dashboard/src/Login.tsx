@@ -1,5 +1,5 @@
 import {useEffect,useState,type FormEvent} from 'react'
-import {Ambulance as Truck, ArrowRight, Building2, Eye, EyeOff, Headset, Hospital as Clinic, MapPin, Siren, Landmark} from 'lucide-react'
+import {Ambulance as Truck, ArrowRight, Building2, Eye, EyeOff, Headset, Hospital as Clinic, MapPin, Siren, Landmark, Smartphone} from 'lucide-react'
 import {api, isMock, errorText, type Account,type Session} from './api'
 import {Brand,Demo,LangButton,Signal} from './ui'
 import {t} from './strings'
@@ -62,6 +62,7 @@ export default function Login({onLogin,message}:{onLogin:(v:Session)=>void;messa
           <button className="primary" disabled={!account||busy}>{busy?t('Signing in…'):accounts?t('Sign in'):t('Loading accounts…')} <ArrowRight className="flip"/></button>}
         {isMock&&<p>{t('Local demo, PIN')} <b>demo</b></p>}
       </form>
+      <a className="button" href="?join"><Smartphone/>{t('Add a phone')}</a>
       <Demo/>
     </div><Illustration/>
   </main>

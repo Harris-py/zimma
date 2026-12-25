@@ -66,3 +66,5 @@
 .shared{height:100dvh}.shared-ops .queue{background:#fff}
 .shared .pane-top small{color:var(--muted)}
 @media(max-width:880px){.shared-ops .panel.queue{top:50%;border-radius:26px 26px 0 0}.shared-ops>.map{bottom:46%}.workspace.shared>header .account{font-size:13px}}
+.join .huge{min-height:84px;font-size:22px;width:100%;border-radius:var(--r-xl)}
+.join-code{display:grid;place-items:center}.join-code .qr{width:min(300px,76vw);height:auto;border-radius:var(--r-xl)}

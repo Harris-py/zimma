@@ -35,9 +35,13 @@ export function worker(db:DB,g:Gateway,publish:()=>void,links:Links,roads:Roads,
    const change=await db.transaction(async tx=>{
     const [{result}]=await tx.query<{result:{opened:string[];changed:boolean}}>('select maintain_live() result')
     for(const id of result.opened)await notifyContacts(tx,g,id)
+    // Control was asked above to step in. The person who waits must be able to read it too, once for each job.
+    const lost=await tx.query(`insert into timeline(incident_id,who,body) select i.id,'Zimma',$1 from incidents i join units u on u.id=i.unit_id
+     where i.status='assigned' and not u.on_duty and not exists(select 1 from timeline where incident_id=i.id and body=$1 and at>=i.accepted_at) returning 1`,
+     ['Contact with the ambulance was lost. The control room has been told.'])
     const next=await network(tx)
     const refreshed=demo&&ticks%60===0&&await refreshDemo(tx)
-    const changed=result.changed||next!==online||refreshed
+    const changed=result.changed||lost.length>0||next!==online||refreshed
     online=next
     return changed
    })

@@ -17,7 +17,7 @@ Types are in `types.ts`. All JSON. Errors: `{ "error": "short plain English" }` 
 | Who | Call | Body -> result |
 |---|---|---|
 | all | `GET /api/health` | `{ok,networkOn}` |
-| all | `GET /api/config` | `{demoMode,center:[74.3436,31.5497],smsNumber:string\|null,networkOn,checkSeconds}` |
+| all | `GET /api/config` | `{demoMode,center:[74.3436,31.5497],smsNumber:string\|null,networkOn,checkSeconds,relayKey}`. `relayKey` is the server's public key for sealed alerts |
 | all | `GET /api/places` | `data/lahore.json` content |
 | staff | `POST /api/login` `{account,pin}` | `{token,me}`. Accounts: `control`, `amb1`..`amb6`, `hosp1`..`hosp6`. `GET /api/accounts` lists `{account,role,label}`. PIN from env `DEMO_PIN`, default `demo` |
 | phone | `POST /api/device` `{deviceId}` | `{token,me}` (role person; same deviceId = same person) |
@@ -25,6 +25,7 @@ Types are in `types.ts`. All JSON. Errors: `{ "error": "short plain English" }` 
 | all | `GET /api/stream?token=` | SSE. `event: change` `data: {"v":n}` when anything changed (at most 2 per second), `: ping` every 15 s. Client then refetches `/api/state`. Clients also refetch every 10 s as a safety net |
 | person | `GET` / `PUT /api/me/profile` | `Profile` |
 | person | `POST /api/emergencies` | `{clientId,kind,lat,lng,accuracyM?,locationAt,note?,people?,demo?,sensor?}` -> `Emergency`. `clientId` makes retries safe. `fall`/`crash` start as `checking`; others open at once |
+| person | `POST /api/relay` `{sealed}` | another phone's alert, brought by this one. `sealed` holds `{deviceId,body}`, where `body` is what `POST /api/emergencies` takes. Returns only `{receipt}`, which just the first phone can open. The carrier learns nothing. Same `clientId` rule: ten phones bringing it make one emergency. Older than 24 hours: 410 |
 | person | `GET /api/emergencies/:id` | `Emergency` |
 | person | `POST /api/emergencies/:id/ok` \| `/send-now` \| `/safe` \| `/location` `{lat,lng,accuracyM?,at}` | `Emergency` |
 | person, assigned ambulance | `POST /api/emergencies/:id/media` | multipart: `file`, field `kind`, optional `seconds`. Max 8 MB; jpeg, png, m4a, mp4 audio, webm audio, wav -> `Media`. A crew sends only `injury` and `voice` |

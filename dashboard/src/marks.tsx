@@ -70,7 +70,7 @@ export function Sensor({e}:{e:Emergency}){
       {[0,1,2].slice(0,level+1).map(i=><path key={i} className="burst" d={['M46 46v-9','M36 47l-7-6','M56 47l7-6'][i]}/>)}<circle cx="46" cy="50" r="5" className="hit"/></svg>
     <div><b>{t(sensorWords(e))}</b>
       <div className="meter" role="img" aria-label={t(['Light hit','Hard hit','Very hard hit'][level])}>{['Light','Hard','Very hard'].map((w,i)=><span key={w} className={i<=level?'on':''}><i/>{t(w)}</span>)}</div>
-      <small className="row wrap"><span><Zap/>{t('{n} times gravity',{n:r.peakG})}</span>{m>=.1&&<span><ArrowDownToLine/>{t('Fell about {n} m',{n:m.toFixed(1)})}</span>}{r.speedKmh!=null&&<span>{t('{n} km/h',{n:Math.round(r.speedKmh)})}</span>}</small>
+      <small className="row wrap"><span><Zap/>{t('{n} times gravity',{n:Math.round(r.peakG*10)/10})}</span>{m>=.1&&<span><ArrowDownToLine/>{t('Fell about {n} m',{n:m.toFixed(1)})}</span>}{r.speedKmh!=null&&<span>{t('{n} km/h',{n:Math.round(r.speedKmh)})}</span>}</small>
     </div>
   </section>
 }

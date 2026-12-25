@@ -1,4 +1,4 @@
-import {Alert, Linking, Platform} from 'react-native'
+import {Alert, Linking, PermissionsAndroid, Platform} from 'react-native'
 import {isRunningInExpoGo} from 'expo'
 import * as Location from 'expo-location'
 import * as Secure from 'expo-secure-store'
@@ -61,4 +61,11 @@ export async function textTo(numbers:string[],message:string,t:Say){
  if(await SMS.isAvailableAsync())await SMS.sendSMSAsync(safe as string[],message)
  else Alert.alert(t('This phone cannot send texts.'))
  }catch{Alert.alert(t('Cannot open Messages.'))}
+}
+// Bluetooth to phones nearby. Android 12 and newer ask for it by name, older ones ask for the location.
+export async function allowNear(){
+ if(Platform.OS!=='android')return false
+ const p=PermissionsAndroid.PERMISSIONS,want=Number(Platform.Version)>=31?[p.BLUETOOTH_SCAN,p.BLUETOOTH_ADVERTISE,p.BLUETOOTH_CONNECT]:[p.ACCESS_FINE_LOCATION]
+ const got=await PermissionsAndroid.requestMultiple(want)
+ return want.every(k=>got[k]==='granted')
 }

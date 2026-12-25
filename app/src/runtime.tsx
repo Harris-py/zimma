@@ -134,7 +134,8 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
   return ()=>clearInterval(t)
  },[id,active,s,s.data.last?.status])
  // The service watches while the app is away. When the app comes back it takes over a question that is still open.
- useEffect(()=>{configure({on:armed,busy:!idle,base,deviceId,lang:s.data.lang})},[armed,idle,base,deviceId,s.data.lang])
+ const near=!!s.data.near,relayKey=s.data.config?.relayKey
+ useEffect(()=>{configure({on:armed,busy:!idle,base,deviceId,lang:s.data.lang,near,relayKey})},[armed,idle,base,deviceId,s.data.lang,near,relayKey])
  useEffect(()=>{
   if(!active||!idle)return
   const look=()=>{const q=take();if(q)s.start(fromGuard(q))}

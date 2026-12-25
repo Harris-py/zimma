@@ -24,7 +24,7 @@ function Offer({e,unit}:{e:Emergency;unit:Unit}){
   const seen=useSeen(),d=km(unit,e)*1.35,name=placeName(e.place)
   const respond=async(yes:boolean)=>{const r=await send('/emergencies/'+e.id+'/respond',{yes}) as {result?:string}|undefined;if(yes&&r&&(!r.result||r.result==='accepted'))seen(e.id)}
   const near=s.hospitals.map(h=>({h,far:km(e,h)})).sort((a,b)=>a.far-b.far).slice(0,3)
-  const facts:[string,string][]=[['Waiting',duration((now-Date.parse(e.at))/1000)+' · '+hm(e.at)],['People',String(e.people)],['Reported by',t(cameBy[e.source])+(e.reports>1?' · '+t('{n} reports',{n:e.reports}):'')],
+  const facts:[string,string][]=[['Waiting',duration((now-Date.parse(e.at))/1000)+' · '+hm(e.at)],['People',String(e.people)],['Reported by',t(e.source==='sensor'&&e.kind==='fall'?'Phone felt a fall':cameBy[e.source])+(e.reports>1?' · '+t('{n} reports',{n:e.reports}):'')],
     ['Danger',e.dangers?.length?'':t('None reported')],['Place',e.exact?t('Exact'):t('Within about 1 km')],...(e.volunteers>0?[['Helpers',t('{n} going to help',{n:e.volunteers})] as [string,string]]:[])]
   return <section className="card offer" id={'card-'+e.id}>
     <header className="task-head"><Shape status={e.status} kind={e.kind} size={36}/><div className="grow"><h1 dir="auto">{name??t(kinds[e.kind])}</h1><small>{[name&&t(kinds[e.kind]),e.people>1&&t('{n} people',{n:e.people}),e.sim&&t('Simulation')].filter(Boolean).join(' · ')}</small></div>

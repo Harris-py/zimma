@@ -16,7 +16,7 @@ type Kind=Media['kind']
 const names:Record<Kind,Key>={photo:'Photo',photo_back:'Back photo',photo_front:'Front photo',voice:'Voice note'}
 type Transfer=Upload&{uri:string;progress:number;error?:Key;media?:string;fresh?:boolean}
 
-function Photo({kind,auto,quiet,finish}:{kind:Kind;auto:boolean;quiet:boolean;finish:(uri?:string)=>void}){
+export function Photo({kind,auto,quiet,tall,finish}:{kind:Kind;auto:boolean;quiet:boolean;tall?:boolean;finish:(uri?:string)=>void}){
  const ref=useRef<CameraView>(null),busy=useRef(false),alive=useRef(true)
  const {t}=useApp()
  const [ready,set]=useState(false),limit=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
@@ -38,8 +38,8 @@ function Photo({kind,auto,quiet,finish}:{kind:Kind;auto:boolean;quiet:boolean;fi
   }catch{if(alive.current)done.current()}
  }
  return <>
- <CameraView ref={ref} style={{height:auto?120:320,borderRadius:20,overflow:'hidden'}} facing={kind==='photo_front'?'front':'back'} onCameraReady={()=>{set(true);if(auto)take()}} onMountError={()=>done.current()}/>
- {!auto&&<Button label={t('Take photo')} icon="camera" disabled={!ready} fill={c.ink} onPress={take}/>}
+ <CameraView ref={ref} style={{...(tall?{flex:1}:{height:auto?120:320}),borderRadius:20,overflow:'hidden'}} facing={kind==='photo_front'?'front':'back'} onCameraReady={()=>{set(true);if(auto)take()}} onMountError={()=>done.current()}/>
+ {!auto&&<Button label={t('Take photo')} icon="camera" disabled={!ready} big={tall} fill={c.ink} onPress={take}/>}
  </>
 }
 function Voice({finish}:{finish:(uri?:string)=>void}){

@@ -15,6 +15,10 @@ export const ur={
  'To listen for “help” during the question, Zimma needs the microphone. Until then, use the buttons.':'سوال کے دوران «مدد» سننے کے لیے ذمہ کو مائیک چاہیے۔ تب تک بٹن استعمال کریں۔',
  'This phone may be able to listen for “help”. Do not depend on it. Use the buttons.':'شاید یہ فون «مدد» سن سکے۔ اس پر بھروسہ نہ کریں، بٹن استعمال کریں۔',
  'Add the speech language':'آواز کی زبان شامل کریں',
+ 'Finish the open emergency first.':'پہلے کھلی ایمرجنسی ختم کریں۔',
+ 'Connect to this Zimma server?':'اس ذمہ سرور سے جوڑیں؟',
+ 'Connect':'جوڑیں',
+ 'Cannot reach this server. Use the same Wi-Fi, then scan again.':'سرور تک نہیں پہنچ سکے۔ وہی وائی فائی استعمال کریں، پھر سکین کریں۔',
  'Try the alarm':'الارم آزمائیں',
  'Try the alarm?':'الارم آزمائیں؟',
  'It rings in 5 seconds. Lock the phone to test it. Tap I’m OK, or help is asked for in the demo.':'5 سیکنڈ میں بجے گا۔ آزمانے کے لیے فون لاک کریں۔ «میں ٹھیک ہوں» دبائیں، ورنہ ڈیمو میں مدد مانگی جائے گی۔',
@@ -74,6 +78,8 @@ export const ur={
  'No medical details. In this demo it opens only on the same network.':'میڈیکل معلومات نہیں جاتیں۔ ڈیمو میں صرف اسی نیٹ ورک پر کھلے گا۔',
  'Text my family':'گھر والوں کو میسج','No family contacts on your medical card.':'میڈیکل کارڈ پر گھر والوں کا نمبر نہیں ہے۔',
  'Demo: no call was made':'ڈیمو: کوئی کال نہیں کی گئی','Cannot open the phone app.':'فون ایپ نہیں کھل رہی۔','No text was sent':'میسج نہیں بھیجا گیا','Check the numbers. Emergency numbers are blocked.':'نمبر دیکھیں۔ ایمرجنسی نمبر بند ہیں۔','This phone cannot send texts.':'یہ فون میسج نہیں بھیج سکتا۔','Cannot open Messages.':'میسجز نہیں کھل رہے۔',
+ 'Contact with the ambulance was lost. The control room has been told.':'ایمبولینس سے رابطہ ٹوٹ گیا۔ کنٹرول روم کو بتا دیا گیا ہے۔','This place is not right. Choose it again.':'یہ جگہ ٹھیک نہیں۔ دوبارہ چنیں۔',
+ 'Getting the live status.':'تازہ صورتحال آ رہی ہے۔',
  'Ambulance assigned':'ایمبولینس نکل چکی ہے','Crew arrived':'ایمبولینس پہنچ گئی','On the way to hospital':'ہسپتال جا رہے ہیں',
  // Map and Find them
  'Map unavailable. Use the coordinates.':'نقشہ نہیں کھل رہا۔ نیچے لوکیشن دیکھیں۔','Help here':'مدد یہاں چاہیے','Ambulance':'ایمبولینس','Straight line, not the road.':'سیدھا فاصلہ، سڑک کا نہیں۔','{n} m':'{n} میٹر','{n} km':'{n} کلومیٹر',
@@ -81,8 +87,13 @@ export const ur={
  'Your location is needed to show the way.':'راستہ دکھانے کے لیے آپ کی لوکیشن چاہیے۔','This phone has no compass. Go {way}.':'اس فون میں کمپاس نہیں ہے۔ {way} کی طرف جائیں۔','Direction is estimated from your walk.':'سمت آپ کے چلنے سے اندازاً لی گئی ہے۔','Walk a few steps to see the direction.':'سمت دیکھنے کے لیے چند قدم چلیں۔','Watch the road, not the screen.':'اسکرین نہیں، سڑک دیکھیں۔','Use camera':'کیمرہ کھولیں','Hide camera':'کیمرہ بند کریں',
  'north':'شمال','north-east':'شمال مشرق','east':'مشرق','south-east':'جنوب مشرق','south':'جنوب','south-west':'جنوب مغرب','west':'مغرب','north-west':'شمال مغرب',
  // Help someone else
+ 'Where is the person?':'وہ شخص کہاں ہے؟','They are somewhere else':'وہ کسی اور جگہ ہیں','Move the pin':'جگہ بدلیں','Search a street or area':'سڑک یا علاقہ ڈھونڈیں','Mall Road, Gulberg, Mozang':'مال روڈ، گلبرگ، مزنگ','{n} km away':'{n} کلومیٹر دور','Not found. Try another street or area.':'نہیں ملا۔ کوئی اور سڑک یا علاقہ لکھیں۔',
+ 'Map. You can also search above.':'نقشہ۔ آپ اوپر جگہ ڈھونڈ بھی سکتے ہیں۔','Zoom in':'قریب سے دیکھیں','Zoom out':'دور سے دیکھیں','My location':'میری لوکیشن','No map without internet. Search a street above.':'انٹرنیٹ کے بغیر نقشہ نہیں کھلتا۔ اوپر سڑک کا نام لکھیں۔','Move the map until the pin is on the person.':'نقشہ ہلائیں جب تک نشان اس شخص پر آ جائے۔','Use this place':'یہ جگہ چنیں',
+ 'Take a photo':'تصویر لیں','Another photo':'ایک اور تصویر','Remove photo {n}':'تصویر {n} ہٹائیں','You can send without one. Photos follow after the call for help.':'تصویر ضروری نہیں۔ پہلے مدد کی پکار جاتی ہے، پھر تصویر۔',
+ 'Road accident':'سڑک کا حادثہ','Fell':'گر گئے','Fainted':'بے ہوش ہو گئے','Bleeding':'خون بہہ رہا ہے','Burn':'جل گئے','Trapped':'پھنس گئے','Anything else?':'اور کوئی بات؟',
+ 'About you, the helper':'آپ کے بارے میں','Tick only if it helps. The team will see it, so they reach you the right way.':'ضرورت ہو تو چنیں۔ ٹیم یہ دیکھے گی تاکہ آپ سے صحیح طریقے سے رابطہ کرے۔','I cannot hear':'میں سن نہیں سکتا/سکتی','I cannot speak':'میں بول نہیں سکتا/سکتی','I cannot see well':'مجھے ٹھیک نظر نہیں آتا','I cannot get to them':'میں ان تک نہیں پہنچ سکتا/سکتی',
  'What happened?':'کیا ہوا؟','Say what you see, and a landmark.':'جو نظر آ رہا ہے وہ لکھیں، اور کوئی نشانی۔','How many people?':'کتنے لوگ؟','Fewer':'کم','More people':'زیادہ','Your location':'آپ کی لوکیشن','Pinned place':'چنی ہوئی جگہ','Correct to about {n} m':'تقریباً {n} میٹر تک درست','Place names and map data: OpenStreetMap contributors':'جگہوں کے نام: OpenStreetMap contributors','No location yet':'ابھی لوکیشن نہیں ملی','Use my location':'میری لوکیشن لیں','Location unavailable.':'لوکیشن نہیں مل رہی۔',
- 'Pin another place':'کوئی اور جگہ چنیں','Tap the map to place the pin.':'نقشے پر جگہ دبائیں۔','Latitude':'Latitude','Longitude':'Longitude','Choose a pin or enter valid coordinates.':'نقشے پر جگہ چنیں یا صحیح نمبر لکھیں۔','Send for help':'مدد بلائیں','Add photos and a voice note after sending.':'تصاویر اور وائس نوٹ بھیجنے کے بعد۔',
+ 'Send for help':'مدد بلائیں',
  // Medical card
  'Allergies':'الرجی','Demo card, not an official document':'ڈیمو کارڈ، سرکاری نہیں','About me':'میرے بارے میں','Health':'صحت','Family contacts':'گھر والوں کے نمبر','My hospital':'میرا ہسپتال',
  'Name':'نام','Phone':'فون نمبر','Age in years':'عمر','Blood group':'بلڈ گروپ','Not known':'پتہ نہیں','Conditions':'بیماریاں','Medicines':'دوائیاں','Other notes':'اور کوئی بات','Separate items with a comma.':'ہر چیز کے بعد کوما لگائیں۔','No contacts added.':'کوئی نمبر نہیں ہے۔','Contact name':'نام','Remove':'ہٹائیں','Add contact':'نمبر شامل کریں',
@@ -135,6 +146,14 @@ export const ur={
  // Round 3 in an emergency
  'Look for':'یہ ایمبولینس دیکھیں','A different ambulance is coming now.':'اب دوسری ایمبولینس آ رہی ہے۔','About {n} min':'تقریباً {n} منٹ','Danger here?':'یہاں کوئی خطرہ؟','Road crash':'گاڑی کی ٹکر','Fire':'آگ','Someone trapped':'کوئی پھنسا ہے','Electric shock':'کرنٹ',
  'Ambulance accepted':'ایمبولینس نے ہاں کی','Ambulance arrived':'ایمبولینس پہنچی','Hospital said yes':'ہسپتال نے ہاں کی','Handed over':'ہسپتال پہنچا دیا','Times in this demo':'اس ڈیمو کے وقت',
+ // No internet: one step at a time, and phones nearby
+ 'Your request arrived':'آپ کی درخواست پہنچ گئی','Your phone still has no internet, so you cannot see the ambulance here yet.':'آپ کے فون پر ابھی انٹرنیٹ نہیں، اس لیے یہاں ایمبولینس نظر نہیں آ رہی۔',
+ 'Airplane mode is on. Turn it off.':'ایئرپلین موڈ آن ہے۔ اسے بند کریں۔','Open airplane mode':'ایئرپلین موڈ کھولیں','Turn on Wi-Fi or mobile data.':'وائی فائی یا موبائل ڈیٹا آن کریں۔','Turn on internet':'انٹرنیٹ آن کریں',
+ 'A Zimma phone nearby can carry your request. Allow Bluetooth.':'قریب کا ذمہ والا فون آپ کی درخواست پہنچا سکتا ہے۔ بلوٹوتھ کی اجازت دیں۔','A Zimma phone nearby can carry your request. Turn on Bluetooth.':'قریب کا ذمہ والا فون آپ کی درخواست پہنچا سکتا ہے۔ بلوٹوتھ آن کریں۔','Turn on Bluetooth':'بلوٹوتھ آن کریں',
+ 'Looking for a Zimma phone nearby to carry your request.':'قریب کوئی ذمہ والا فون ڈھونڈ رہے ہیں جو آپ کی درخواست پہنچائے۔','Connected, but the server does not answer.':'انٹرنیٹ ہے، مگر سرور جواب نہیں دے رہا۔',
+ 'A phone nearby brought your request to the control room.':'قریب کے فون نے آپ کی درخواست کنٹرول روم تک پہنچا دی۔','A phone nearby has your request. It sends it as soon as it has internet.':'آپ کی درخواست قریب کے فون کے پاس ہے۔ انٹرنیٹ ملتے ہی وہ بھیج دے گا۔','Nobody can read it on that phone.':'اس فون پر اسے کوئی نہیں پڑھ سکتا۔',
+ 'Help phones near you':'قریبی فون کی مدد کریں','Carry calls for help':'مدد کی پکار پہنچائیں','If somebody close to you needs help and has no internet, your phone takes their sealed request over Bluetooth and sends it. You cannot read it.':'اگر آپ کے قریب کسی کو مدد چاہیے اور اس کے پاس انٹرنیٹ نہیں، تو آپ کا فون اس کی بند درخواست بلوٹوتھ سے لے کر بھیج دیتا ہے۔ آپ اسے پڑھ نہیں سکتے۔',
+ 'Bluetooth is not allowed':'بلوٹوتھ کی اجازت نہیں','Allow “Nearby devices” in phone settings.':'فون کی سیٹنگز میں “قریبی آلات” کی اجازت دیں۔','Carrying {n} now. Connect to the internet to send it.':'ابھی {n} درخواست آپ کے پاس ہے۔ بھیجنے کے لیے انٹرنیٹ سے جڑیں۔',
  'Other numbers':'دوسرے نمبر','Ambulance 1122':'ایمبولینس 1122','Police 15':'پولیس 15','Fire 16':'فائر 16','Motorway 130':'موٹروے 130'
 } as const
 export type Key=keyof typeof ur

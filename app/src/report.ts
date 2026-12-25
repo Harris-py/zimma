@@ -5,8 +5,8 @@ export interface Suggestion{field:List|'hospitalFileNo';value:string;line:string
 export interface Reading{found:Suggestion[];name?:string;date?:string;blood?:string}
 const heads:[List|'skip',RegExp][]=[
  ['skip',/^(family|social|surgical|travel) (medical )?history\b|^f\/h\b|^(investigations?|lab(oratory)?|results?|test|plan|advice|follow[- ]?up|instructions?|address|contact|emergency contact|insurance|consultant|doctor|examination|vitals?|impression|differentials?)\b/i],
- ['allergies',/^(known |drug |food )*allerg(y|ies)\b( history)?|^allergic to\b/i],
- ['conditions',/^(final |primary |known |working )?diagnos(is|es)\b|^(past )?medical history\b|^(known case of|k\/c\/o|kco)\b|^(chronic )?(conditions|illnesses)\b/i],
+ ['allergies',/^(known |drug |food )*allerg(y|ies)\b( history| status)?|^allergic to\b/i],
+ ['conditions',/^(final |primary |known |working )?diagnos(is|es)\b|^(past )?medical history\b|^(known case of|k\/c\/o|kco)\b|^(chronic )?(conditions|illnesses)\b|^h\/o(?=\s*:)/i],
  ['medicines',/^(current |regular |home |discharge )*(medicines?|medications?|drugs|treatment)\b|^rx\b/i]
 ]
 // One of these anywhere in the line and nothing is taken from it.
@@ -27,12 +27,15 @@ export function read(lines:string[]):Reading{
   const bare=line.replace(/^[\s\-•*]+/,'')
   const name=bare.match(/^(?:patient(?:'s)? name|patient|name)\s*[:\-]\s*([A-Za-z .]{3,40})$/i);if(name){out.name??=name[1].trim();section=undefined;continue}
   const date=bare.match(/\bdate\b[^\d]*(\d{1,2}[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .]\d{2,4})/i);if(date){out.date??=date[1];section=undefined;continue}
-  if(/\bblood (group|type)\b/i.test(bare)){out.blood??=line;section=undefined;continue} // shown to the person, who picks it by hand
+  if(/\b(blood|bl\.?) ?(group|type|gp|grp)\b|^blood\s*:?\s*(a|b|ab|o)\s?[+-]/i.test(bare)){out.blood??=line;section=undefined;continue} // shown to the person, who picks it by hand
   const file=bare.match(/^(?:mr|mrn|m\.r\.?|file|hospital|reg(?:istration)?)\.?\s*(?:no|number|#)?\.?\s*[:#]\s*([A-Za-z0-9][A-Za-z0-9\-/]{2,20})$/i)
   if(file)section=undefined
   if(file&&!/^\d{5}-?\d{7}-?\d$/.test(file[1])&&!/^(\+?92|0)3\d{2}-?\d{7}$/.test(file[1])){add('hospitalFileNo',file[1],line);continue}
   // A phone number or contact line is not part of the previous medical list.
   if(/\b(phone|mobile|tel|contact)\b|(?:\d[ ().+-]*){10}/i.test(bare)){section=undefined;continue}
+  // A letter: "Please note an allergy to codeine and eggs." Only after "allergy to", and never with a word of doubt.
+  const told=!doubt.test(bare)&&bare.match(/\ban? (?:known |severe |serious )*allergy to ([A-Za-z][A-Za-z ,\-]{2,60}?)\.?$/i)
+  if(told){for(const part of told[1].split(/,| and /i)){const v=clean(part);if(good(v))add('allergies',v,line)};section=undefined;continue}
   const head=heads.find(([,re])=>re.test(bare))
   let text=bare
   if(head){

@@ -1,7 +1,7 @@
 import type {z} from 'zod'
 import type {Emergency,Me} from '../../shared/types.ts'
-import {as,type Tx} from './db.ts'
-import {check,iso} from './view.ts'
+import {as,center,type Tx} from './db.ts'
+import {check,iso,nowhere} from './view.ts'
 import type * as s from './schema.ts'
 import {notifyContacts,type Gateway} from './outbox.ts'
 
@@ -14,6 +14,7 @@ export async function report(tx:Tx,g:Gateway,owner:string,b:Call,channel:Emergen
   const [old]=await tx.query<{id:string}>('select incident_id id from submission_keys where owner_id=$1 and client_id=$2',[owner,b.clientId],'sent_before')
   if(old)return old.id
  }
+ if(nowhere(b)){unknown=true;b={...b,...center,accuracyM:undefined,note:['Location unknown. Phone the sender.',b.note].filter(Boolean).join(' ')}}
  const checking=channel==='sensor'
  if(unknown)await tx.query("select set_config('app.unknown','yes',true)")
  const [row]=await tx.query<{id:string}>("select report($1,$2,$3,$4) id",
@@ -39,6 +40,7 @@ export async function report(tx:Tx,g:Gateway,owner:string,b:Call,channel:Emergen
 const past=(at?:string)=>at&&Date.parse(at)<Date.now()?at:iso()
 
 export async function relocate(tx:Tx,id:string,p:{lat:number;lng:number;accuracyM?:number;at:string;battery?:number;landmark?:string}){
+ check(!nowhere(p),'This place is not right. Choose it again.',400)
  const [changed]=await tx.query(`update incidents set lat=$2,lng=$3,accuracy_m=$4,location_at=$5,unknown_location=false,
    landmark=case when $6::text is not null and (text_landmark_at is null or text_landmark_at<$5) then nullif($6,'') else landmark end
    where id=$1 and (location_at<=$5 or unknown_location) returning status`,[id,p.lat,p.lng,p.accuracyM??null,past(p.at),p.landmark??null])
@@ -51,8 +53,8 @@ async function battery(tx:Tx,id:string,value:number,at:string){
 }
 // A typed clue may refer to an old fix. Order it only against other text-only
 // updates. It must neither move nor re-date the GPS fix.
-export async function describe(tx:Tx,id:string,p:{at:string;battery?:number;landmark:string}){
- await tx.query(`update incidents set landmark=nullif($2,''),text_landmark_at=$3
+export async function describe(tx:Tx,id:string,p:{at:string;battery?:number;landmark?:string}){
+ if(p.landmark!==undefined)await tx.query(`update incidents set landmark=nullif($2,''),text_landmark_at=$3
    where id=$1 and (text_landmark_at is null or text_landmark_at<$3)`,[id,p.landmark,past(p.at)])
  if(p.battery!==undefined)await battery(tx,id,p.battery,p.at)
 }
@@ -133,6 +135,8 @@ export async function ask(tx:Tx,b:Omit<z.infer<typeof s.transfer>,'mediaIds'>&{m
 }
 export async function answer(tx:Tx,id:string,b:z.infer<typeof s.answer>){
  const [r]=await tx.query<{result:string}>('select answer($1,$2,$3,$4) result',[id,b.yes,b.reason??null,b.confirmedBy??null])
+ // As in respond(): the hospital that has the patient may repeat its yes. Nothing changes.
+ if(b.yes&&r.result==='closed'&&(await tx.query("select 1 from requests where id=$1 and accepted_by_facility=my_facility() and status in ('accepted','departed','arrived')",[id])).length)return {result:'accepted'}
  if(r.result==='accepted'){
    const [row]=await tx.query<{id:string}>('update incidents set needs_human=(safe_at is not null) where request_id=$1 returning id',[id])
    if(row)await log(tx,row.id,'Hospital accepted.')
@@ -146,6 +150,10 @@ export async function depart(tx:Tx,ref:string,dest?:string,incident?:string){
  const [r]=await tx.query<{status:string;going_to:string}>(`select status,going_to from requests
    where id=$1 and (from_facility=my_facility() or from_unit=my_unit()) for update`,[ref])
  check(r,'Referral not found.',404)
+ if(r.status==='departed'){
+  check(!dest||dest===r.going_to,'You have already left for another hospital. Phone the control room.',409)
+  return   // a second tap
+ }
  if(r.status==='accepted'&&dest&&dest!==r.going_to){
    await tx.query("update requests set status='open',accepted_by_facility=null,going_to=null,confirmed_by=null,accepted_at=null,police_case=null,prep='{}',bring_spot=null,bring_gate=null where id=$1",[ref])
    r.status='open'
@@ -155,6 +163,15 @@ export async function depart(tx:Tx,ref:string,dest?:string,incident?:string){
   await log(tx,incident,'Crew left for hospital.')
  }else if(r.status==='accepted')await tx.query("select move($1,'departed')",[ref])
  else await tx.query('select leave_now($1,$2)',[ref,dest??null])
+}
+// A second tap, or a retry after a lost reply, is not an error.
+export async function arrive(tx:Tx,id:string){
+ const [there]=await tx.query("select 1 from incidents where id=$1 and unit_id=my_unit() and status='on_scene' for update",[id])
+ if(!there)await tx.query("select scene($1,'on_scene')",[id])
+}
+export async function received(tx:Tx,ref:string){
+ const [done]=await tx.query("select 1 from requests where id=$1 and going_to=my_facility() and status='arrived' for update",[ref])
+ if(!done)await tx.query("select move($1,'arrived')",[ref])
 }
 export async function leave(tx:Tx,id:string,dest?:string){
  const [r]=await tx.query<{request_id:string|null}>(`select request_id from incidents where id=$1 and unit_id=my_unit()

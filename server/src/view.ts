@@ -14,6 +14,8 @@ export function check(value:unknown,message="You can't do that.",code=403):asser
 }
 export const iso=()=>new Date().toISOString()
 export const blank:Profile={name:'',phone:'',blood:'unknown',allergies:[],conditions:[],medicines:[],notes:'',contacts:[],share:false}
+// A phone without a fix may send 0,0, a point in the sea. It is never a place.
+export const nowhere=(p:Point)=>Math.abs(p.lat)<.01&&Math.abs(p.lng)<.01
 export function distance(a:Point,b:Point){
   const rad=Math.PI/180
   return 1.35*12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((a.lat-b.lat)*rad/2)**2+
@@ -52,7 +54,7 @@ export async function emergencies(tx:Tx,me:Me,id?:string):Promise<Emergency[]>{
       ($2 or ($6 and exists(select 1 from incident_reports p where p.incident_id=i.id and p.reporter=$1))
         or (not $6 and (i.status in ('open','assigned','on_scene') or i.unit_id=$3 or r.accepted_by_facility=$4)))
       and ($5::uuid is not null or i.status not in ('closed','false_alarm') or i.id in (select id from incidents e
-        where e.status in ('closed','false_alarm') and (($6 and e.reporter=$1) or (not $6 and e.closed_at>now()-interval '1 day'))
+        where e.status in ('closed','false_alarm') and (($6 and exists(select 1 from incident_reports p where p.incident_id=e.id and p.reporter=$1)) or (not $6 and e.closed_at>now()-interval '1 day'))
         order by e.closed_at desc limit 100))
     )
     select i.id,i.code,i.kind,case when i.phase='departed' then 'to_hospital' else i.status::text end status,

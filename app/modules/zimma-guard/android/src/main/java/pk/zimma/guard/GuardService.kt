@@ -64,6 +64,8 @@ class GuardService : Service(), SensorEventListener, LocationListener {
   private var steady: PowerManager.WakeLock? = null
   private var awake: PowerManager.WakeLock? = null
   private val detector = Detector()
+  // Made for this phone lying in a pocket: a person falling. Without the file the older rule still works.
+  private val falls by lazy { try { Falls(Trees(resources.openRawResource(R.raw.zimma_falls).bufferedReader().readText())) } catch (_: Exception) { null } }
   @Volatile private var fix: Location? = null
   private var fast = false
   private var slowSince = 0L
@@ -92,7 +94,7 @@ class GuardService : Service(), SensorEventListener, LocationListener {
       // The service plays the alarm itself, on the alarm volume.
       NotificationChannel(ALARM, say("Are you OK?", "آپ ٹھیک ہیں؟"), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null); enableVibration(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC }))
     front()
-    listen()
+    settle()
     Store.asking(this)?.let { if (it.optString("end").isEmpty()) resume(it) }
   }
 
@@ -107,20 +109,36 @@ class GuardService : Service(), SensorEventListener, LocationListener {
     else startForeground(1, n)
   }
 
+  // Watching for falls and carrying for others are two separate switches.
+  private var watchingFalls = false
+  private fun settle() {
+    val s = Store.settings(this)
+    val on = s.optBoolean("on")
+    if (on != watchingFalls) {
+      watchingFalls = on
+      if (on) listen() else { sensors.unregisterListener(this); try { places.removeUpdates(this) } catch (_: Exception) { }; steady?.let { if (it.isHeld) it.release() }; lastReading = 0 }
+    }
+    Relay.of(this).carry(s.optBoolean("near"))
+  }
+
   override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
     // Every startForegroundService must be answered, also when the service already runs.
     try { front() } catch (_: Exception) { }
+    settle()
     when (i?.action) {
       OK -> choose("ok")
       SEND -> choose("send-now")
       TEST -> main.postDelayed({ raise(Hit("fall", 0.0, 0.0, null), true) }, 5000)
     }
-    if (!Store.settings(this).optBoolean("on") && Store.asking(this) == null && i?.action != TEST) stopSelf()
+    if (!wanted && Store.asking(this) == null && i?.action != TEST) stopSelf()
     return START_STICKY
   }
 
+  private val wanted get() = Store.settings(this).let { it.optBoolean("on") || it.optBoolean("near") }
+
   override fun onDestroy() {
     live = null
+    Relay.of(this).carry(false)
     sensors.unregisterListener(this)
     try { places.removeUpdates(this) } catch (_: Exception) { }
     sender?.stop(); silence()
@@ -143,12 +161,16 @@ class GuardService : Service(), SensorEventListener, LocationListener {
   override fun onAccuracyChanged(s: Sensor?, a: Int) {}
   override fun onSensorChanged(e: SensorEvent) {
     lastReading = SystemClock.elapsedRealtime()
-    if (appOpen) { detector.reset(); return }
+    if (appOpen) { detector.reset(); falls?.reset(); return }
     val (x, y, z) = e.values
     val at = fix
     // Readings arrive in batches, so the speed is compared with the time of the reading, not with now.
     val speed = at?.takeIf { it.hasSpeed() && kotlin.math.abs(e.timestamp - it.elapsedRealtimeNanos) < 4_000_000_000 }?.let { it.speed * 3.6 }
-    val hit = detector.add(e.timestamp / 1_000_000, sqrt((x * x + y * y + z * z).toDouble()) / SensorManager.GRAVITY_EARTH, speed) ?: return
+    val ms = e.timestamp / 1_000_000; val one = SensorManager.GRAVITY_EARTH.toDouble()
+    val rule = detector.add(ms, sqrt((x * x + y * y + z * z).toDouble()) / one, speed)
+    // On a moving vehicle every bump looks a little like a fall. There only the crash rule asks.
+    val person = falls?.add(ms, x / one, y / one, z / one)?.takeIf { (speed ?: 0.0) < 15 }
+    val hit = rule ?: person ?: return
     main.post { raise(hit, false) }
   }
 
@@ -223,7 +245,7 @@ class GuardService : Service(), SensorEventListener, LocationListener {
     else { Store.change(this, id) { it.put("end", how) }; notifyAlarm() }
     awake?.let { if (it.isHeld) it.release() }
     changed?.invoke()
-    if (!Store.settings(this).optBoolean("on")) stopSelf()
+    if (!wanted) stopSelf()
   }
 
   // The app is on the screen now and looks after the emergency from here.
@@ -275,7 +297,7 @@ class GuardService : Service(), SensorEventListener, LocationListener {
   private fun build(channel: String) = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else @Suppress("DEPRECATION") Notification.Builder(this)
   private fun app() = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 1, it, PendingIntent.FLAG_IMMUTABLE) }
   private fun watching() = build(WATCH).setSmallIcon(R.drawable.zimma_guard).setColor(Color.rgb(194, 39, 27)).setOngoing(true).setContentIntent(app())
-    .setContentTitle(say("Zimma is watching for a fall or crash", "ذمہ گرنے یا ٹکر پر نظر رکھے ہوئے ہے"))
+    .setContentTitle(if (watchingFalls || Store.settings(this).optBoolean("on")) say("Zimma is watching for a fall or crash", "ذمہ گرنے یا ٹکر پر نظر رکھے ہوئے ہے") else say("Ready to carry a call for help from a phone nearby", "قریبی فون کی مدد کی پکار پہنچانے کے لیے تیار"))
     .setContentText(say("The microphone is only used while it asks “Are you OK?”", "مائیک صرف «آپ ٹھیک ہیں؟» پوچھتے وقت چلتا ہے۔")).build()
   private fun notifyAlarm() {
     val q = Store.asking(this) ?: return

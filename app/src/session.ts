@@ -7,7 +7,7 @@ import {live,ringing,silent,type Question} from './signals'
 
 export interface Saved{
  access?:boolean[];deviceId:string;base:string;welcomed:boolean;profile:Profile;dirty?:boolean;
- pending?:Pending;last?:Emergency;config?:Config;home?:Home;lang?:Lang;protect?:boolean;aloud?:boolean
+ pending?:Pending;last?:Emergency;config?:Config;home?:Home;lang?:Lang;protect?:boolean;near?:boolean;aloud?:boolean
 }
 export function message(error:unknown){
  return error instanceof Error && !/network|abort|fetch|timeout|JSON/i.test(error.message)?error.message:'Cannot reach the server.'
@@ -51,7 +51,12 @@ export class Session {
  // Nothing is being asked for, so protection may watch. A closed emergency still on the screen does not stop it.
  get idle(){return !this.data.pending||!!this.data.last&&closed(this.data.last)}
  // Time left before protection watches again. Nothing while an emergency is going on.
- guard(now=Date.now()){return this.idle?Math.max(0,this.rest-now):undefined}
+ // The pause is 5 seconds. More than that means the phone's clock was set back, and that must not keep protection off.
+ guard(now=Date.now()){
+  if(!this.idle)return
+  const left=this.rest-now
+  return left>5000?0:Math.max(0,left)
+ }
  save(patch:Partial<Saved>){
   const before=this.idle
   this.data={...this.data,...patch}

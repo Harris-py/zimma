@@ -8,12 +8,15 @@ export interface Motion {
  event?:{kind:'fall'|'crash';sensor:NonNullable<Emergency['sensor']>}
 }
 
-// Times are milliseconds on a monotonic clock. Never bridge a pause in sampling.
+// Times are milliseconds on a monotonic clock. Never bridge a pause in a drop.
 export function detect(previous:Motion, s:Sample,mode:Mode):Motion {
  const {ms,g,spin,speed}=s
- if(ms===previous.last)return {...previous,event:undefined} // the same reading delivered twice
- const contiguous=previous.last!==undefined && ms>previous.last && ms-previous.last<=100
- const m:Motion=contiguous&&!previous.event?{...previous}:{}
+ const step=ms-(previous.last??NaN)
+ // The same reading twice, or one that arrives late, changes nothing. A bigger step back means the clock was changed: start again.
+ if(step<=0&&step>=-100)return previous.event?{last:previous.last}:{...previous,event:undefined}
+ // A pause ends a drop. A crash has its own time limits, so a short pause between the hit and the stop must not lose it.
+ const m:Motion=previous.event||!(step>0)?{}:step<=100?{...previous}:
+  {moving:previous.moving,speed:previous.speed,impact:previous.impact,hit:previous.hit,spin:previous.impact===undefined?undefined:previous.spin}
  m.last=ms
  m.peak=Math.max(m.peak??0,g)
  if(mode==='drop'){

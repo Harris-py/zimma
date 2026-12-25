@@ -10,6 +10,10 @@ object Store {
   fun settings(c: Context) = JSONObject(box(c).getString("settings", null) ?: "{}")
   fun settings(c: Context, v: JSONObject) { box(c).edit().putString("settings", v.toString()).commit() }
 
+  // Sealed alerts, ours and those we carry.
+  @Synchronized fun bag(c: Context) = try { org.json.JSONArray(box(c).getString("bag", null) ?: "[]").let { a -> (0 until a.length()).map { a.getJSONObject(it) } } } catch (_: Exception) { emptyList() }
+  @Synchronized fun bag(c: Context, v: List<JSONObject>) { box(c).edit().putString("bag", org.json.JSONArray(v).toString()).commit() }
+
   // One question at a time. choice: nothing, "ok" or "send-now". id: the server has it.
   @Synchronized fun asking(c: Context): JSONObject? = box(c).getString("asking", null)?.let { JSONObject(it) }
   @Synchronized fun ask(c: Context, v: JSONObject?) {

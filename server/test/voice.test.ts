@@ -57,6 +57,8 @@ test('a crew note: opposites, both at once, questions and guesses',()=>{
   ['مریض ہوش میں ہے لیکن جواب نہیں دے رہا',''],['Patient awake?',''],['ہوش میں ہے؟',''],['Keep him awake',''],['شاید ہوش میں ہے',''],['اگر ہوش میں ہے تو بتائیں',''],['خون بند ہو جائے گا',''],
   // A crew writes dangers down itself.
   ['گھر میں آگ لگی ہے','']])assert.equal(both(text)[1],crew,text)
+ // A misspelt "blood … stopped" stays silent. It must never say that it still bleeds.
+ assert.deepEqual(both('خوند نکلنا بند ہو گیا ہے'),['',''])
  assert.deepEqual(crewSigns('خون بند ہو گیا ہے، مریض ہوش میں ہے۔')[0],{k:'awake',v:'yes',said:'مریض ہوش میں ہے'})
 })
 test('silence never reaches the model, and its made-up words are dropped',()=>{

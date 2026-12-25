@@ -1,3 +1,5 @@
+import {Connect} from './Connect'
+import type {Relayed} from './guard'
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react'
 import {Alert,Animated,BackHandler,Share,ScrollView,StyleSheet,View,useWindowDimensions} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
@@ -26,8 +28,8 @@ function Answers<K extends YesNo>({keys,choose}:{keys:readonly K[];choose:(k:K)=
  return <View style={[st.row,{flexWrap:'wrap'}]}>{keys.map(k=><Button key={k} big={k!=='unsure'} label={t(choices[k])} fill={k==='unsure'?undefined:c.ink} onPress={()=>choose(k)} style={k==='unsure'?{width:'100%'}:{flexGrow:1,minWidth:120}}/>)}</View>
 }
 const look:Record<Stage,[Key,IconName]>={sent:['Sent','send'],seen:['Seen','eye'],ambulance:['Ambulance','ambulance'],hospital:['Hospital','hospital']}
-function Track({e}:{e?:Emergency}){
- const {t}=useApp(),steps=track(e),next=steps.findIndex(x=>!x.done)
+function Track({e,brought}:{e?:Emergency;brought?:boolean}){
+ const {t}=useApp(),steps=track(e).map(x=>brought&&x.id==='sent'?{...x,done:true}:x),next=steps.findIndex(x=>!x.done)
  return <View><View style={{position:'absolute',top:21,start:'12.5%',width:'75%',flexDirection:'row'}}>{steps.slice(1).map(x=><View key={x.id} style={{flex:1,height:3,backgroundColor:x.done?c.ink:c.line}}/>)}</View>
  <View style={{flexDirection:'row'}}>{steps.map(({id,done,at},i)=><View key={id} accessible accessibilityLabel={t(look[id][0])+', '+(at?time(at):t(done?'done':'waiting'))} style={{flex:1,alignItems:'center',gap:2}}>
  <View style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}>{!!e&&i===next&&<Pulse size={44} color={c.moving}/>}
@@ -96,7 +98,7 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  const mine=helperCard(profile,p.body)
  const unknown=unknownPlace(p,e)
  const quiet=silent(p,e),ring=quiet?undefined:ringing(e,Date.now(),s.offset),ringNow=ring&&p.ringDone!==ring.until?ring.until:undefined
- const card=nextCard(p,e),question=card?undefined:nextQuestion(p,e)
+ const card=nextCard(p,e),question=card||status==='on_scene'||status==='to_hospital'?undefined:nextQuestion(p,e)
  const shut=useCallback(()=>find(false),[])
  const away=finding&&!card&&!ringNow&&!unknown
  useAloud(spoken(p,e),wantsVoice(s.data)&&active&&!quiet&&!ringNow&&!away&&!recording,lang)
@@ -157,7 +159,7 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  {s.online&&s.state?.networkOn===false&&<Hint color={c.amber}>{t('No control room is watching right now. Call for help yourself too.')}</Hint>}
  {news&&<Hint color={c.amber}>{t(news)}</Hint>}
  </View>}
- <Evidence id={e.id} other={other} full={more} paused={!!ringNow||away||helper} quiet={quiet}/>
+ <Evidence id={e.id} other={other} full={more||(other&&!card&&!question)} paused={!!ringNow||away||helper} quiet={quiet}/>
  {more?<View>
  {mine&&<Row icon="card" label={t('Show this to a helper')} detail={t('Medical card. No signal needed.')} onPress={()=>show(true)}/>}
  {row('place','Describe the place','home',<Place/>,e.landmark)}
@@ -200,21 +202,24 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
 const smsWait=10000
 function Unsent({now,sound}:{now:number;sound:ReactNode}){
  const {s,t}=useApp(),p=s.data.pending!,number=s.data.config?.smsNumber
- const [more,open]=useState(false)
+ const [more,open]=useState(false),[way,setWay]=useState<Relayed>('off'),brought=way==='delivered'
+ const [settled,settle]=useState(false);useEffect(()=>{const id=setTimeout(()=>settle(true),4000);return()=>clearTimeout(id)},[])
  const [show,openCard]=useState(false),mine=helperCard(s.data.profile,p.body)
  const ok=p.action==='ok',late=now-p.created>=smsWait&&!ok
  const call=<Button icon="phone" style={st.grow} label={t('Call 1122')} onPress={()=>dial('1122',t)}/>
  const cancel=()=>Alert.alert(t('Cancel this request?'),t(p.attempted?'It may already have reached the server. Zimma will check, and tell you if help was asked for.':'It has not been sent.'),[{text:t('Keep trying'),style:'cancel'},{text:t('Cancel this request'),style:'destructive',onPress:()=>s.decide('ok')}])
  if(show&&mine)return <Helper p={mine} close={()=>openCard(false)}/>
  return <Page footer={<>{sound}
- {late&&number&&<Button big fill={c.red} icon="text" label={t('Send by SMS')} onPress={()=>textTo([number],smsText(p,s.data.profile.name),t)}/>}
+ {late&&!brought&&number&&<Button big fill={c.red} icon="text" label={t('Send by SMS')} onPress={()=>textTo([number],smsText(p,s.data.profile.name),t)}/>}
  <View style={st.row}>{call}<Button style={st.grow} icon="more" label={t('More')} onPress={()=>open(!more)}/></View></>}>
  <View style={{flex:1,justifyContent:'center',gap:14}}>
- <T bold size={44} accessibilityRole="header" accessibilityLiveRegion="assertive">{t(ok?'Your answer is not sent yet':'Not sent yet')}</T>
- <Track/>
- <T size={19} color={c.muted}>{s.error?known(t,s.error):t(now-p.created<3000?'Sending now.':'Waiting for the server.')}</T>
- <T size={19} color={c.muted}>{t('Keep this screen open. We will retry.')}</T>
- {late&&(number?<Hint>{t('Tap Send in Messages. The app will keep retrying.')}</Hint>:<Hint color={c.amber}>{t('No SMS number saved from the server.')}</Hint>)}
+ <T bold size={44} accessibilityRole="header" accessibilityLiveRegion="assertive">{t(ok?'Your answer is not sent yet':brought?'Your request arrived':'Not sent yet')}</T>
+ <Track brought={brought}/>
+ {brought?<T size={19} color={c.muted}>{t(settled&&!s.online?'Your phone still has no internet, so you cannot see the ambulance here yet.':'Getting the live status.')}</T>
+ :<><T size={19} color={c.muted}>{s.error?known(t,s.error):t(now-p.created<3000?'Sending now.':'Waiting for the server.')}</T>
+ <T size={19} color={c.muted}>{t('Keep this screen open. We will retry.')}</T></>}
+ {!ok&&now-p.created>3000&&<Connect told={setWay}/>}
+ {late&&!brought&&(number?<Hint>{t('Tap Send in Messages. The app will keep retrying.')}</Hint>:<Hint color={c.amber}>{t('No SMS number saved from the server.')}</Hint>)}
  </View>
  {more&&<>{mine&&<Row icon="card" label={t('Show this to a helper')} onPress={()=>openCard(true)}/>}<Language/><Button label={t('Retry now')} onPress={()=>s.flush()}/>{!ok&&<Button label={t('Cancel this request')} onPress={cancel}/>}</>}
  {(more||!s.data.base)&&<ServerForm/>}

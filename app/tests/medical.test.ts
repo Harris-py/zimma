@@ -60,3 +60,11 @@ test('report headings and spaced phone numbers end the previous medical list',()
  }
  assert.deepEqual(pairs('Diagnosis: Asthma 0300 123 4567'),[])
 })
+
+test('report: a letter and a slip, and nothing from a sentence with doubt',()=>{
+ const of=(...l:string[])=>read(l).found.map(f=>f.field+' '+f.value)
+ assert.deepEqual(of('Please note an allergy to Codeine and Bee stings.'),['allergies Codeine','allergies Bee stings'])
+ assert.deepEqual(of('Allergy status: Shellfish','H/O: Migraine; COPD'),['allergies Shellfish','conditions Migraine','conditions COPD'])
+ for(const l of ['There is no known allergy.','She does not have an allergy to penicillin.','Her mother has an allergy to eggs.','An allergy to latex was ruled out','Possible allergy to iodine','H/O fall from stairs'])assert.deepEqual(of(l),[],l)
+ assert.ok(read(['Pt. Hina Saleem   Bl. Gp. B+']).blood);assert.ok(read(['Blood        O-']).blood);assert.equal(read(['Blood pressure 120/80']).blood,undefined)
+})

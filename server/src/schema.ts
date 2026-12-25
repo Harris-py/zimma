@@ -2,10 +2,12 @@ import {z} from 'zod'
 import {groups,services} from './db.ts'
 
 const teams=['emergency','surgery','anaesthesia','children','heart','brain'] as const
-// PostgreSQL text and JSONB cannot store a zero byte.
-const plainText=z.string().trim().regex(/^[^\0]*$/u)
+// PostgreSQL text and JSONB cannot store a zero byte, and JSONB no half of an emoji, which a cut-off text can end with.
+const plainText=z.string().overwrite(t=>t.replace(/\p{Cs}/gu,'\ufffd')).trim().regex(/^[^\0]*$/u)
 export const text=plainText.max(1600)
 export const short=plainText.min(1).max(160)
+// A call for help is never refused because its note is long. The end is cut.
+const cutText=z.string().transform(t=>t.trim().slice(0,1600).replace(/[\ud800-\udbff]$/,'')).pipe(text)
 export const id=z.uuid()
 export const kinds=['fall','crash','hurt','ill','other_person'] as const
 export const lat=z.number().min(-90).max(90),lng=z.number().min(-180).max(180)
@@ -38,7 +40,7 @@ export const advice=z.object({needs:z.array(need).min(1).max(5),text:plainText.m
 export const bloodRequest=z.object({group:z.enum(groups),component:z.enum(['red_cells','plasma','platelets']),bags:z.int().min(1).max(50),neededBy:timestamp,
  urgency:z.union([z.literal(1),z.literal(2),z.literal(3)]),targets:z.array(short).min(1).max(5).refine(t=>new Set(t).size===t.length)})
 export const bloodAnswer=z.object({yes:z.boolean(),bags:z.int().min(1).max(50).optional(),reason:plainText.max(300).optional()})
-export const call=z.object({...point,kind:z.enum(kinds),note:text.optional(),people:z.int().min(1).max(1000).default(1),
+export const call=z.object({...point,kind:z.enum(kinds),note:cutText.optional(),people:z.int().min(1).max(1000).default(1),
   locationAt:timestamp.optional(),sensor:z.object({peakG:z.number(),freeFallMs:z.number(),spin:z.number(),speedKmh:z.number().optional()}).optional(),
   demo:z.boolean().default(false),clientId:short.optional(),
   // A wrong number must not stop the alert, and must not bring back the sender's card either.

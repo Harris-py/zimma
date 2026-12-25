@@ -4,15 +4,16 @@ export interface Bus {
 }
 export function localBus():Bus{
  const listeners=new Set<(v:number)=>void>()
- let timer:NodeJS.Timeout|undefined
+ let timer:NodeJS.Timeout|undefined,last=0
  return {
   version:Date.now(),
   publish(){
    this.version++
+   // One change goes out almost at once. A burst is sent at most twice a second, so many screens do not all ask at the same time.
    timer??=setTimeout(()=>{
-    timer=undefined
+    timer=undefined;last=Date.now()
     for(const fn of listeners)fn(this.version)
-   },500)
+   },Math.max(60,500-(Date.now()-last)))
   },
   subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
   close(){clearTimeout(timer);listeners.clear()}

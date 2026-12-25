@@ -4,6 +4,7 @@ import Svg,{Polyline,Line} from 'react-native-svg'
 import {useApp} from '../src/runtime'
 import {statusLine} from '../src/signals'
 import {guard} from '../src/guard'
+import {allowNear} from '../src/device'
 import {Button,Page,T,c,st,Hint,Toggle,Pick} from '../src/ui'
 const hears={yes:'During the question the phone listens for “help”. The sound stays on this phone and is not saved.',
  no:'This phone cannot listen by itself. Use the buttons during the question.',
@@ -28,6 +29,19 @@ function Closed({on}:{on:boolean}){
  <Button label={t('Try the alarm')} disabled={!on} onPress={()=>Alert.alert(t('Try the alarm?'),t('It rings in 5 seconds. Lock the phone to test it. Tap I’m OK, or help is asked for in the demo.'),[{text:t('Cancel'),style:'cancel'},{text:t('Start'),onPress:()=>{try{guard?.test()}catch{/* nothing started */}}}])}/>
  </View>
 }
+// Carry a sealed call for help for somebody nearby who has no internet.
+function Near(){
+ const {s,t}=useApp(),on=!!s.data.near,[l,set]=useState<ReturnType<NonNullable<typeof guard>['links']>>()
+ useEffect(()=>{if(!guard)return;const look=()=>{try{set(guard!.links())}catch{/* older app */}};look();const id=setInterval(look,2000);return ()=>clearInterval(id)},[])
+ if(!guard||!l?.canRelay)return null
+ return <View style={{gap:12}}>
+ <T bold size={20}>{t('Help phones near you')}</T>
+ <Toggle label={t('Carry calls for help')} value={on} change={v=>{if(!v)return void s.save({near:false});allowNear().then(ok=>ok?s.save({near:true}):Alert.alert(t('Bluetooth is not allowed'),t('Allow “Nearby devices” in phone settings.'))).catch(()=>{})}}/>
+ <Hint>{t('If somebody close to you needs help and has no internet, your phone takes their sealed request over Bluetooth and sends it. You cannot read it.')}</Hint>
+ {on&&!l.bluetooth&&<Button label={t('Turn on Bluetooth')} onPress={()=>guard?.connect('bluetooth')}/>}
+ {on&&l.carrying>0&&<T medium color={c.amber}>{t('Carrying {n} now. Connect to the internet to send it.',{n:l.carrying})}</T>}
+ </View>
+}
 export default function Sensors(){
  const {s,t,graph,motion,armed,watch,arm,mode,choose,location}=useApp()
  const last=graph.at(-1),status=statusLine({base:s.data.base,loading:s.loading,online:s.online,networkOn:s.state?.networkOn,watch,location})
@@ -45,5 +59,6 @@ export default function Sensors(){
  {line(t('Motion'),(last?.g.toFixed(2)??'…')+' g')}{line(t('Spin'),(last?.spin.toFixed(2)??'…')+' rad/s')}{line(t('Last free fall'),(motion.lastFall??0).toFixed(0)+' ms')}{line(t('Peak'),(motion.peak?.toFixed(2)??'0')+' g')}{line(t('Speed'),last?.speed===undefined?'…':last.speed.toFixed(1)+' km/h')}
  </View>
  <Closed on={armed}/>
+ <Near/>
  </Page>
 }

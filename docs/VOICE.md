@@ -30,6 +30,8 @@ Caller notes:
 
 Six invented notes in a clear computer voice (macOS "Lekha", Hindi), about 5 seconds each, on an Intel laptop. All six gave the right suggestions in 2 to 5 seconds, with some spelling mistakes. Silence and steady noise gave nothing.
 
-**This is not an accuracy score.** The word rules were adjusted using these same notes. It has not been tested on real people, crying, street noise, Punjabi or Pashto.
+**On 299 public recordings of real people reading Urdu, 23% of the words were wrong** (see [AI.md](AI.md)). Those people read calmly in quiet rooms.
+
+**The six notes are not an accuracy score.** The word rules were adjusted using these same notes. It has not been tested on real people, crying, street noise, Punjabi or Pashto.
 
 Crew notes: 34 invented sentences in computer voices (22 Hindi, 12 English). The server first lets the model choose the language and keeps the text only if it is English. Otherwise it asks again in Urdu. This takes longer than a caller's note. A caller's note is always written as Urdu, so an English one often comes out as nonsense.

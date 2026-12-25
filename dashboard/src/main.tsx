@@ -18,7 +18,7 @@ import {news} from './visual'
 import {t,tServer,useLang} from './strings'
 import {hm,since,demoName,words} from './model'
 import Login from './Login'
-import {SharedMap,Family,Locate} from './Public'
+import {SharedMap,Family,Locate,Join} from './Public'
 import Control from './Control'
 import Crew from './Crew'
 
@@ -118,5 +118,5 @@ function App(){
   const [logout]=useState(()=>(reason='')=>{sessionStorage.removeItem(key);set(null);setMessage(reason)})
   return session?<Workspace session={session} logout={logout}/>:<Login message={message} onLogin={v=>{sessionStorage.setItem(key,JSON.stringify(v));set(v)}}/>
 }
-const query=new URLSearchParams(location.search),share=query.get('share'),family=query.get('family'),locate=query.get('locate')
-createRoot(document.getElementById('root')!).render(share!==null?<SharedMap token={share}/>:family!==null?<Family token={family}/>:locate!==null?<Locate token={locate}/>:<App/>)
+const query=new URLSearchParams(location.search),share=query.get('share'),family=query.get('family'),locate=query.get('locate'),join=query.has('join')
+createRoot(document.getElementById('root')!).render(share!==null?<SharedMap token={share}/>:family!==null?<Family token={family}/>:locate!==null?<Locate token={locate}/>:join?<Join/>:<App/>)

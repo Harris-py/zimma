@@ -21,6 +21,8 @@ import {worker,refreshDemo} from './worker.ts'
 import {roads,type Fetcher} from './roads.ts'
 import type {Ears} from './ai/hear.ts'
 import {listen} from './ai/listen.ts'
+import {join} from './join.ts'
+import {carried,deliver as bring,relayKey} from './relay.ts'
 
 export interface Options {
  db?:DB; pin?:string; gateway?:Gateway; keys?:string[]; origins?:string[]
@@ -76,7 +78,8 @@ export async function build(o:Options={}){
  })
  app.setNotFoundHandler(async(_req,reply)=>reply.code(404).send({error:'Not found.'}))
  app.get('/api/health',async()=>({ok:true,networkOn:await network(db)}))
- const config={demoMode:true,center:[center.lng,center.lat],smsNumber:phone(g.number??''),checkSeconds:30}
+ const relay=await relayKey(db)
+ const config={demoMode:true,center:[center.lng,center.lat],smsNumber:phone(g.number??''),checkSeconds:30,relayKey:relay.getPublicKey('base64')}
  app.get('/api/config',async()=>({...config,networkOn:await network(db)}))
  app.get('/api/places',async()=>places)
  app.get('/api/accounts',async()=>db.query('select account,role,label from accounts where account is not null order by role,account'))
@@ -96,6 +99,17 @@ export async function build(o:Options={}){
    limit('device:'+req.ip,300)
    const {deviceId}=z.object({deviceId:short}).parse(req.body)
    return db.transaction(async tx=>session(tx,await identity(tx,'device:'+deviceId)))
+ })
+ // Another phone brings a sealed alert. That phone must be signed in, but it learns nothing from it.
+ app.post('/api/relay',async req=>{
+   const {sealed}=carried.parse(req.body)
+   const result=await db.transaction(async tx=>{
+    const me=await authenticate(tx,bearer(req))
+    limit('relay:'+me.id,60)
+    return bring(tx,g,relay,sealed,me.id)
+   })
+   publish()
+   return result
  })
  app.get('/api/stream',async(req,reply)=>{
    await db.transaction(tx=>authenticate(tx,bearer(req,true)))
@@ -123,6 +137,7 @@ export async function build(o:Options={}){
  })
  partnerApi(app,db,g,limit,publish,ways)
  linkRoutes(app,routes(app,db,bus,g,limit,ways,o.publicUrl?.replace(/\/$/,'')),db,links,limit,publish,production,ways)
+ if(!production)join(app,o.publicUrl?.replace(/\/$/,''))
  if(existsSync(root+'dashboard/dist/index.html'))await app.register(serve,{root:root+'dashboard/dist'})
  if(o.timer!==false){await queue.tick();queue.start()}
  return {app,db,tick:queue.tick,links,live}

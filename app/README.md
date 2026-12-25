@@ -1,1 +1,1 @@
-The Android and iPhone app goes here. See [the build plan](../docs/BUILD.md).
+The Zimma phone app for Android and iPhone. How to run, build and test it: [NOTES.md](NOTES.md).

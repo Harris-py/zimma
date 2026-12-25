@@ -3,7 +3,7 @@ import {ArrowRight,Check,Hospital as Clinic,Sparkle,Baby,User,Accessibility,Sire
 import type {Point,Referral,Emergency,Need,Team,Hospital,BringTo} from '../../shared/types'
 import {blood,needs,words,km,estimate,demoName,finished,hm} from './model'
 import {useDesk,Availability,Empty,Choice,NeedIcon,Needs} from './ui'
-import {referralProblem,gates,escorts,teams} from './rules'
+import {referralProblem,rankHospitals,leaveOrder,gates,escorts,teams} from './rules'
 import {spotNames} from './next'
 import {MapsLink} from './Record'
 import {Photos} from './media'
@@ -21,12 +21,6 @@ export function AgeChip({age}:{age:Referral['age']}){const a=ages.find(a=>a.v===
 export const spotName=(s:BringTo['spot'])=>t(spotNames[s]??s)
 export function BringBig({b}:{b?:BringTo}){
   return b?<div className="bring" role="status"><DoorOpen/><span><small>{t('Bring to')}</small><strong>{spotName(b.spot)}</strong></span>{b.gate&&<b dir="auto">{b.gate}</b>}</div>:null
-}
-
-// Best first: offered to take this patient, has what is needed, then the shortest drive. A person chooses.
-export function rankHospitals<H extends Hospital>(list:H[],origin:Point,want:Need[],ready:string[]=[]){
-  const score=(h:H)=>(h.majorIncident?8:0)+(ready.includes(h.id)?0:4)+(want.every(n=>h.services.includes(n))?0:2)+(h.status==='call_first'?1:0)
-  return [...list].sort((a,b)=>score(a)-score(b)||km(origin,a)-km(origin,b))
 }
 
 export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;advised?:Need[];complete:()=>void}){
@@ -71,6 +65,7 @@ export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;ad
       <fieldset><legend>{t('Age')}</legend><Choice label={t('Age')} options={ages.map(a=>({...a,text:t(a.text)}))} value={age as 'adult'} change={setAge}/></fieldset></div>
     {photos.length>0&&<fieldset><legend>{t('Injury photos to send')}</legend><Photos list={photos} picked={photos.filter(p=>!skip.includes(p.id)).map(p=>p.id)} pick={id=>leaveOut(o=>o.includes(id)?o.filter(x=>x!==id):[...o,id])}/></fieldset>}
     <fieldset><legend>{t('Choose 1 to 5 hospitals')} <span className="count">{targets.length} / 5</span></legend>
+      <small>{t('Distance is a straight line, not the road. Minutes are a guess.')}</small>
       <div className="hospital-cards">{visible.map(h=>{const on=targets.includes(h.id),d=km(origin,h);return <button type="button" key={h.id} className="hospital-card" aria-pressed={on} disabled={targets.length===5&&!on} onClick={()=>target(on?targets.filter(id=>id!==h.id):[...targets,h.id])}>
         <span className="drive"><strong>{estimate(d)}</strong><small>{t('min')}</small></span>
         <span className="grow"><b dir="auto">{demoName(h.name)}</b><small>{t('{n} km',{n:d.toFixed(1)})}{!!h.teams?.length&&' · '+h.teams.map(x=>t(teams[x as Team]??x)).join(', ')}</small>
@@ -115,7 +110,7 @@ export function Departure({r,e,origin}:{r?:Referral;e?:Emergency;origin:Point}){
   const {s,send,busy}=useDesk()
   const [choice,set]=useState('')
   const accepted=r?.targets?.find(x=>x.reply==='accepted')?.hospitalId??e?.hospital?.id??r?.goingTo
-  const options=s.hospitals.filter(h=>h.safetyNet&&h.id!==s.me.hospitalId||h.id===accepted).sort((a,b)=>km(origin,a)-km(origin,b))
+  const options=leaveOrder(s.hospitals.filter(h=>h.safetyNet&&h.id!==s.me.hospitalId||h.id===accepted),origin,r?.needs??e?.needs)
   const dest=options.find(h=>h.id===choice)??options.find(h=>h.id===accepted)??options[0]
   const path=e?'/emergencies/'+e.id+'/leave':'/referrals/'+r?.id+'/depart'
   if(r&&finished(r))return null
@@ -129,5 +124,6 @@ export function Departure({r,e,origin}:{r?:Referral;e?:Emergency;origin:Point}){
     {options.length>1?<label><span>{t('Go to')}</span><select value={dest?.id??''} onChange={ev=>set(ev.target.value)}>{options.map(h=><option key={h.id} value={h.id}>{said(h)}</option>)}</select></label>:<b dir="auto">{dest?said(dest):t('Nearest open hospital')}</b>}
     <button className={yes||!e?'primary':''} disabled={busy} onClick={()=>send(path,{hospitalId:dest?.id})}>{t('Leave now')}<ArrowRight className="flip"/></button>
     {!yes&&<small>{t('You can leave without an answer.')}</small>}
+    {dest&&<small>{t('Straight line, not the road')}</small>}
   </div>
 }

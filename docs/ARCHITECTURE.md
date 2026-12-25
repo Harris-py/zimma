@@ -16,6 +16,8 @@ flowchart LR
   P[Phone app] -->|internet| S[Zimma server]
   P -. no internet: SMS .-> G[Android phone with our SIM]
   G <-->|same Wi-Fi| S
+  P -. no internet: Bluetooth .-> N[Zimma phone nearby]
+  N -->|sealed alert| S
   X[Partner apps] -->|connector| S
   S <--> D[(Postgres)]
   S -->|live| C[Control room]
@@ -35,6 +37,15 @@ flowchart LR
 - Phone to server: normal web requests. Each emergency has an ID made on the phone, so sending it five times creates one emergency.
 - Server to screens: a tiny "changed" message. The screen then fetches only what it is allowed to see.
 - Every screen also checks every 10 seconds, in case a message was missed.
+
+## No internet: a phone nearby carries it (Android)
+1. The phone locks the alert with the server's public key. Only the server can open it.
+2. It advertises "I need help" over Bluetooth Low Energy: no name and no place, only a short code made from the sealed bytes.
+3. A Zimma phone nearby, with "Carry calls for help" on, connects by itself and takes the sealed alert. No pairing.
+4. With internet it hands the alert to the server at once. Without, it keeps it for up to 2 hours and can pass it on, at most 3 phones in a row.
+5. The server returns a sealed receipt. If the two phones are still near each other, the first phone can say truthfully that control has the request.
+
+Android 10 or newer. Expected range is about a room to a street, and we have not measured it. iPhone does not have this part. A carrier who switches the phone off loses what it carried, so the first phone keeps trying by itself too.
 
 ## SMS with our own number
 **Sending help with no internet:** the phone opens the SMS app with the kind, place and time already written. The person presses send. iPhone never lets an app send an SMS silently.
