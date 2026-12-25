@@ -99,8 +99,9 @@ export async function respond(tx:Tx,id:string,b:z.infer<typeof s.answer>){
 export async function replace(tx:Tx,me:Me,id:string,reason:string,unit?:string){
  // Same order of locks as respond(): the unit first, then the emergency.
  const [had]=await tx.query<{unit_id:string|null}>('select unit_id from incidents where id=$1',[id])
- if(had?.unit_id)await tx.query('select 1 from units where id=$1 for update',[had.unit_id])
- const [i]=await tx.query<{status:string;unit_id:string|null}>('select status,unit_id from incidents where id=$1 for update',[id])
+ // Always in the same order, so two of these can never wait for each other.
+ await tx.query('select 1 from units where id=any($1::uuid[]) order by id for update',[[had?.unit_id,unit].filter(Boolean)])
+ const [i]=await tx.query<{status:string;unit_id:string|null;unknown:boolean}>('select status,unit_id,unknown_location "unknown" from incidents where id=$1 for update',[id])
  check(i&&(me.role==='control'||i.unit_id===me.unitId),'Emergency not found.',404)
  check(i.unit_id&&i.unit_id===had.unit_id&&['assigned','on_scene'].includes(i.status),'No ambulance is on this emergency now.',409)
  check(unit!==i.unit_id,'Choose another unit.',409)
@@ -117,10 +118,13 @@ export async function replace(tx:Tx,me:Me,id:string,reason:string,unit?:string){
  await log(tx,id,'The ambulance cannot continue. Finding another.')
  await log(tx,id,reason,me.label,true)
  if(unit)await assign(tx,me,id,unit)
+ // Without a known place the pin is only the city centre. No crew may be sent there: a person decides.
+ else if(i.unknown)await tx.query('update incidents set needs_human=true where id=$1',[id])
  else await tx.query('select offer_nearest($1)',[id])
 }
 // A hospital may take back its yes only before the crew leaves. After that the patient is on the road to its door.
 export async function withdraw(tx:Tx,ref:string,reason:string){
+ await tx.query('select 1 from incidents where request_id=$1 for update',[ref])   // the emergency first, as in leave()
  const [r]=await tx.query<{status:string}>('select status from requests where id=$1 and accepted_by_facility=my_facility() for update',[ref])
  check(r,'Referral not found.',404)
  check(r.status==='accepted','The crew is already on the way. Phone the control room.',409)

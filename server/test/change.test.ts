@@ -38,6 +38,7 @@ test('another ambulance, and a hospital that takes back its yes',async t=>{
   assert.ok(open.log.some(l=>l.text==='The ambulance cannot continue. Finding another.'))
   assert.equal((await db.query<{on_duty:boolean}>('select on_duty from units where id=$1',[a.me.unitId]))[0].on_duty,false)
   assert.equal(await code(x.path+'/arrived',a.token),409)
+  assert.ok(!(await state(a.token)).referrals!.some(r=>r.id===x.id),'the old crew no longer reads the hospital request')
   assert.equal(await held(h),before+1)
   await duty(a)
   assert.equal((await db.query<{state:string}>('select state from offers where incident_id=$1 and unit_id=$2',[x.e.id,a.me.unitId]))[0].state,'declined')
@@ -65,6 +66,14 @@ test('another ambulance, and a hospital that takes back its yes',async t=>{
   await call(x.path+'/replace',a.token,why)
   const now=(await find(c,x.e.id))!
   assert.equal(now.status,'open');assert.equal(now.needsHuman,true)
+  await call(x.path+'/close',c.token,{reason:'Test over'})
+ })
+ await t.test('the place is not known: nobody is sent to the city centre',async()=>{
+  const x=await scene([h])
+  await db.query('update incidents set unknown_location=true where id=$1',[x.e.id])
+  await call(x.path+'/replace',a.token,why)
+  assert.equal((await find(c,x.e.id))!.needsHuman,true)
+  assert.equal((await db.query("select 1 from offers where incident_id=$1 and state='offered'",[x.e.id])).length,0)
   await call(x.path+'/close',c.token,{reason:'Test over'})
  })
  await t.test('a hospital takes back its yes: the bed is free and another hospital can say yes',async()=>{

@@ -187,7 +187,7 @@ export async function referrals(tx:Tx,me:Me,id?:string):Promise<Referral[]>{
    left join targets mine on mine.request_id=r.id and mine.facility_id=$1
    -- Before a yes, a hospital that was asked sees how far away the patient is from itself.
    left join facilities dest on dest.id=coalesce(r.going_to,case when mine.reply='pending' then mine.facility_id end)
-   where (mine.facility_id is not null or r.from_facility=$1 or r.from_unit=$2) and ($3::uuid is null or r.id=$3)
+   where (mine.facility_id is not null or r.from_facility=$1 or r.from_unit=$2 and (i.id is null or i.unit_id=$2)) and ($3::uuid is null or r.id=$3)
    and ($3::uuid is not null or r.status not in ('arrived','cancelled') or r.created_at>now()-interval '1 day')
    order by r.status in ('arrived','cancelled'),r.created_at desc limit 200`,[me.hospitalId??null,me.unitId??null,id??null],'referrals')
  return rows.map(({km,...raw})=>{const r=Object.fromEntries(Object.entries(raw).filter(([,v])=>v!==null)) as unknown as Referral;return {...r,etaMin:km==null?undefined:Math.ceil(km*60/28),targets:r.targets??undefined,

@@ -3,7 +3,7 @@
 A voice note is written down by a computer, and danger words are shown to the control room as questions: **"Is this right? Tap to add it."**
 
 - **It decides nothing.** Nothing changes in the emergency until a person in the control room taps.
-- **Voice notes stay on this computer.** The server refuses an address anywhere else.
+- **Voice notes stay on this computer** unless you add a Gemini key. With a key, each note is sent to Google Gemini first, and this computer is the backup. Google may use notes sent with a free key to improve its products, so use only test voices with a free key.
 - **It never slows help.** It runs in the background. If it is off or broken, the note can still be played.
 - **A caller's note only suggests bad news.** "There is no fire" suggests nothing, and it never says "safe".
 - **A crew can speak too** ("Say how the patient is", at most 30 seconds). It suggests only awake, breathing and bleeding, good or bad. If the note says both, it suggests neither. The crew taps each one.
@@ -21,6 +21,8 @@ whisper-server -m ggml-large-v3-turbo-q5_0.bin -t 6 --host 127.0.0.1 --port 4300
 ```
 
 `node demo.mjs` finds it by itself. For the server alone, set `VOICE_AI_URL=http://127.0.0.1:4300`.
+
+**Use Gemini first (optional):** make a key at [Google AI Studio](https://aistudio.google.com/apikey) and start with `GEMINI_API_KEY=...`. `GEMINI_MODEL` picks another model (default `gemini-flash-latest`). Never put the key in the repo. We have not measured how well Gemini writes Urdu notes.
 
 **Turn it off:** stop `whisper-server`, or start with `VOICE_AI_URL=`.
 

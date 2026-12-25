@@ -7,7 +7,7 @@
 | Where | What it does | Model | Runs on | If it is wrong |
 |---|---|---|---|---|
 | **A person falls** | Decides to ask "Are you OK?" | 120 small decision trees (XGBoost), 64 KB | The phone, offline | The person taps "I'm OK" within 30 seconds. A missed fall can still be reported by hand |
-| **Voice note** | Writes down Urdu and shows danger words as questions | Whisper large v3 turbo, 574 MB | Our own computer | The control room does not tap it, and can play the note |
+| **Voice note** | Writes down Urdu and shows danger words as questions | Whisper large v3 turbo, 574 MB. Google Gemini first, if a key is added | Our own computer (Gemini: Google) | The control room does not tap it, and can play the note |
 | **Medical report photo** | Reads printed English text | Google ML Kit, inside the app | The phone, offline | The person checks every line, and picks the blood group by hand |
 | **Hearing "help" or "مدد"** | Sends help during the question | The phone's own speech reader | The phone | **Not proven.** The buttons and the 30 seconds work without it |
 

@@ -112,7 +112,7 @@ function Actions({e}:{e:Emergency}){
   const more=([['locate','Location',MapPinned,has('locate-link')&&['open','assigned','on_scene'].includes(e.status)],['note','Note',StickyNote,true],['add-patient','Add patient',UserPlus,e.status!=='checking'],
     ['close','Close it',CircleX,['open','assigned','on_scene'].includes(e.status)]] as const).filter(x=>x[3])
   return <div className="stack tight">
-    {action==='locate'?<LocationLink e={e} close={()=>act('')}/>:action==='replace'&&canReplace?<div className="box stack tight">
+    {action==='locate'?<LocationLink e={e} close={()=>act('')}/>:action==='replace'?canReplace&&<div className="box stack tight">
       {replaceReasons.map(reason=><button type="button" key={reason} className="big" disabled={busy} onClick={async()=>{if(await soft(path+'replace',{reason}))act('')}}>{t(reason)}</button>)}
       <button type="button" className="quiet big" disabled={busy} onClick={()=>act('')}><ArrowLeft className="flip"/>{t('Back')}</button>
     </div>:action?<form key={action} className="box stack tight" onSubmit={async ev=>{

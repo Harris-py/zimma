@@ -72,7 +72,7 @@ flowchart LR
 | Where | What it does | Model | Runs on | What we measured |
 |---|---|---|---|---|
 | A person falls | Decides to ask "Are you OK?" | 120 small decision trees (XGBoost), 64 KB | The phone, offline | 94% of 1,798 acted falls found, 4 false alarms in 2,707 daily activities |
-| Voice note | Writes down Urdu and shows danger words as questions | Whisper large v3 turbo | Our own computer | 23% of words wrong on 299 Urdu recordings, so a person confirms every suggestion |
+| Voice note | Writes down Urdu and shows danger words as questions | Whisper large v3 turbo. Google Gemini first, if you add a key | Our own computer (Gemini: Google) | Whisper: 23% of words wrong on 299 Urdu recordings, so a person confirms every suggestion |
 | Medical report photo | Reads printed English text to fill in the card | Google ML Kit and our fixed rules | The phone, offline | The person checks every line. ML Kit's own score is not known |
 | Hearing "help" or "مدد" | Sends help during the question | The phone's own speech reader | The phone | Not proven. The buttons and the countdown work without it |
 
@@ -101,6 +101,7 @@ From [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md):
 ## Tests
 
 ```bash
+for d in . server app dashboard partner-demo; do (cd $d && npm ci); done   # once
 npm test && (cd server && npm test) && (cd app && npm test) && (cd dashboard && npm test) && (cd partner-demo && npm test)
 node test/rescue.mjs         # 44-step full rescue, start to finish
 node test/break.mjs          # 84-step failure and recovery run
@@ -131,7 +132,7 @@ On 25 December 2026, **328 automated tests** passed across the database, server,
 - **Never contact a real emergency number.** The server refuses to text 1122, 15, 16, 115, 130, 911, 112 or 1020, and demo mode blocks calling them.
 - **Hospital data stays private.** Bed counts, reserves, blood counts and refusals stay in the hospital's own view and are never logged or sent elsewhere.
 - **Patient data is scoped.** Name, medical card, allergies and exact location go only to control, the assigned ambulance, the accepting hospital and the person.
-- **Sealed Bluetooth relay & local voice.** Nearby phones carry only encrypted bytes; voice notes never leave our own computer.
+- **Sealed Bluetooth relay & local voice.** Nearby phones carry only encrypted bytes; voice notes stay on our own computer, unless you add a Gemini key. Then they are sent to Google.
 - **Demo data is labelled.** Every invented hospital ends in `(demo)` and every staff screen marks its data as demo data.
 
 ## Licence and credits

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type {Emergency,Media} from '../../shared/types.ts'
 import {center,database} from '../src/db.ts'
 import {crewSigns,signs} from '../src/ai/signs.ts'
-import {clean,samples,spoken,wavOf,whisper,type Ears} from '../src/ai/hear.ts'
+import {clean,firstOf,gemini,samples,spoken,wavOf,whisper,type Ears} from '../src/ai/hear.ts'
 import {start} from './help.ts'
 
 const of=(text:string)=>signs(text).map(s=>s.k).sort()
@@ -167,4 +167,20 @@ test('a database from before the voice notes gets the table once',async()=>{
   let db=await database(undefined,dir);await db.exec('drop table hearings');await db.close()
   for(let i=0;i<2;i++){db=await database(undefined,dir);assert.equal((await db.query('select 1 from hearings')).length,0);await db.close()}
  }finally{await rm(dir,{recursive:true,force:true})}
+})
+
+test('Gemini writes the note, and our own computer is the backup',async t=>{
+ const {createServer}=await import('node:http')
+ let status=200,seen:any,key:unknown,answer=JSON.stringify({text:'میری مدد کرو، خون بہ رہا ہے'})
+ const srv=createServer(async(q,r)=>{let b='';for await(const c of q)b+=c;seen=JSON.parse(b);key=q.headers['x-goog-api-key']
+  r.writeHead(status,{'content-type':'application/json'}).end(JSON.stringify({candidates:[{content:{parts:[{text:'x',thought:true},{text:answer}]}}]}))})
+ await new Promise<void>(r=>srv.listen(0,'127.0.0.1',r));t.after(()=>srv.close())
+ const g=gemini('FAKE',undefined,'http://127.0.0.1:'+(srv.address() as {port:number}).port),own:Ears={ready:async()=>true,hear:async()=>'own'}
+ const tone=wavOf(Int16Array.from({length:16000},(_,i)=>Math.sin(i/5)*6000)),both=firstOf(g,own)
+ assert.match(await both.hear(tone),/خون/)
+ assert.equal(key,'FAKE');assert.equal(seen.contents[0].parts[1].inlineData.mimeType,'audio/wav');assert.ok(!JSON.stringify(seen).includes('FAKE'))
+ seen=undefined;assert.equal(await both.hear(wavOf(new Int16Array(16000))),'');assert.equal(seen,undefined,'silence is never sent')
+ answer='not json';assert.equal(await both.hear(tone),'own')
+ status=429;assert.equal(await both.hear(tone),'own')
+ await assert.rejects(firstOf(g).hear(tone))
 })
