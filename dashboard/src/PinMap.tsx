@@ -12,9 +12,9 @@ export default function PinMap({start,change}:{start?:Point;change:(p:Point)=>vo
   told.current=change
   useEffect(()=>{
     let map:maplibregl.Map
-    try{map=new maplibregl.Map({container:root.current!,style:'https://tiles.openfreemap.org/styles/positron',center:coords(start??center),zoom:start?15.5:12,attributionControl:{compact:true},dragRotate:false})}catch{fail(true);return}
+    try{map=new maplibregl.Map({container:root.current!,style:'https://tiles.openfreemap.org/styles/dark',center:coords(start??center),zoom:start?15.5:12,attributionControl:{compact:true},dragRotate:false})}catch{fail(true);return}
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right')
-    const pin=new maplibregl.Marker({draggable:true,color:'#d92d20',scale:1.5}).setLngLat(coords(start??center)).addTo(map)
+    const pin=new maplibregl.Marker({draggable:true,color:'#e5342a',scale:1.5}).setLngLat(coords(start??center)).addTo(map)
     pin.on('dragend',()=>{const {lat,lng}=pin.getLngLat();told.current({lat,lng})})
     map.on('click',e=>{pin.setLngLat(e.lngLat);told.current({lat:e.lngLat.lat,lng:e.lngLat.lng});map.easeTo({center:e.lngLat,duration:still()?0:300})})
     return ()=>map.remove()

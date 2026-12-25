@@ -27,8 +27,8 @@ export function MiniMap({patient,unit,hospital,exact=true,line,height=132,fill=f
   const path=(line??[...(unit&&onSvg(unit,20)?[[unit.lng,unit.lat]]:[]),[patient.lng,patient.lat],...(hospital&&onSvg(hospital,20)?[[hospital.lng,hospital.lat]]:[])]).map(([lng,lat])=>{const q=toSvg({lng,lat});return q.x.toFixed(1)+','+q.y.toFixed(1)}).join(' ')
   return <div ref={box} className={'mini'+(fill?' fill':'')} dir="ltr" style={fill?undefined:{aspectRatio:340+'/'+height}} role="img" aria-label={exact?t('Small map of the place'):t('Small map. The place is approximate.')}>
     <svg viewBox={[f.x,f.y,f.w,f.h].join(' ')} preserveAspectRatio="none"><image href="/lahore.svg" width="1500" height="1500"/>
-      {ends.length>0&&<polyline points={path} fill="none" stroke="#3d5a78" strokeWidth={3*k} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={line?undefined:6*k+' '+6*k}/>}
-      {!exact&&<circle cx={p.x} cy={p.y} r={kmToSvg(.6)} fill="#18181b14" stroke="#18181b55" strokeWidth={1.5*k}/>}
+      {ends.length>0&&<polyline points={path} fill="none" stroke="#6ea8dc" strokeWidth={3*k} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={line?undefined:6*k+' '+6*k}/>}
+      {!exact&&<circle cx={p.x} cy={p.y} r={kmToSvg(.6)} fill="#f5f2f11a" stroke="#f5f2f166" strokeWidth={1.5*k}/>}
     </svg>
     {hospital&&onSvg(hospital,20)&&<i className="dot place" style={at(hospital)}><Hospital/></i>}
     {unit&&onSvg(unit,20)&&<i className="dot unit" style={at(unit)}><UnitIcon/></i>}

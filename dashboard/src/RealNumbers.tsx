@@ -14,7 +14,7 @@ const n=(x:number)=>x.toLocaleString('en')
 const day=(iso:string)=>new Date(iso+'T00:00:00Z').toLocaleDateString(lang()==='ur'?'ur-PK':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC',numberingSystem:'latn'})
 const Source=({year}:{year:number})=><a className="source" href={REPORT+year+'.pdf'} target="_blank" rel="noreferrer">{t('Rescue 1122 annual report {year}',{year})}</a>
 
-const shades=['#dbe4ed','#b3c5d6','#7f9bb6','#547593','#2c445c'],steps=[250000,500000,1000000,2000000]
+const shades=['#1b2531','#273a4f','#3b5a7a','#5c86b0','#93b8dc'],steps=[250000,500000,1000000,2000000]
 const shade=(x:number)=>shades[steps.filter(s=>x>=s).length]
 function Districts({calls,shapes}:{calls:Calls[];shapes:Shape[]}){
   const [at,pick]=useState('Lahore')
@@ -28,7 +28,7 @@ function Districts({calls,shapes}:{calls:Calls[];shapes:Shape[]}){
   const c=by.get(at),first=calls[0]
   const list=[...shapes].map(s=>s.properties.district).sort()
   return <div className="districts"><svg viewBox={`-3 -3 506 ${map.h+6}`} role="img" aria-label={t('Calls to Rescue 1122, by district')}>
-      {[...map.paths].sort((a,b)=>Number(a.name===at)-Number(b.name===at)).map(p=>{const x=by.get(p.name);return <path key={p.name} d={p.d} fill={x?shade(x.calls):'#fff'} className={p.name===at?'on':x?'':'none'} onClick={()=>pick(p.name)}><title>{p.name}</title></path>})}</svg>
+      {[...map.paths].sort((a,b)=>Number(a.name===at)-Number(b.name===at)).map(p=>{const x=by.get(p.name);return <path key={p.name} d={p.d} fill={x?shade(x.calls):'#1d1d20'} className={p.name===at?'on':x?'':'none'} onClick={()=>pick(p.name)}><title>{p.name}</title></path>})}</svg>
     <div className="district-said"><h3>{t('Calls to Rescue 1122, by district')}</h3>
       <label><span className="sr">{t('District')}</span><MapPin/><select value={at} onChange={e=>pick(e.target.value)}>{list.map(x=><option key={x}>{x}</option>)}</select></label>
       <div aria-live="polite">{c?<strong dir="ltr">{n(c.calls)}</strong>:<p className="no-figure">{t('The report has no separate number for this district.')}</p>}</div>

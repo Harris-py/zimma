@@ -20,9 +20,9 @@ type Props={emergencies:Emergency[];units:Unit[];hospitals:Hospital[];selected?:
   route?:Route;lines?:[number,number][][];junctions?:Junction[];banks?:BloodPlace[];locked?:boolean;legend?:boolean;padLeft?:number;padRight?:number;extras?:boolean}
 type Cluster=Point&{id:number;count:number}
 type Move={from:Point;to:Point;at:number;turn:number;now:Point}
-const styleUrl='https://tiles.openfreemap.org/styles/positron'
+const styleUrl='https://tiles.openfreemap.org/styles/dark'
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
-const blank:StyleSpecification={version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#f0f1f2'}}]}
+const blank:StyleSpecification={version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#111113'}}]}
 const zoomTime=(n=450)=>motion()?n:0
 const DRIVE=1100
 // Moving dashes along the road. One full set is eight small steps.
@@ -90,21 +90,22 @@ function Lahore(props:Props){
         }
         group({clusters:[...clusters.values()],ids})
       }
-      map.on('sourcedata',ev=>{if(ev.sourceId==='openmaptiles'&&ev.tile&&!disposed)fallback(false)})
+      map.on('sourcedata',ev=>{if(ev.sourceId!=='calls'&&ev.sourceId!=='path'&&ev.sourceId!=='places'&&ev.tile&&!disposed)fallback(false)})
       map.on('sourcedata',ev=>{if(ev.sourceId==='calls'&&ev.isSourceLoaded)clusters()})
       map.on('moveend',clusters)
       map.once('style.load',()=>{
         if(disposed)return
-        if(style.sources.openmaptiles)map.addLayer({id:'buildings3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:13,
-          layout:{visibility:'none'},paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],9],0,'#d4d7da',40,'#b3b9bf'],'fill-extrusion-opacity':0,'fill-extrusion-opacity-transition':{duration:500},'fill-extrusion-vertical-gradient':true,'fill-extrusion-height':['coalesce',['get','render_height'],9],'fill-extrusion-base':['coalesce',['get','render_min_height'],0]}})
+        const vectorSource=style.sources?.openmaptiles?'openmaptiles':Object.entries(style.sources??{}).find(([,s])=>s.type==='vector')?.[0]
+        if(vectorSource)try{map.addLayer({id:'buildings3d',type:'fill-extrusion',source:vectorSource,'source-layer':'building',minzoom:13,
+          layout:{visibility:'none'},paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],9],0,'#24242b',40,'#3f3f4a'],'fill-extrusion-opacity':0,'fill-extrusion-opacity-transition':{duration:500},'fill-extrusion-vertical-gradient':true,'fill-extrusion-height':['coalesce',['get','render_height'],9],'fill-extrusion-base':['coalesce',['get','render_min_height'],0]}})}catch{/* style has no building layer */}
         const empty={type:'FeatureCollection' as const,features:[]}
         map.addSource('calls',{type:'geojson',data:empty,cluster:true,clusterRadius:35,clusterMaxZoom:15})
         map.addLayer({id:'call-index',type:'circle',source:'calls',paint:{'circle-opacity':0}})
         map.addSource('path',{type:'geojson',data:empty})
         const layout={'line-cap':'round' as const,'line-join':'round' as const}
-        map.addLayer({id:'path-edge',type:'line',source:'path',layout,paint:{'line-color':'#fff','line-width':9,'line-opacity':.9}})
-        map.addLayer({id:'path',type:'line',source:'path',layout,paint:{'line-color':'#3d5a78','line-width':5}})
-        map.addLayer({id:'path-flow',type:'line',source:'path',paint:{'line-color':'#dce6ef','line-width':2,'line-dasharray':[0,2,2,0]}})
+        map.addLayer({id:'path-edge',type:'line',source:'path',layout,paint:{'line-color':'#0a0a0b','line-width':9,'line-opacity':.85}})
+        map.addLayer({id:'path',type:'line',source:'path',layout,paint:{'line-color':'#6ea8dc','line-width':5}})
+        map.addLayer({id:'path-flow',type:'line',source:'path',paint:{'line-color':'#f5f2f1','line-width':2,'line-dasharray':[0,2,2,0]}})
         ready(map)
       })
     }
@@ -196,7 +197,7 @@ function Lahore(props:Props){
     return ()=>cancelAnimationFrame(frame)
   })
   function move3D(value:boolean){
-    if(!map)return
+    if(!map||!map.getLayer('buildings3d'))return
     if(value)map.setLayoutProperty('buildings3d','visibility','visible')
     map.setPaintProperty('buildings3d','fill-extrusion-opacity',value?.8:0)
     if(!value)setTimeout(()=>{if(map.getPitch()<5&&map.getLayer('buildings3d'))map.setLayoutProperty('buildings3d','visibility','none')},900)
@@ -217,7 +218,7 @@ function Lahore(props:Props){
       if(picking)pick({lng:center.lng+((ev.clientX-b.left)/b.width*100-50)/360,lat:center.lat-((ev.clientY-b.top)/b.height*100-50)/260})
     }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="size-full">
-        {drawn.map((l,i)=><polyline key={i} fill="none" stroke="#3d5a78" strokeWidth=".5" strokeDasharray="1" points={l.map(([lng,lat])=>{const p=fallbackXY({lng,lat});return parseFloat(p.left)+','+parseFloat(p.top)}).join(' ')}/>)}
+        {drawn.map((l,i)=><polyline key={i} fill="none" stroke="#6ea8dc" strokeWidth=".5" strokeDasharray="1" points={l.map(([lng,lat])=>{const p=fallbackXY({lng,lat});return parseFloat(p.left)+','+parseFloat(p.top)}).join(' ')}/>)}
       </svg>
     </div>}
     <div className="overlay" ref={overlay} dir="ltr">

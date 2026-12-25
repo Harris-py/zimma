@@ -3,28 +3,28 @@
 .hospital-page,.oversight{max-width:1440px;padding:24px 28px 72px;display:flex;flex-direction:column;gap:32px;box-sizing:border-box;width:100%}
 .hospital-page h1,.oversight h1{font-size:var(--t-2xl);gap:12px}
 .hospital-page h2,.oversight h2{font-size:var(--t-xl)}
-:is(.hospital-page,.oversight,.signal-desk) .lamp{width:10px;height:10px;border-radius:50%;background:var(--color,var(--edge-ink));flex:none;display:inline-block}
+:is(.hospital-page,.oversight,.signal-desk) .lamp{width:10px;height:10px;border-radius:50%;background:var(--fg,var(--edge-ink));flex:none;display:inline-block}
 .hospital-head{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .hospital-page .tabs,.oversight .tabs{background:var(--soft);border-radius:var(--r-l);padding:4px;gap:2px}
 .hospital-page .tabs button,.oversight .tabs button{min-height:48px;border-radius:var(--r-m);padding-inline:20px;font-size:14px;color:var(--muted);background:transparent}
-.hospital-page .tabs button[aria-selected=true],.oversight .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none!important}
-.tabs [aria-selected=true] .count{background:var(--shade);color:#fff}
+.hospital-page .tabs button[aria-selected=true],.oversight .tabs button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);box-shadow:none!important}
+.tabs [aria-selected=true] .count{background:var(--shade);color:var(--on-ink)}
 .ask-line{font-size:var(--t-l);line-height:1.3}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .two>button{white-space:normal;width:100%}.two>:only-child{grid-column:1/-1}
 .incident{border-radius:var(--r-l);padding:12px 12px 12px 20px;margin:0}[dir=rtl] .incident{padding:12px 20px 12px 12px}
-.incident{flex-wrap:nowrap}.incident>svg{flex:none}.incident span{flex:1}.incident span>*{display:block;color:#fff}.incident small{font-size:13.5px}.incident button{background:#fff;color:var(--ink)}
+.incident{flex-wrap:nowrap}.incident>svg{flex:none}.incident span{flex:1}.incident span>*{display:block;color:#fff}.incident small{font-size:13.5px}.incident button{background:var(--paper);color:var(--ink)}
 
 /* the patient */
 .now-board{display:flex;flex-direction:column;gap:16px}
 .patient-card{background:var(--soft);border-radius:var(--r-xl);padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}
 .patient-card.plain{grid-template-columns:repeat(2,minmax(0,1fr))}
 .facts-side,.do-side,.decide{display:flex;flex-direction:column;gap:18px;min-width:0}
-.patient-card button:not(.primary,.go,.quiet,[aria-pressed=true],.bring-button){background:#fff}
+.patient-card button:not(.primary,.go,.quiet,[aria-pressed=true],.bring-button){background:var(--paper)}
 .patient-card button:not(.primary,.go,.quiet,[aria-pressed=true],.bring-button):hover{background:var(--soft-2)}
-.patient-card button[aria-pressed=true]{background:var(--ink);color:#fff}
+.patient-card button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
 .labels{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.labels .badge,.labels .chip{font-size:13.5px;padding:6px 14px;gap:6px;align-self:auto;background:#fff}
+.labels .badge,.labels .chip{font-size:13.5px;padding:6px 14px;gap:6px;align-self:auto;background:var(--paper)}
 .hospital-page .labels .badge.help{background:var(--red);color:#fff}
 .lead{display:flex;flex-direction:column;gap:14px}
 .minutes{display:flex;align-items:baseline;gap:10px}
@@ -36,13 +36,13 @@
 .wants svg{width:30px;height:30px;flex:none;stroke-width:1.9}
 .patient-card .allergy{border-radius:var(--r-l);padding:14px 18px}
 .patient-card .allergy:is(.none,.empty){box-shadow:none;background:var(--red-soft);color:var(--red-ink)}
-.patient-card .allergy.none{background:#fff;color:var(--ink)}
+.patient-card .allergy.none{background:var(--paper);color:var(--ink)}
 .patient-card .allergy.names{background:var(--red)}
 .patient-card .group strong{font-size:20px;min-width:52px}.patient-card .group span{font-size:13.5px;font-weight:600}.patient-card .group small{font-weight:400;color:var(--muted)}
 .hush,.from{display:flex;gap:10px;font-size:13.5px;color:var(--muted)}.hush svg,.from svg{width:18px;height:18px;flex:none;margin-top:3px}.from b{color:var(--ink)}
 .said{font-size:15px;line-height:1.45;color:var(--ink);white-space:pre-line}
 .plain-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px}.plain-facts>div{display:block}.plain-facts dt{font-size:13px}.plain-facts dd{margin:0;font-size:14px}
-.patient-card .condition{gap:8px;margin:0}.patient-card .answer{border-radius:var(--r-m);padding:12px 4px;font-size:13px;background:#fff}.patient-card .answer.safe{background:#fff;color:var(--ink)}.patient-card .answer.warn{background:var(--amber-soft);color:var(--amber-ink)}.patient-card .answer.help{background:var(--red);color:#fff}
+.patient-card .condition{gap:8px;margin:0}.patient-card .answer{border-radius:var(--r-m);padding:12px 4px;font-size:13px;background:var(--paper)}.patient-card .answer.safe{background:var(--paper);color:var(--ink)}.patient-card .answer.warn{background:var(--amber-soft);color:var(--amber-ink)}.patient-card .answer.help{background:var(--red);color:#fff}
 .picture .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .picture .photos.n1{grid-template-columns:minmax(0,1fr)}
 .picture .photos.n3 figure:first-child{grid-column:auto}
@@ -58,7 +58,7 @@
 .waiting-card{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.95fr)}
 .bring-form{display:grid;gap:10px}
 .hospital-page .spots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hospital-page .spots button{min-height:42px;border-radius:var(--r-m);font-size:14px;line-height:1.2;padding:6px}
-.hospital-page .bring{border-radius:var(--r-xl);padding:18px 22px;background:var(--ink)}.hospital-page .bring strong{font-size:20px}
+.hospital-page .bring{border-radius:var(--r-xl);padding:18px 22px;background:var(--ink);color:var(--on-ink)}.hospital-page .bring strong{font-size:20px}
 .bring-button{width:100%;background:none;border-radius:var(--r-xl)}
 .prep{display:grid;gap:10px}.prep .ask-line{display:flex;justify-content:space-between}.prep bdi{color:var(--muted);font-weight:500;font-size:13.5px;font-variant-numeric:tabular-nums}
 .prep>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -69,13 +69,13 @@
 .record-wide>.mini{max-width:560px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px}
 .tiles button{justify-content:flex-start;gap:14px;text-align:start;padding:12px 16px;border-radius:var(--r-m);min-height:48px;background:var(--soft);color:var(--ink)}
-.tiles button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tiles button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
 .tiles .mins{display:grid;justify-items:center;text-align:center;min-width:44px}.tiles .mins strong{font-size:20px;line-height:1;letter-spacing:-.05em}.tiles .mins svg{width:24px;height:24px}.tiles .mins small{white-space:normal;line-height:1.15;max-width:60px}
 .tiles small{color:var(--muted);font-weight:450}.tiles [aria-pressed=true] small{color:var(--dim)}
 .tiles b{display:flex;gap:7px;align-items:center;white-space:normal;line-height:1.25}.tiles b svg{width:18px;height:18px;flex:none}
-.tiles .grow{display:grid;gap:3px}.tiles .grow small{white-space:normal;line-height:1.3}.tiles .lamp{margin-inline-end:6px}.tiles [aria-pressed=true] .lamp{box-shadow:0 0 0 1.5px #fff}
+.tiles .grow{display:grid;gap:3px}.tiles .grow small{white-space:normal;line-height:1.3}.tiles .lamp{margin-inline-end:6px}.tiles [aria-pressed=true] .lamp{box-shadow:0 0 0 1.5px var(--on-ink)}
 .nobody{align-items:center;justify-content:center;text-align:center;min-height:min(300px,38vh);gap:8px;background:var(--soft);border-radius:var(--r-xl);padding:28px}
-.nobody .disc{background:#fff;width:64px;height:64px;margin-bottom:8px}.nobody .disc svg{width:28px;height:28px}.nobody p{font-size:14px}
+.nobody .disc{background:var(--paper);width:64px;height:64px;margin-bottom:8px}.nobody .disc svg{width:28px;height:28px}.nobody p{font-size:14px}
 
 /* what we can take */
 .takes{display:grid;gap:12px}.takes>header{position:static;padding:0;border:0;gap:10px;min-height:32px;background:none}.takes>header b{font-size:15px;letter-spacing:var(--track)}
@@ -88,8 +88,8 @@
 .take[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .take-set{display:grid;grid-template-columns:auto minmax(0,560px) 1fr;gap:20px;align-items:center;background:var(--soft);border-radius:var(--r-xl);padding:16px 20px}
 .take-set>b{display:flex;gap:10px;align-items:center;font-size:15px}
-:is(.hospital-page,.oversight) .choice{border:0;background:#fff;border-radius:var(--r-m);padding:4px}.hospital-page .choice button{min-height:42px;border-radius:var(--r-m);font-size:13.5px;background:transparent!important}
-.hospital-page .choice button[aria-pressed=true]{background:var(--ink)!important;color:#fff}.hospital-page .choice button[aria-pressed=true]:is(.safe,.warn,.help){background:var(--color)!important}
+:is(.hospital-page,.oversight) .choice{border:0;background:var(--paper);border-radius:var(--r-m);padding:4px}.hospital-page .choice button{min-height:42px;border-radius:var(--r-m);font-size:13.5px;background:transparent!important}
+.hospital-page .choice button[aria-pressed=true]{background:var(--ink)!important;color:var(--on-ink)}.hospital-page .choice button[aria-pressed=true]:is(.safe,.warn,.help){background:var(--color)!important;color:#fff}
 
 /* near us */
 .near-us{display:grid;gap:8px}.near-us>header{position:static;padding:0;border:0;justify-content:space-between;background:none}
@@ -106,11 +106,11 @@
 .capacity>nav button:hover{background:var(--soft)}.capacity>nav button[aria-current]{background:var(--soft)}
 .capacity>nav b,.capacity>nav small{display:block;line-height:1.35}.capacity>nav b{font-size:14px}.capacity>nav small{font-weight:450;overflow-wrap:anywhere}
 .capacity>nav>button>svg{color:var(--edge-ink);width:18px}
-.capacity>nav [aria-current] .disc{background:var(--ink);color:#fff}
-.capacity>nav .warn small{color:var(--amber);font-weight:600}.capacity>nav .help small{color:var(--red-ink);font-weight:600}
-.capacity>nav .warn .disc{background:var(--amber-soft);color:var(--amber)}.capacity>nav .help .disc{background:var(--red);color:#fff}
+.capacity>nav [aria-current] .disc{background:var(--ink);color:var(--on-ink)}
+.capacity>nav .warn small{color:var(--amber-ink);font-weight:600}.capacity>nav .help small{color:var(--red-ink);font-weight:600}
+.capacity>nav .warn .disc{background:var(--amber-soft);color:var(--amber-ink)}.capacity>nav .help .disc{background:var(--red);color:#fff}
 .capacity>nav button:is(.warn,.help){background:transparent;color:var(--ink)}.capacity>nav button:is(.warn,.help)[aria-current]{background:var(--soft)}
-.calm{display:flex;gap:8px;align-items:center;padding:0 12px 8px;color:var(--green);font-weight:600}.calm svg{width:18px}
+.calm{display:flex;gap:8px;align-items:center;padding:0 12px 8px;color:var(--green-ink);font-weight:600}.calm svg{width:18px}
 .capacity-part{display:grid;gap:40px;min-width:0}.capacity .back{display:none}
 .part-body{display:grid;gap:22px;min-width:0}
 .hospital-page .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 20px;flex-wrap:wrap}.panel-head>div{flex:1 1 260px}
@@ -120,11 +120,11 @@
 .bed-rows .bed-row{background:var(--soft);border:0;border-radius:var(--r-xl);padding:20px;gap:14px;align-content:start}
 .bed-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hospital-page .bed-top>b{font-size:15px}.bed-free{color:var(--muted)}.hospital-page .bed-free strong{font-size:24px;color:var(--ink);letter-spacing:-.05em;line-height:1}
 .hospital-page .bed-cells{gap:5px}.hospital-page :is(.bed-cells i,.cell){width:32px;height:24px;border-radius:7px}
-.hospital-page i.occupied{background:#52525b}.hospital-page i.held{background:var(--slate)}.hospital-page i.reserve{background:#dcdce0;color:var(--ink)}.hospital-page i.free:not(.cells i){border-color:var(--green)}
+.hospital-page i.occupied{background:#52525b}.hospital-page i.held{background:var(--slate)}.hospital-page i.reserve{background:#2e2e36;color:var(--ink)}.hospital-page i.free:not(.cells i){border-color:var(--green-ink)}
 .outside{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}.outside span:not(.badge){display:flex;gap:6px;align-items:center}.outside svg{width:16px;height:16px}.outside b{color:var(--ink)}
 .bed-rows .edit-row{grid-template-columns:repeat(2,minmax(0,1fr));display:grid;gap:10px}
 .hospital-page .keys,.oversight .keys{font-size:14px;gap:8px 18px}
-.hospital-page .step,.oversight .step{gap:4px}.hospital-page .step button,.oversight .step button{min-width:44px;min-height:44px;padding:4px;background:#fff;border-radius:var(--r-m)}
+.hospital-page .step,.oversight .step{gap:4px}.hospital-page .step button,.oversight .step button{min-width:44px;min-height:44px;padding:4px;background:var(--paper);border-radius:var(--r-m)}
 .part-body>.flow-numbers .step button,.part-body>.blood .step button{background:var(--soft)}
 .hospital-page .step strong{font-size:15px;min-width:28px}
 .hospital-page .flow-numbers{gap:24px;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -135,11 +135,11 @@
 .hospital-page .kit{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .hospital-page .kit button{border:0;border-radius:var(--r-m);min-height:78px;padding:16px;background:var(--soft);gap:6px}.hospital-page .kit button b{font-size:14px;font-weight:600}.hospital-page .kit button>svg{width:26px;height:26px}
 .hospital-page .kit button span:not(.badge){font-size:13px;color:var(--muted)}.hospital-page .kit .down{background:var(--amber-soft)}.hospital-page .kit .down span:not(.badge){color:var(--amber-ink);font-weight:650}
-.hospital-page .kit .none{background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}.hospital-page .kit [aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.hospital-page .kit .none{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}.hospital-page .kit [aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .hospital-page .blood{gap:8px}.hospital-page .bag{width:64px}.hospital-page .blood strong{font-size:19px;margin-top:6px}.hospital-page .blood .fade{opacity:.3}
 .hospital-page .blood:has(.step){grid-template-columns:repeat(4,minmax(0,1fr))}
 .hospital-page .groups{gap:8px}.hospital-page .groups button{min-height:40px;font-size:14px}
-.hospital-page .groups button[aria-pressed=true]{background:var(--ink);color:#fff}
+.hospital-page .groups button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
 .hospital-page .blood-one{gap:20px;padding-block:18px}
 .rules{display:grid}
 .rule-names,.hospital-page .rule-line{display:grid;grid-template-columns:24px minmax(110px,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;text-align:start}
@@ -147,8 +147,8 @@
 .hospital-page .rule-row{padding:0!important;border-top:1px solid var(--line)}
 .hospital-page .rule-line{min-height:44px;padding:8px;background:transparent;border-radius:var(--r-m);font-size:14px}.hospital-page .rule-line:hover{background:var(--soft)}.hospital-page .rule-line>svg{width:22px;height:22px}
 .ours,.hospital-page .sees{display:flex;gap:7px;align-items:center;font-size:13.5px;font-weight:500;color:var(--ink);flex-wrap:wrap;min-width:0}.ours svg,.hospital-page .sees svg{width:16px;height:16px;flex:none}
-.hospital-page :is(.ours,.sees):is(.warn,.help){color:var(--color);background:none;font-weight:650}.ours small{font-weight:450}
-.hospital-page .rule-row .box{margin:4px 0 16px;padding:20px;gap:16px}.rule-row .box button{background:#fff}
+.hospital-page :is(.ours,.sees):is(.warn,.help){color:var(--fg,var(--color));background:none;font-weight:650}.ours small{font-weight:450}
+.hospital-page .rule-row .box{margin:4px 0 16px;padding:20px;gap:16px}.rule-row .box button{background:var(--paper)}
 .capacity-part .oncall .who small{font-size:13px}.capacity-part .oncall .who b{font-size:14px}
 .hospital-page .disaster.on{border:0}.hospital-page .levels>div{border-radius:var(--r-m);padding:16px}.hospital-page .levels strong{font-size:24px;line-height:1.1}.hospital-page .levels .none{background:var(--soft-2)}.hospital-page .levels button{min-width:56px;min-height:48px}
 .hospital-page .disaster>button{justify-self:start;align-self:flex-start}
@@ -166,7 +166,7 @@
 .answer-rows :is(.who-asked,.asked)>*{display:block}.who-asked b{font-weight:600;font-size:14px}.answer-rows .asked{text-align:end}.answer-rows .asked b{font-weight:600}
 .oversight .stack-bar{height:auto;display:block}.oversight .stack-bar>div{display:flex;gap:2px;height:32px}
 .oversight .stack-bar i{flex-basis:0;min-width:24px;border-radius:6px;font-size:14px}
-.part.yes{background:var(--green)}.part.advised{background:var(--slate)}.part.no{background:#52525b;color:#fff}.part.noAnswer{background:repeating-linear-gradient(135deg,#a04a06 0 5px,#8a3f04 5px 10px);color:#fff}.part.rest{background:var(--line);color:var(--ink)}
+.part.yes{background:var(--green)}.part.advised{background:var(--slate)}.part.no{background:#52525b;color:#fff}.part.noAnswer{background:repeating-linear-gradient(135deg,#b45309 0 5px,#8a3f04 5px 10px);color:#fff}.part.rest{background:var(--soft-2);color:var(--ink)}
 .oversight-pair{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
 .service-rows{margin-top:12px}.service-rows>div{display:grid;grid-template-columns:22px 130px 1fr 110px;gap:14px;align-items:center;min-height:44px}.service-rows svg{width:20px}.service-rows b{font-weight:500}.service-rows span{text-align:end;font-variant-numeric:tabular-nums}
 .oversight .track i{background:var(--ink)}
@@ -176,13 +176,13 @@
 
 /* signal desk */
 .signal-desk{grid-template-columns:minmax(0,1fr) clamp(380px,32vw,480px)}
-.signal-desk>aside{padding:20px;gap:20px;background:#fff}
+.signal-desk>aside{padding:20px;gap:20px;background:var(--paper)}
 .signal-desk .simulation{background:var(--amber-soft);color:var(--amber-ink);border-radius:var(--r-m);padding:14px 18px}
 .signal-desk .run{display:grid;gap:10px;padding:0}.signal-desk .run>.row{padding-inline:4px}.signal-desk .run b svg{width:20px;height:20px}
 .signal-desk .first{background:var(--soft);border-radius:var(--r-xl);padding:20px;gap:16px}
 .signal-desk .first b{font-size:15px;line-height:1.25;letter-spacing:var(--track)}.signal-desk .first>strong{font-size:26px;line-height:1;letter-spacing:-.05em}
 .signal-desk .first>button{min-height:44px;font-size:15px}.signal-desk .first.clearing,.signal-desk .later.clearing{background:var(--green-soft)}.signal-desk .first.clearing small{color:var(--green-ink);font-weight:650}
-.signal-desk .on{background:#fff}
+.signal-desk .on{background:var(--paper)}
 .signal-desk .later{min-height:40px;padding:4px 8px 4px 16px;border-radius:var(--r-m)}[dir=rtl] .signal-desk .later{padding:4px 16px 4px 8px}.signal-desk .later button{min-height:44px}
 .signal-desk .run+.run{border-top:1px solid var(--line);padding-top:20px}
 
@@ -228,7 +228,7 @@
  .take-row{grid-template-columns:repeat(3,minmax(0,1fr))}.take-set{grid-template-columns:minmax(0,1fr);gap:12px}
  .capacity{display:block}.capacity>nav{position:static}.capacity:not(.inside) .capacity-part,.capacity.inside>nav{display:none}
  .capacity .back{display:inline-flex;justify-self:start;padding-inline:4px 12px}.capacity-part{gap:24px}
- .capacity>nav [aria-current]{background:transparent!important}.capacity>nav [aria-current] .disc{background:var(--soft);color:inherit}.capacity>nav .warn[aria-current] .disc{background:var(--amber-soft);color:var(--amber)}.capacity>nav .help[aria-current] .disc{background:var(--red);color:#fff}
+ .capacity>nav [aria-current]{background:transparent!important}.capacity>nav [aria-current] .disc{background:var(--soft);color:inherit}.capacity>nav .warn[aria-current] .disc{background:var(--amber-soft);color:var(--amber-ink)}.capacity>nav .help[aria-current] .disc{background:var(--red);color:#fff}
  .hospital-page .flow-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hospital-page .blood{grid-template-columns:repeat(4,minmax(0,1fr))}.hospital-page .blood:has(.step){grid-template-columns:repeat(2,minmax(0,1fr))}
  .hospital-page .kit{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -240,29 +240,29 @@
  .signal-desk{grid-template-columns:minmax(0,1fr)}.signal-desk>aside{padding:16px}
 }
 .hospital-page .hours text{font-size:8px}
-.hospital-page .card .chip:not(.on,.warn,.safe,.help),.hospital-page .card .disc{background:#fff}
+.hospital-page .card .chip:not(.on,.warn,.safe,.help),.hospital-page .card .disc{background:var(--soft)}
 .hospital-page .chip.help,.hospital-page .levels .help{color:var(--red-ink)}.hospital-page .chip.safe,.hospital-page .levels .safe{color:var(--green-ink)}
-.hospital-page .blood-one .bag .skin{stroke:#a1a1aa;stroke-width:1.6;stroke-dasharray:none}.hospital-page .blood-one .bag .fill{fill:#64748b}
+.hospital-page .blood-one .bag .skin{stroke:var(--edge-ink);stroke-width:1.6;stroke-dasharray:none}.hospital-page .blood-one .bag .fill{fill:var(--slate)}
 
 /* Punjab in real numbers: published facts, kept apart from the demo totals */
 .real{border-top:1px solid var(--line);margin-top:28px;padding-top:56px;display:grid;gap:56px;min-width:0}
 .real>header{position:static;display:block;padding:0;border:0;background:none}.real h2{font-size:var(--t-3xl);letter-spacing:var(--track)}.real>header p{font-size:14px;margin-top:6px}.real h3{font-size:16px;margin:0;letter-spacing:var(--track)}
-.real-wait{min-height:420px}.real .source{color:var(--slate);font-size:14px;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding-block:12px}
+.real-wait{min-height:420px}.real .source{color:var(--slate-ink);font-size:14px;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding-block:12px}
 .moved{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center}
 .moved strong{display:block;font-size:clamp(72px,9vw,128px);line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}[dir=rtl] .moved strong{text-align:right}
 .moved>div>b{display:block;font-size:16px;line-height:1.35;margin-top:12px;max-width:460px}.moved p{font-size:14px;margin-top:6px}
 .moved-split{display:grid;gap:28px}.moved-split>div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.moved-split span,.real-kind>span{display:flex;gap:10px;align-items:center;font-size:14px}.moved-split b{font-size:19px;font-variant-numeric:tabular-nums}
 .real svg.lucide{width:20px;height:20px;flex:none}.moved-split .real-bar{grid-column:1/-1}[dir=rtl] .moved-split .far .lucide{transform:scaleX(-1)}
-.real-bar{height:16px;border-radius:8px;background:var(--soft)}.real-bar i{display:block;height:100%;border-radius:8px;background:#a1a1aa}.moved-split .far .real-bar i,.real-years .new .real-bar i{background:var(--slate)}
+.real-bar{height:16px;border-radius:8px;background:var(--soft)}.real-bar i{display:block;height:100%;border-radius:8px;background:var(--edge-ink)}.moved-split .far .real-bar i,.real-years .new .real-bar i{background:var(--slate-ink)}
 .real-years{display:grid;gap:4px}.real-kind{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;border-top:1px solid var(--line);padding-block:16px}.real-years h3{margin-bottom:12px}
 .real-kind>div{display:grid;gap:6px}.real-kind>div>div{display:grid;grid-template-columns:44px minmax(0,1fr) 100px;gap:12px;align-items:center}.real-kind b{text-align:end;font-weight:500;font-variant-numeric:tabular-nums}.real-kind .new b{font-weight:700}
 .districts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:56px;align-items:center}.districts>svg{width:100%;max-height:620px}
-.districts>svg path{stroke:#fff;stroke-width:1.2;cursor:pointer}.districts>svg path.none{stroke:#a1a1aa;stroke-width:.8;stroke-dasharray:3 2}.districts>svg path.on{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:none}
+.districts>svg path{stroke:var(--page);stroke-width:1.2;cursor:pointer}.districts>svg path.none{stroke:var(--edge-ink);stroke-width:.8;stroke-dasharray:3 2}.districts>svg path.on{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:none}
 .district-said{display:grid;gap:14px}.district-said label{display:flex;gap:10px;align-items:center}.district-said select{flex:1;min-width:0}.district-said strong{display:block;font-size:30px;line-height:1.1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}[dir=rtl] .district-said strong{text-align:right}.no-figure{font-size:15px;color:var(--ink)}
 .shades{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;list-style:none;padding:0;margin:0;font-size:12px;color:var(--muted)}.shades i{display:block;height:10px;border-radius:3px;margin-bottom:4px}
 @media(max-width:820px){.real{gap:44px;padding-top:40px}.moved,.districts{grid-template-columns:minmax(0,1fr);gap:28px}.real-kind{grid-template-columns:minmax(0,1fr);gap:10px}.moved>div>b{font-size:15px}}
 [lang=ur] .real :is(b,span,p){line-height:1.8}[lang=ur] .facts-row strong{letter-spacing:0}[lang=ur] .facts-row strong:not(.hidden-number){font-size:28px;white-space:nowrap}
-.sources{display:flex;flex-wrap:wrap;column-gap:20px}.no-key{display:flex;gap:8px;align-items:center;font-size:13px}.no-key i{width:22px;height:10px;border-radius:3px;border:1px dashed #85858f;box-sizing:border-box}.district-said{gap:10px}
+.sources{display:flex;flex-wrap:wrap;column-gap:20px}.no-key{display:flex;gap:8px;align-items:center;font-size:13px}.no-key i{width:22px;height:10px;border-radius:3px;border:1px dashed var(--edge-ink);box-sizing:border-box}.district-said{gap:10px}
 [lang=ur] .do-side .huge small{line-height:1.9;margin-top:6px}[lang=ur] .do-side .huge{padding-block:14px}[lang=ur] .hospital-page h1{padding-inline-start:10px}
 .hospital-page .badge.help{color:var(--red-ink)}.hospital-page .badge.safe{color:var(--green-ink)}
 /* road names stay whole; on a narrow desk the time is smaller */
@@ -273,38 +273,38 @@
 /* A work tool: white cards with a thin line, one patient readable at a glance, buttons of normal size. */
 .hospital-page,.oversight{padding:16px 20px 56px;gap:16px}.oversight{gap:28px}
 .hospital-page .tabs,.oversight .tabs{border-radius:var(--r-m);padding:3px}.hospital-page .tabs button,.oversight .tabs button{min-height:34px;padding-inline:14px;font-size:14px;border-color:transparent;border-radius:var(--r-s)}
-.hospital-page .tabs button[aria-selected=true],.oversight .tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0b0b0c1f!important}.tabs [aria-selected=true] .count{background:var(--soft-2);color:var(--ink)}
+.hospital-page .tabs button[aria-selected=true],.oversight .tabs button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #00000066!important}.tabs [aria-selected=true] .count{background:var(--soft-2);color:var(--ink)}
 .now-board{gap:10px}
-.patient-card,.nobody,.near-us,.takes,.part-body,.run,.limit,.answers,.oversight-pair>section:first-child{border:1px solid var(--line);background:#fff;border-radius:var(--r-xl)}
+.patient-card,.nobody,.near-us,.takes,.part-body,.run,.limit,.answers,.oversight-pair>section:first-child{border:1px solid var(--line);background:var(--paper);border-radius:var(--r-xl)}
 .patient-card{padding:16px;gap:20px}.facts-side,.do-side,.decide{gap:12px}
 .lead{flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap}.minutes{gap:6px}.wants{gap:2px}
 .wants svg{width:18px;height:18px}.wants span{gap:7px}.minutes.not-left svg{width:18px;height:18px}.minutes.not-left{min-height:36px}
 .labels .badge,.labels .chip{background:var(--soft);padding:3px 9px;font-size:13px}.hospital-page .labels .badge.help{background:var(--red-soft);color:var(--red-ink)}.labels .badge.warn{background:var(--amber-soft)}.labels .badge.safe{background:var(--green-soft)}
-.patient-card .allergy{padding:8px 11px;border-radius:var(--r-m)}.patient-card .allergy.names{background:var(--red-soft)}.patient-card .allergy.empty{background:var(--amber-soft);color:var(--amber-ink)}.patient-card .allergy.none{background:var(--soft)}
+.patient-card .allergy{padding:8px 11px;border-radius:var(--r-m)}.patient-card .allergy.names{background:var(--red-soft);color:var(--red-ink)}.patient-card .allergy.empty{background:var(--amber-soft);color:var(--amber-ink)}.patient-card .allergy.none{background:var(--soft)}
 .patient-card .group strong{min-width:0}.patient-card .group small{display:inline;margin-inline-start:6px}
-.patient-card .answer{background:#fff;border-radius:0;padding:6px 4px}.patient-card .answer.warn{background:#fff}.patient-card .answer.help{background:var(--red-soft);color:var(--red-ink)}.patient-card .condition{gap:0}
+.patient-card .answer{background:var(--paper);border-radius:0;padding:6px 4px}.patient-card .answer.warn{background:var(--paper)}.patient-card .answer.help{background:var(--red-soft);color:var(--red-ink)}.patient-card .condition{gap:0}
 .decide .huge span{display:flex;align-items:baseline;gap:8px}.decide .huge small{font-weight:450}
 .decide .two .big{flex-direction:row;border-radius:var(--r-m);font-size:14px;min-height:44px}.decide .two .big svg{width:16px;height:16px}
-.do-side>.huge{font-size:16px}.hospital-page .bring{background:var(--slate-soft);border-radius:var(--r-m);padding:10px 12px}.bring-button{border-color:transparent}
+.do-side>.huge{font-size:16px}.hospital-page .bring{background:var(--slate-soft);color:var(--ink);border-radius:var(--r-m);padding:10px 12px}.bring-button{border-color:transparent}
 .nobody{min-height:0;padding:26px;gap:2px}.nobody h1{font-size:17px!important}.nobody p{color:var(--muted);font-size:14px}.nobody .disc{background:var(--soft);width:36px;height:36px;margin-bottom:6px}.nobody .disc svg{width:18px;height:18px}
 .takes,.near-us{padding:14px 16px}.takes>header b,.near-us h2{font-size:15px!important}
 .take-row{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
-.take{flex-direction:row;justify-content:flex-start;min-height:40px;padding:4px 10px;font-size:13px;gap:7px;background:#fff}.take svg{width:16px;height:16px}.take.warn,.take.help{flex-wrap:wrap;border-color:transparent}
+.take{flex-direction:row;justify-content:flex-start;min-height:40px;padding:4px 10px;font-size:13px;gap:7px;background:var(--paper)}.take svg{width:16px;height:16px}.take.warn,.take.help{flex-wrap:wrap;border-color:transparent}
 .near-rows{column-gap:28px}.near-rows article{min-height:50px;padding-block:5px;gap:10px}.near-rows button{min-height:34px;font-size:13px}.near-rows .shape{scale:.8}
-.capacity{grid-template-columns:270px minmax(0,1fr);gap:16px}.capacity>nav{border:1px solid var(--line);border-radius:var(--r-xl);background:#fff;padding:8px;gap:1px}
+.capacity{grid-template-columns:270px minmax(0,1fr);gap:16px}.capacity>nav{border:1px solid var(--line);border-radius:var(--r-xl);background:var(--paper);padding:8px;gap:1px}
 .capacity>nav button{border-color:transparent;border-radius:var(--r-m);gap:10px;padding:6px 8px}.capacity>nav h3{font-size:12px;padding:6px 8px 2px}.capacity>nav .disc{width:28px;height:28px}.capacity>nav .disc svg{width:15px;height:15px}.capacity>nav small{font-size:12.5px}
 .capacity>nav .help .disc{background:var(--red-soft);color:var(--red-ink)}
-.capacity-part{gap:12px}.part-body{padding:16px;gap:16px}.panel-head h2{font-size:17px}.bed-rows{gap:10px}.bed-rows .bed-row{padding:12px 14px;gap:9px;background:#fff;border:1px solid var(--line)}
-.hospital-page :is(.bed-cells i,.cell){width:24px;height:18px;border-radius:4px}.hospital-page .bag{width:46px}.hospital-page .kit button{border:1px solid var(--line);background:#fff;padding:11px 12px}.hospital-page .kit button>svg{width:18px;height:18px}.hospital-page .kit .down{background:var(--amber-soft)}
-.hospital-page .choice{background:var(--soft)}.hospital-page .choice button{min-height:36px}.hospital-page .hours{background:#fff;border:1px solid var(--line);padding:14px}
-.rule-names,.rule-line{gap:10px}.answer-bar{border-radius:var(--r-m);min-height:44px;font-size:14px;background:var(--ink)}.answer-bar:hover{background:var(--shade)}
+.capacity-part{gap:12px}.part-body{padding:16px;gap:16px}.panel-head h2{font-size:17px}.bed-rows{gap:10px}.bed-rows .bed-row{padding:12px 14px;gap:9px;background:var(--paper);border:1px solid var(--line)}
+.hospital-page :is(.bed-cells i,.cell){width:24px;height:18px;border-radius:4px}.hospital-page .bag{width:46px}.hospital-page .kit button{border:1px solid var(--line);background:var(--paper);padding:11px 12px}.hospital-page .kit button>svg{width:18px;height:18px}.hospital-page .kit .down{background:var(--amber-soft)}
+.hospital-page .choice{background:var(--soft)}.hospital-page .choice button{min-height:36px}.hospital-page .hours{background:var(--paper);border:1px solid var(--line);padding:14px}
+.rule-names,.rule-line{gap:10px}.answer-bar{border-radius:var(--r-m);min-height:44px;font-size:14px;background:var(--ink);color:var(--on-ink)}.answer-bar:hover{background:var(--shade)}
 .answers,.oversight-pair>section:first-child{padding:16px}.answer-rows>div{padding-block:7px;min-height:44px}.oversight .stack-bar>div{height:22px}.oversight .stack-bar i{font-size:12px;border-radius:4px}
 .oversight-pair{gap:16px;grid-template-columns:minmax(0,1fr) 320px}.limit{padding:16px}.oversight .limit .step button{width:40px;height:40px;border-radius:var(--r-m)}
 .real{padding-top:28px;margin-top:0;gap:32px}.moved strong{font-size:52px}.real-bar{height:10px}.moved{gap:32px}.districts{gap:32px}.districts>svg{max-height:480px}
 .signal-desk>aside{padding:14px;gap:12px}.signal-desk .simulation{border-radius:var(--r-m);padding:8px 12px}
 .signal-desk .run,.signal-desk .run+.run{border:1px solid var(--line);padding:12px;gap:8px}.signal-desk .run>.row{padding:0}.signal-desk .first{background:none;padding:0;gap:10px}.signal-desk .first.clearing,.signal-desk .later.clearing{background:var(--green-soft);padding:8px 10px;border-radius:var(--r-m)}
 .signal-desk .later{border-top:1px solid var(--line);border-radius:0;padding:4px 0 0!important}.signal-desk .first>button{min-height:42px;font-size:14px}
-@media(max-width:820px){.hospital-page,.oversight{padding:10px 10px 80px;gap:10px}.patient-card,.waiting-card,.patient-card.plain{padding:14px;gap:14px}.waiting-card .do-side:has(.go){margin:0 -14px -14px;padding:10px 14px 12px;background:#fff}.capacity>nav{border:0;padding:0}.oversight-pair{grid-template-columns:minmax(0,1fr)}.moved strong{font-size:42px}.take-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.hospital-page,.oversight{padding:10px 10px 80px;gap:10px}.patient-card,.waiting-card,.patient-card.plain{padding:14px;gap:14px}.waiting-card .do-side:has(.go){margin:0 -14px -14px;padding:10px 14px 12px;background:var(--paper)}.capacity>nav{border:0;padding:0}.oversight-pair{grid-template-columns:minmax(0,1fr)}.moved strong{font-size:42px}.take-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* one patient: facts and buttons never leave an empty corner */
 .patient-card:not(.plain){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px 20px;align-items:stretch}
 .patient-card:not(.plain) .facts-side{grid-area:1/1}.patient-card:not(.plain) .picture{grid-area:2/1;min-height:200px;display:grid}.patient-card:not(.plain) .do-side{grid-area:1/2/3/3}
@@ -314,6 +314,6 @@
 .picture .mini.fill{min-height:200px;height:100%;border:1px solid var(--line);border-radius:var(--r-m)}
 .do-side>.two button,.prep button,.spots button{font-weight:550}
 @media(max-width:820px){.patient-card:not(.plain){display:flex;flex-direction:column}.answering .near-us{display:none}.picture .mini.fill{height:190px;min-height:0}.patient-card:not(.plain) .picture{min-height:0}}
-.facts-row{gap:12px}.facts-row>div{border:1px solid var(--line);border-radius:var(--r-xl);background:#fff;padding:14px 16px;gap:2px}.facts-row strong,.facts-row .hidden-number{line-height:1.3}.facts-row .hidden-number{font-size:16px}.facts-row span:not(.hidden-number){font-size:13.5px}.real-bar{background:var(--soft-2)}
+.facts-row{gap:12px}.facts-row>div{border:1px solid var(--line);border-radius:var(--r-xl);background:var(--paper);padding:14px 16px;gap:2px}.facts-row strong,.facts-row .hidden-number{line-height:1.3}.facts-row .hidden-number{font-size:16px}.facts-row span:not(.hidden-number){font-size:13.5px}.real-bar{background:var(--soft-2)}
 .signal-desk .run:not(:has(.first)){grid-template-columns:auto 1fr;padding:8px 12px;gap:0 10px}.signal-desk .run:not(:has(.first))>.row{grid-column:1/-1}.signal-desk .run:not(:has(.first))>:is(p,small){font-size:13px;color:var(--muted);grid-column:1/-1}
 .brief{display:grid;gap:4px;font-size:15px;line-height:1.45;color:var(--ink)}.brief p{margin:0;color:var(--ink)}[lang=ur] .brief{line-height:1.8}

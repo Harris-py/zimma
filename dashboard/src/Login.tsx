@@ -11,7 +11,7 @@ function Illustration(){
     <div className="map-caption"><MapPin size={16}/> {t('Lahore, Pakistan')}</div>
     <div className="diagram" aria-hidden>
       <svg viewBox="0 0 100 100" className="w-full">
-        <path d="M22 69 L30 64 L38 64 L46 55 L51 45 L58 38 L67 38 L75 30 L75 24" fill="none" stroke="#606e7c" strokeWidth=".48" strokeDasharray="1.15 1.1" strokeLinecap="round"/>
+        <path d="M22 69 L30 64 L38 64 L46 55 L51 45 L58 38 L67 38 L75 30 L75 24" fill="none" stroke="#93b8dc" strokeWidth=".48" strokeDasharray="1.15 1.1" strokeLinecap="round"/>
       </svg>
       <div className="pin moving"><Truck/><strong>{t('Ambulance')}</strong></div>
       <div className="pin help"><Siren/><strong>{t('Emergency')}</strong></div>

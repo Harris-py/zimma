@@ -12,8 +12,8 @@ const shapes:Record<PlaceKind,string>={
 function picture(d:string){
   const c=document.createElement('canvas');c.width=c.height=48
   const x=c.getContext('2d')!
-  x.fillStyle='#fff';x.strokeStyle='#85858f';x.lineWidth=2;x.beginPath();x.arc(24,24,21,0,7);x.fill();x.stroke()
-  x.translate(12,12);x.strokeStyle='#3f3f46';x.lineWidth=2.2;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(d))
+  x.fillStyle='#1d1d20';x.strokeStyle='#77757c';x.lineWidth=2;x.beginPath();x.arc(24,24,21,0,7);x.fill();x.stroke()
+  x.translate(12,12);x.strokeStyle='#f5f2f1';x.lineWidth=2.2;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(d))
   return x.getImageData(0,0,48,48)
 }
 // Hidden when far out, and pins that would touch each other are left out by the map.
@@ -28,5 +28,5 @@ export async function showPlaces(map:Map,on:boolean){
   const order=['match',['get','kind'],'fire_station',0,'police',1,'helipad',2,3]
   map.addLayer({id:'places',type:'symbol',source:'places',minzoom:11,
     filter:['any',['!=',['get','kind'],'level_crossing'],['>=',['zoom'],12.5]],
-    layout:{'icon-image':['concat','place-',['get','kind']],'icon-size':['interpolate',['linear'],['zoom'],11,.75,14,1.1],'icon-padding':3,'symbol-sort-key':order as never}},'path-edge')
+    layout:{'icon-image':['concat','place-',['get','kind']],'icon-size':['interpolate',['linear'],['zoom'],11,.75,14,1.1],'icon-padding':3,'symbol-sort-key':order as never}},map.getLayer('path-edge')?'path-edge':undefined)
 }

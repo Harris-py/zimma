@@ -131,7 +131,7 @@ export function Page({title,children,dark,back,footer,hero}:{title?:string;child
  <ScrollView keyboardShouldPersistTaps="handled" style={[st.grow,!!hero&&{marginTop:-26,borderTopLeftRadius:26,borderTopRightRadius:26,backgroundColor:bg}]} contentContainerStyle={{paddingHorizontal:20,paddingTop:hero?20:8,paddingBottom:16,flexGrow:1,gap:16,maxWidth:600,width:'100%',alignSelf:'center'}}>
  {title&&<View style={{gap:4}}><Pressable accessibilityLabel={t('Back')} accessibilityRole="button" onPress={back??(()=>router.canGoBack()?router.back():router.replace('/'))} style={{width:56,height:56,justifyContent:'center'}}><Icon name="back"/></Pressable>
  <T bold size={34} accessibilityRole="header">{title}</T></View>}
- {((armed&&mode==='drop')||s.data.pending?.body.demo)&&<T center medium size={14} color={dark?c.warm:c.amber}>{t('TEST · Drop test')}</T>}
+ {(s.data.pending?s.data.pending.body.demo:armed&&mode==='drop')&&<T center medium size={14} color={dark?c.warm:c.amber}>{t('TEST · Drop test')}</T>}
  {s.storageError&&<T color={dark?c.warm:c.amber}>{t('Cannot save on this phone. Keep the app open.')}</T>}
  {children}
  {!fixed&&foot}
