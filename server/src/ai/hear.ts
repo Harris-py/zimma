@@ -13,6 +13,9 @@ export interface Ears {ready():Promise<boolean>;hear(sound:Uint8Array,crew?:bool
 
 // 16-bit mono at 16 kHz. macOS has its own converter, other computers need ffmpeg.
 async function toWav(sound:Uint8Array){
+ // Already 16-bit mono at 16 kHz: nothing to convert, so no converter is needed.
+ const b=Buffer.from(sound)
+ if(b.length>44&&b.toString('latin1',0,4)==='RIFF'&&b.toString('latin1',8,16)==='WAVEfmt '&&b.readUInt16LE(20)===1&&b.readUInt16LE(22)===1&&b.readUInt32LE(24)===16000&&b.readUInt16LE(34)===16)return b
  const dir=await mkdtemp(join(tmpdir(),'zimma-voice-')),from=join(dir,'in'),to=join(dir,'out.wav')
  try{
   await writeFile(from,sound,{mode:0o600})
