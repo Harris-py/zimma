@@ -856,7 +856,17 @@
 
             const reader = res.body.getReader();
             while (true) {
-              const { done, value } = await reader.read();
+              const reading = reader.read();
+              // A phone sends a new picture only when its screen changes. After a short quiet time, show the last one.
+              if (buffer.length > 4) {
+                const quiet = await Promise.race([reading.then(() => false, () => false), new Promise((r) => setTimeout(r, 150, true))]);
+                if (quiet) {
+                  handleNal(buffer);
+                  flushAccessUnit();
+                  buffer = new Uint8Array(0);
+                }
+              }
+              const { done, value } = await reading;
               if (done) break;
               if (!value || value.length === 0) continue;
 
