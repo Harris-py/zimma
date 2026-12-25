@@ -1,19 +1,22 @@
 import type {DB,Tx} from './db.ts'
 import type {Profile,Sms} from '../../shared/types.ts'
 
-// Two ways out: a SIM in an Android phone (url, user, pass) or a paid Twilio account. Twilio wins when both are set.
+// Two ways out: a SIM in an Android phone (url, user, pass) or Twilio (SMS, calls, or WhatsApp). Twilio wins when both are set.
 export interface Twilio {sid:string; token:string; from:string; call?:boolean; api?:string}
 export interface Gateway {url?:string; user?:string; pass?:string; key?:string; number?:string; twilio?:Twilio}
 const ready=(g:Gateway)=>!!g.twilio||!!(g.url&&g.user&&g.pass)
+const whatsapp=(t?:Twilio)=>!!t?.from.startsWith('whatsapp:')
 // Twilio needs the full number. 0300 1234567 is a number in Pakistan.
 export const full=(n:string)=>'+'+(n.startsWith('+')?n.slice(1):n.startsWith('00')?n.slice(2):/^92\d{9,}$/.test(n)?n:'92'+n.replace(/^0+/,'')).replace(/^920+/,'92')
 const CALL='Phone call: '
 const xml=(s:string)=>s.replace(/[\x00-\x1f\ufffe\uffff]/g,' ').replace(/[<>&"']/g,c=>`&#${c.charCodeAt(0)};`)
 async function twilio(t:Twilio,to:string,body:string){
- const call=body.startsWith(CALL),say=`<Say>${xml(body.slice(CALL.length))}</Say>`
+ const wa=whatsapp(t),call=body.startsWith(CALL)
+ if(wa&&call)return false
+ const say=`<Say>${xml(body.slice(CALL.length))}</Say>`
  const res=await fetch(`${t.api??'https://api.twilio.com'}/2010-04-01/Accounts/${encodeURIComponent(t.sid)}/${call?'Calls':'Messages'}.json`,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
   headers:{authorization:'Basic '+Buffer.from(t.sid+':'+t.token).toString('base64')},
-  body:new URLSearchParams({To:full(to),From:t.from,...(call?{Twiml:`<Response>${say}<Pause length="1"/>${say}</Response>`}:{Body:body})})})
+  body:new URLSearchParams({To:(wa?'whatsapp:':'')+full(to),From:t.from,...(call?{Twiml:`<Response>${say}<Pause length="1"/>${say}</Response>`}:{Body:body})})})
  await res.body?.cancel()
  return res.ok
 }
@@ -43,7 +46,7 @@ export async function notifyContacts(tx:Tx,g:Gateway,id:string){
  for(const r of rows)for(const c of r.data.contacts){
    const who=r.data.name.slice(0,80)||'Your contact',where=r.unknown?'We do not know where they are.':`Location: ${r.lat},${r.lng}.`
    await queue(tx,g,c.phone,`Zimma demo: ${who} asked for help. ${r.code}. ${where} Please phone them.`,id)
-   if(g.twilio?.call)await queue(tx,g,c.phone,`${CALL}This is a Zimma demo. ${who} asked for help. Please phone them now.${r.unknown?'':' Their place is in your text messages.'}`,id)
+   if(g.twilio?.call&&!whatsapp(g.twilio))await queue(tx,g,c.phone,`${CALL}This is a Zimma demo. ${who} asked for help. Please phone them now.${r.unknown?'':' Their place is in your text messages.'}`,id)
  }
  await tx.query(`update incident_reports set notified=true where incident_id=$1 and not notified
     and exists(select from incidents where id=$1 and status in ('open','assigned','on_scene'))`,[id],'told')

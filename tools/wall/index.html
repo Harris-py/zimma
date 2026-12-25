@@ -1,0 +1,939 @@
+<!--
+  Zimma demo wall for a projector.
+  Run: node tools/wall/wall.mjs
+  Then open http://localhost:4400 in Chrome.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZIMMA Demo Wall</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0b0d;
+      --border: #26262b;
+      --border-strong: #3a3a42;
+      --text: #f4f4f6;
+      --muted: #9a9aa6;
+      --accent: #e11d48;
+      --speed: 300ms;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 16:9 projector stage */
+    .wall {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top strip: 40px */
+    .topbar {
+      height: 40px;
+      flex: 0 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      background: #060608;
+      gap: 16px;
+      user-select: none;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .keys-hint {
+      font-size: 11px;
+      color: #70707c;
+      white-space: nowrap;
+    }
+
+    .clock {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 66px;
+      text-align: right;
+    }
+
+    /* Main content split: left 62%, right 38% */
+    .main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    /* Left 62%: staff screens */
+    .staff-col {
+      flex: 0 0 62%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .staff-top {
+      flex: 58 1 0%;
+      min-height: 0;
+      display: flex;
+      transition: flex-grow var(--speed) ease, opacity var(--speed) ease, margin var(--speed) ease;
+    }
+
+    .staff-bottom {
+      flex: 42 1 0%;
+      min-height: 0;
+      display: flex;
+      gap: 10px;
+      transition: flex-grow var(--speed) ease, opacity var(--speed) ease, margin var(--speed) ease;
+    }
+
+    .pane {
+      flex: 1 1 0%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: flex-grow var(--speed) ease, opacity var(--speed) ease, border-color var(--speed) ease;
+    }
+
+    .pane-ambulance {
+      flex: 1 1 0%;
+    }
+
+    .pane-hospital {
+      flex: 2.1 1 0%;
+    }
+
+    .pane-head {
+      height: 24px;
+      flex: 0 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border);
+      background: #101014;
+      font-size: 11px;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .pane-head strong {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .pane-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .pane-body iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border: 0;
+      transform-origin: 0 0;
+      background: #0b0b0d;
+    }
+
+    /* Focus states for keys 1, 2, 3 */
+    .staff-col[data-focus="1"] .staff-top {
+      flex: 100 1 0%;
+    }
+    .staff-col[data-focus="1"] .staff-bottom {
+      flex: 0 0 0px;
+      opacity: 0;
+      pointer-events: none;
+      margin-top: -10px;
+      overflow: hidden;
+    }
+
+    .staff-col[data-focus="2"] .staff-top,
+    .staff-col[data-focus="3"] .staff-top {
+      flex: 0 0 0px;
+      opacity: 0;
+      pointer-events: none;
+      margin-bottom: -10px;
+      overflow: hidden;
+    }
+    .staff-col[data-focus="2"] .staff-bottom,
+    .staff-col[data-focus="3"] .staff-bottom {
+      flex: 100 1 0%;
+      gap: 0;
+    }
+    .staff-col[data-focus="2"] .pane-hospital {
+      flex: 0 0 0px;
+      opacity: 0;
+      border-width: 0;
+      pointer-events: none;
+    }
+    .staff-col[data-focus="2"] .pane-ambulance {
+      flex: 1 1 100%;
+    }
+    .staff-col[data-focus="3"] .pane-ambulance {
+      flex: 0 0 0px;
+      opacity: 0;
+      border-width: 0;
+      pointer-events: none;
+    }
+    .staff-col[data-focus="3"] .pane-hospital {
+      flex: 1 1 100%;
+    }
+
+    /* Right 38%: phone mirrors */
+    .phones-col {
+      flex: 1 1 38%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      justify-content: center;
+      padding: 0 2px;
+    }
+
+    .phone-slot {
+      flex: 1 1 0%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phones-col[data-count="1"] .phone-slot {
+      max-width: 72%;
+    }
+
+    .phone-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      user-select: none;
+    }
+
+    .phone-model {
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 6px;
+      font-size: 11px;
+    }
+
+    .phone-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 28px;
+      background: #070709;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 4px #000;
+    }
+
+    .phone-frame canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    .phone-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: #070709;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      transition: opacity 200ms ease;
+    }
+
+    .phone-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .phone-overlay .status-title {
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .phone-overlay .status-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* One-time sign-in hint (hides after 10 s) */
+    .signin-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 22, 0.94);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 20;
+      pointer-events: none;
+      transition: opacity 400ms ease;
+      white-space: nowrap;
+    }
+
+    .signin-hint.hidden {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --speed: 0ms;
+      }
+      .staff-top,
+      .staff-bottom,
+      .pane,
+      .phone-overlay,
+      .signin-hint {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wall">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand"><span class="dot" aria-hidden="true"></span>ZIMMA saves lives.</div>
+        <div class="notice">Demo. No emergency service is connected.</div>
+      </div>
+      <div class="topbar-right">
+        <div class="keys-hint">1 Control · 2 Ambulance · 3 Hospital · 0 All · F Full screen</div>
+        <time class="clock" id="clock">--:--:--</time>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="staff-col" id="staff-col" data-focus="0" aria-label="Staff screens">
+        <div class="staff-top">
+          <div class="pane pane-control">
+            <div class="pane-head">
+              <strong>Control room</strong>
+              <span>Key 1</span>
+            </div>
+            <div class="pane-body" data-w="1440" data-h="810">
+              <iframe
+                src="http://localhost:4200"
+                title="Control room"
+                allow="microphone; geolocation"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="staff-bottom">
+          <div class="pane pane-ambulance">
+            <div class="pane-head">
+              <strong>Ambulance</strong>
+              <span>Key 2</span>
+            </div>
+            <div class="pane-body" data-w="430" data-h="760">
+              <iframe
+                src="http://127.0.0.1:4200"
+                title="Ambulance"
+                allow="microphone; geolocation"
+              ></iframe>
+            </div>
+          </div>
+
+          <div class="pane pane-hospital">
+            <div class="pane-head">
+              <strong>Hospital</strong>
+              <span>Key 3</span>
+            </div>
+            <div class="pane-body" data-w="1200" data-h="760">
+              <iframe
+                src="http://localhost:5173"
+                title="Hospital"
+                allow="microphone; geolocation"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="phones-col" id="phones-col" aria-label="Phone mirrors"></section>
+    </main>
+
+    <div class="signin-hint" id="signin-hint" role="status">
+      Sign in once in each staff screen by hand. Press 1, 2, 3 to focus, 0 for all, F for full screen.
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // Clock in the top strip
+      const clockEl = document.getElementById('clock');
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        clockEl.textContent = `${hh}:${mm}:${ss}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Hide the sign-in hint after 10 seconds
+      const hintEl = document.getElementById('signin-hint');
+      setTimeout(() => {
+        hintEl.classList.add('hidden');
+      }, 10000);
+
+      // Scale each iframe inside its container using CSS transform
+      const paneBodies = Array.from(document.querySelectorAll('.pane-body'));
+      function fitIframe(body) {
+        const iframe = body.querySelector('iframe');
+        if (!iframe) return;
+        const w = Number(body.dataset.w);
+        const h = Number(body.dataset.h);
+        const rect = body.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const scale = Math.min(rect.width / w, rect.height / h);
+        const dx = Math.max(0, (rect.width - w * scale) / 2);
+        const dy = Math.max(0, (rect.height - h * scale) / 2);
+
+        iframe.style.width = `${w}px`;
+        iframe.style.height = `${h}px`;
+        iframe.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+      }
+
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          fitIframe(entry.target);
+        }
+      });
+      for (const body of paneBodies) {
+        ro.observe(body);
+        fitIframe(body);
+      }
+
+      // Keyboard shortcuts: 1, 2, 3 focus; 0 all; F full screen
+      const staffCol = document.getElementById('staff-col');
+      window.addEventListener('keydown', (ev) => {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        const tag = ev.target && ev.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (ev.key === '0' || ev.key === '1' || ev.key === '2' || ev.key === '3') {
+          staffCol.dataset.focus = ev.key;
+        } else if (ev.key === 'f' || ev.key === 'F') {
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+          } else {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        }
+      });
+
+      // Phone slots: support ?phones=1 and ?phones=2 (default 2)
+      const params = new URLSearchParams(location.search);
+      const phoneCount = params.get('phones') === '1' ? 1 : 2;
+      const phoneLabels = [
+        'Phone 1: needs help',
+        'Phone 2: family or helper',
+      ];
+
+      const phonesCol = document.getElementById('phones-col');
+      phonesCol.dataset.count = String(phoneCount);
+
+      function hex2(byte) {
+        return byte.toString(16).padStart(2, '0').toUpperCase();
+      }
+
+      function concatArrays(chunks) {
+        let total = 0;
+        for (const c of chunks) total += c.length;
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) {
+          out.set(c, offset);
+          offset += c.length;
+        }
+        return out;
+      }
+
+      // Find the next Annex B start code (00 00 01 or 00 00 00 01) starting at `from`.
+      function findStartCode(buf, from) {
+        const limit = buf.length - 3;
+        for (let i = from; i <= limit; i++) {
+          if (buf[i] === 0 && buf[i + 1] === 0) {
+            if (buf[i + 2] === 1) {
+              return { index: i, length: 3 };
+            }
+            if (i + 3 < buf.length && buf[i + 2] === 0 && buf[i + 3] === 1) {
+              return { index: i, length: 4 };
+            }
+          }
+        }
+        return null;
+      }
+
+      class PhoneMirror {
+        constructor(slotIndex, label) {
+          this.n = slotIndex;
+          this.label = label;
+          this.connected = false;
+          this.streaming = false;
+          this.abortController = null;
+          this.decoder = null;
+          this.codec = null;
+          this.waitingForKey = true;
+          this.retryTimer = null;
+
+          // Build DOM
+          const slot = document.createElement('div');
+          slot.className = 'phone-slot';
+
+          const heading = document.createElement('div');
+          heading.className = 'phone-label';
+          heading.textContent = label;
+          this.modelEl = document.createElement('span');
+          this.modelEl.className = 'phone-model';
+          heading.appendChild(this.modelEl);
+
+          const frame = document.createElement('div');
+          frame.className = 'phone-frame';
+
+          this.canvas = document.createElement('canvas');
+          this.ctx = this.canvas.getContext('2d');
+
+          this.overlay = document.createElement('div');
+          this.overlay.className = 'phone-overlay';
+          this.statusTitle = document.createElement('div');
+          this.statusTitle.className = 'status-title';
+          this.statusSub = document.createElement('div');
+          this.statusSub.className = 'status-sub';
+          this.overlay.appendChild(this.statusTitle);
+          this.overlay.appendChild(this.statusSub);
+
+          frame.appendChild(this.canvas);
+          frame.appendChild(this.overlay);
+          slot.appendChild(heading);
+          slot.appendChild(frame);
+          phonesCol.appendChild(slot);
+
+          this.showMessage('Connect a phone', 'USB or Wi-Fi adb');
+        }
+
+        showMessage(title, sub = '') {
+          this.statusTitle.textContent = title;
+          this.statusSub.textContent = sub;
+          this.overlay.classList.remove('hidden');
+        }
+
+        hideMessage() {
+          this.overlay.classList.add('hidden');
+        }
+
+        updateDevice(device) {
+          if (!device) {
+            this.connected = false;
+            this.modelEl.textContent = '';
+            this.stopStream();
+            this.showMessage('Connect a phone', 'USB or Wi-Fi adb');
+            return;
+          }
+
+          this.connected = true;
+          this.modelEl.textContent = device.model ? `(${device.model})` : '';
+
+          if (!this.streaming && !this.retryTimer) {
+            this.startStream();
+          }
+        }
+
+        closeDecoder() {
+          if (this.decoder) {
+            try {
+              if (this.decoder.state !== 'closed') {
+                this.decoder.close();
+              }
+            } catch {}
+            this.decoder = null;
+          }
+          this.codec = null;
+          this.waitingForKey = true;
+        }
+
+        stopStream() {
+          if (this.retryTimer) {
+            clearTimeout(this.retryTimer);
+            this.retryTimer = null;
+          }
+          if (this.abortController) {
+            this.abortController.abort();
+            this.abortController = null;
+          }
+          this.streaming = false;
+          this.closeDecoder();
+        }
+
+        scheduleReconnect(delayMs = 3000) {
+          if (this.retryTimer || !this.connected) return;
+          this.retryTimer = setTimeout(() => {
+            this.retryTimer = null;
+            if (this.connected && !this.streaming) {
+              this.startStream();
+            }
+          }, delayMs);
+        }
+
+        ensureDecoder(codec) {
+          if (this.decoder && this.decoder.state === 'configured' && this.codec === codec) {
+            return true;
+          }
+
+          this.closeDecoder();
+          try {
+            this.decoder = new VideoDecoder({
+              output: (frame) => {
+                if (this.canvas.width !== frame.displayWidth || this.canvas.height !== frame.displayHeight) {
+                  this.canvas.width = frame.displayWidth;
+                  this.canvas.height = frame.displayHeight;
+                }
+                this.ctx.drawImage(frame, 0, 0, this.canvas.width, this.canvas.height);
+                frame.close();
+                this.hideMessage();
+              },
+              error: () => {
+                // Reconnect after a decoder error
+                if (this.abortController) {
+                  this.abortController.abort();
+                }
+              },
+            });
+            this.decoder.configure({
+              codec,
+              optimizeForLatency: true,
+            });
+            this.codec = codec;
+            this.waitingForKey = true;
+            return true;
+          } catch {
+            this.closeDecoder();
+            return false;
+          }
+        }
+
+        async startStream() {
+          if (this.streaming) return;
+          if (typeof VideoDecoder === 'undefined') {
+            this.showMessage('VideoDecoder not available', 'Open this page in Chrome.');
+            return;
+          }
+
+          this.streaming = true;
+          this.abortController = new AbortController();
+          const { signal } = this.abortController;
+
+          let buffer = new Uint8Array(0);
+          let lastSps = null;
+          let lastPps = null;
+          let currentCodec = null;
+          let auNals = [];
+          let hasSlice = false;
+          let isKey = false;
+          let frameIndex = 0;
+
+          const flushAccessUnit = () => {
+            if (!hasSlice || auNals.length === 0) {
+              auNals = [];
+              hasSlice = false;
+              isKey = false;
+              return;
+            }
+
+            const nalsToSend = auNals;
+            const unitIsKey = isKey;
+            auNals = [];
+            hasSlice = false;
+            isKey = false;
+
+            if (!currentCodec) return;
+            if (this.waitingForKey && !unitIsKey) return;
+
+            if (!this.ensureDecoder(currentCodec)) return;
+            if (!this.decoder || this.decoder.state !== 'configured') return;
+
+            // Drop frames if decodeQueueSize > 8
+            if (this.decoder.decodeQueueSize > 8) {
+              if (!unitIsKey) return;
+            }
+
+            let payloadChunks = nalsToSend;
+            if (unitIsKey) {
+              // Make sure SPS and PPS precede the IDR slice if they were sent earlier
+              const hasSps = nalsToSend.some((n) => (n[n[2] === 1 ? 3 : 4] & 0x1f) === 7);
+              const hasPps = nalsToSend.some((n) => (n[n[2] === 1 ? 3 : 4] & 0x1f) === 8);
+              const prefix = [];
+              if (!hasSps && lastSps) prefix.push(lastSps);
+              if (!hasPps && lastPps) prefix.push(lastPps);
+              if (prefix.length > 0) {
+                payloadChunks = [...prefix, ...nalsToSend];
+              }
+            }
+
+            const data = concatArrays(payloadChunks);
+            try {
+              this.decoder.decode(new EncodedVideoChunk({
+                type: unitIsKey ? 'key' : 'delta',
+                timestamp: frameIndex++ * 33333,
+                data,
+              }));
+              if (unitIsKey) {
+                this.waitingForKey = false;
+              }
+            } catch {
+              this.waitingForKey = true;
+              if (this.abortController) this.abortController.abort();
+            }
+          };
+
+          const handleNal = (nal) => {
+            const scLen = nal[2] === 1 ? 3 : 4;
+            if (nal.length <= scLen) return;
+            const nalType = nal[scLen] & 0x1f;
+
+            if (nalType === 7) {
+              // SPS: build avc1.PPCCLL codec string from bytes after NAL header
+              if (hasSlice) flushAccessUnit();
+              lastSps = nal;
+              if (nal.length >= scLen + 4) {
+                const profile = nal[scLen + 1];
+                const compat = nal[scLen + 2];
+                const level = nal[scLen + 3];
+                currentCodec = `avc1.${hex2(profile)}${hex2(compat)}${hex2(level)}`;
+              }
+              auNals.push(nal);
+              return;
+            }
+
+            if (nalType === 8) {
+              // PPS
+              if (hasSlice) flushAccessUnit();
+              lastPps = nal;
+              auNals.push(nal);
+              return;
+            }
+
+            if (nalType === 6 || nalType === 9) {
+              // SEI or AUD
+              if (hasSlice) flushAccessUnit();
+              auNals.push(nal);
+              return;
+            }
+
+            if (nalType === 1 || nalType === 5) {
+              // New access unit starts at a slice NAL type 1 or 5 after a previous slice
+              if (hasSlice) flushAccessUnit();
+              auNals.push(nal);
+              hasSlice = true;
+              if (nalType === 5) isKey = true;
+            }
+          };
+
+          try {
+            const res = await fetch(`/phone/${this.n}`, { signal, cache: 'no-store' });
+
+            if (res.status === 409) {
+              let msg = 'Open Zimma on the phone';
+              try {
+                const body = await res.json();
+                if (body && body.error) msg = body.error;
+              } catch {}
+              this.showMessage(msg, 'Waiting for Zimma…');
+              return;
+            }
+
+            if (!res.ok || !res.body) {
+              this.showMessage('Connect a phone', 'Retrying…');
+              return;
+            }
+
+            const reader = res.body.getReader();
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (!value || value.length === 0) continue;
+
+              const merged = new Uint8Array(buffer.length + value.length);
+              merged.set(buffer, 0);
+              merged.set(value, buffer.length);
+              buffer = merged;
+
+              let first = findStartCode(buffer, 0);
+              if (!first) {
+                // Keep last 3 bytes in case a start code is split across chunks
+                if (buffer.length > 3) {
+                  buffer = buffer.slice(buffer.length - 3);
+                }
+                continue;
+              }
+
+              let offset = first.index;
+              let scLen = first.length;
+
+              while (true) {
+                const next = findStartCode(buffer, offset + scLen);
+                if (!next) break;
+
+                const nal = buffer.slice(offset, next.index);
+                handleNal(nal);
+
+                offset = next.index;
+                scLen = next.length;
+              }
+
+              buffer = buffer.slice(offset);
+            }
+
+            // Flush any trailing NAL and access unit
+            if (buffer.length > 4) {
+              handleNal(buffer);
+              flushAccessUnit();
+            }
+          } catch {
+            // Aborted or network error; reconnect below
+          } finally {
+            this.streaming = false;
+            this.abortController = null;
+            this.closeDecoder();
+            if (this.connected) {
+              this.scheduleReconnect(3000);
+            }
+          }
+        }
+      }
+
+      const mirrors = [];
+      for (let i = 1; i <= phoneCount; i++) {
+        mirrors.push(new PhoneMirror(i, phoneLabels[i - 1]));
+      }
+
+      // Poll /phones every 3 seconds
+      async function pollPhones() {
+        try {
+          const res = await fetch('/phones', { cache: 'no-store' });
+          if (!res.ok) throw new Error('bad status');
+          const list = await res.json();
+          for (const mirror of mirrors) {
+            const match = Array.isArray(list) ? list.find((p) => p.n === mirror.n) : null;
+            mirror.updateDevice(match || null);
+          }
+        } catch {
+          for (const mirror of mirrors) {
+            mirror.updateDevice(null);
+          }
+        }
+      }
+
+      pollPhones();
+      setInterval(pollPhones, 3000);
+    })();
+  </script>
+</body>
+</html>

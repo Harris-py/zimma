@@ -11,7 +11,7 @@ async function main(){
  if(!env.DATABASE_URL)await addAllHospitals(db)
  const {app}=await build({db,pin:env.DEMO_PIN,origins:csv(env.CORS_ORIGINS),keys:csv(env.ZIMMA_KEYS??env.ZIMMA_KEY??env.PARTNER_KEY),
   gateway:{url:env.SMS_URL,user:env.SMS_USER,pass:env.SMS_PASS,key:env.SMS_WEBHOOK_KEY,number:env.SMS_NUMBER,
-   twilio:env.TWILIO_SID&&env.TWILIO_TOKEN&&env.TWILIO_FROM?{sid:env.TWILIO_SID,token:env.TWILIO_TOKEN,from:env.TWILIO_FROM,call:env.TWILIO_CALL==='on'}:undefined},
+   twilio:env.TWILIO_SID&&env.TWILIO_TOKEN&&env.TWILIO_FROM?{sid:env.TWILIO_SID,token:env.TWILIO_TOKEN,from:env.TWILIO_FROM,call:env.TWILIO_CALL==='on'&&!env.TWILIO_FROM.startsWith('whatsapp:')}:undefined},
  demoPartner:env.PARTNER_DEMO_KEY&&env.PARTNER_DEMO_SECRET?{key:env.PARTNER_DEMO_KEY,secret:env.PARTNER_DEMO_SECRET}:undefined,
   router:env.ROUTES==='off'?undefined:osrm(),publicUrl:env.PUBLIC_URL||undefined,
   ears:env.VOICE_AI_URL?whisper(env.VOICE_AI_URL):undefined,

@@ -61,7 +61,17 @@ npx expo run:ios --device
 
 Voice notes to text run locally on your laptop using `whisper.cpp`. Everything else in Zimma works without it. Setup and limits are in [`docs/VOICE.md`](VOICE.md).
 
-## 5. Problems and fixes
+## 5. Messages to family (optional)
+
+When a person asks for help and turns on family sharing, the server can notify their emergency contacts in one of three ways. Pass these settings as environment variables when starting the server, and keep all keys, tokens, and passwords out of the repo.
+
+1. **SMS Gateway for Android (spare Android phone with its own SIM):** install SMS Gateway for Android on a spare phone and set `SMS_URL`, `SMS_USER`, and `SMS_PASS`. You only pay your own SIM cost.
+2. **Twilio WhatsApp sandbox:** each family phone must first send the join code shown in the Twilio console to the sandbox number. Then set `TWILIO_SID`, `TWILIO_TOKEN`, and `TWILIO_FROM=whatsapp:+14155238886`. Voice calls are not made from a `whatsapp:` number.
+3. **Paid Twilio number (SMS and calls):** set `TWILIO_SID`, `TWILIO_TOKEN`, `TWILIO_FROM=+...`, and `TWILIO_CALL=on` if you also want voice calls.
+
+None of these three ways has been tried with a real account or SIM yet.
+
+## 6. Problems and fixes
 
 - **Phone cannot reach the laptop:** make sure the phone and laptop are on the exact same Wi-Fi network. Hotel, office or guest Wi-Fi networks often block devices from talking to each other; a phone hotspot works well for a demo.
 - **Firewall blocks port 4200:** allow incoming connections on port `4200` (or allow Node.js) in your Mac or Linux firewall settings.
