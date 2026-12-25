@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   server: {
     port: 5173, strictPort: true,
-    fs: {allow: ['.', '../data', '../shared']},
+    fs: {allow: ['.', '../data', '../shared', '../app/modules/zimma-guard/android/src']},
     proxy: {'/api': {target: 'http://127.0.0.1:4200'}}
   },
   // The finished screens, as the demo shows them.

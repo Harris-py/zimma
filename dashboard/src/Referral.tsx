@@ -36,7 +36,7 @@ export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;ad
   const ready=e?.ready?.map(o=>o.hospitalId)??[]
   const ranked=rankHospitals(s.hospitals.filter(h=>h.id!==s.me.hospitalId),origin,selected,ready)
   const find=search.trim().toLowerCase(),found=find?ranked.filter(h=>h.name.toLowerCase().includes(find)):ranked
-  const visible=[...found.filter((h,i)=>i<(all?20:5)||targets.includes(h.id)),...ranked.filter(h=>targets.includes(h.id)&&!found.includes(h))]
+  const visible=[...found.filter((h,i)=>all||i<5||targets.includes(h.id)),...ranked.filter(h=>targets.includes(h.id)&&!found.includes(h))]
   async function submit(ev:FormEvent<HTMLFormElement>){
     ev.preventDefault()
     const form=Object.fromEntries(new FormData(ev.currentTarget))
@@ -73,7 +73,7 @@ export function Ask({origin,e,advised=[],complete}:{origin:Point;e?:Emergency;ad
         <span className="grow"><b dir="auto">{demoName(h.name)}</b><small>{t('{n} km',{n:d.toFixed(1)})}{!!h.teams?.length&&' · '+h.teams.map(x=>t(teams[x as Team]??x)).join(', ')}</small>
           <span className="icons">{h.services.map(n=><i key={n} title={words(n)} className={selected.includes(n)?'on':''}><NeedIcon need={n}/><span className="sr">{words(n)}</span></i>)}</span></span>
         <span className="tail">{h.majorIncident?<span className="badge help"><TriangleAlert/>{t('Major incident')}</span>:ready.includes(h.id)?<span className="badge safe"><Sparkle/>{t('Ready for you')}</span>:<Availability status={h.status}/>}<i className="tick">{on&&<Check/>}</i></span>
-      </button>})}{!visible.length&&<Empty>{t('No matching hospitals')}</Empty>}</div>
+      </button>})}{!found.length&&<Empty>{t('No matching hospitals')}</Empty>}</div>
       {found.length>5&&<button type="button" onClick={()=>showAll(!all)}>{all?t('Show less'):t('Show more')}</button>}
     </fieldset>
     {e?<details><summary>{t('Add details (not needed)')}</summary><div className="stack tight">{medical}</div></details>:<>

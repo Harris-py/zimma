@@ -214,14 +214,14 @@ function VoiceCheck(){
       const ctx=new AudioContext() // Safari needs it made during the tap
       const mic=await navigator.mediaDevices.getUserMedia({audio:true}).catch(x=>{void ctx.close();throw x})
       const off=()=>mic.getTracks().forEach(x=>x.stop())
-      if(gone.current){off();return}
+      if(gone.current){off();void ctx.close();return}
       try{
         const bits:Blob[]=[]
         const r=tape.current=new MediaRecorder(mic)
         r.ondataavailable=e=>{if(e.data.size)bits.push(e.data)}
         r.onstop=async()=>{
           off()
-          if(gone.current)return
+          if(gone.current){void ctx.close();return}
           setState('sending')
           setNote(t('Sending…'))
           try{
@@ -242,6 +242,7 @@ function VoiceCheck(){
         setState('on')
       }catch(e){
         off()
+        if(ctx.state!=='closed')void ctx.close()
         throw e
       }
     }catch(e){

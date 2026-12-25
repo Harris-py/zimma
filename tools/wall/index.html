@@ -761,7 +761,7 @@
 
             // Drop frames if decodeQueueSize > 8
             if (this.decoder.decodeQueueSize > 8) {
-              if (!unitIsKey) return;
+              if (!unitIsKey) { this.waitingForKey = true; return; }
             }
 
             let payloadChunks = nalsToSend;
@@ -902,7 +902,10 @@
             this.streaming = false;
             this.abortController = null;
             this.closeDecoder();
+            // Never leave an old picture of the phone on the projector.
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
             if (this.connected) {
+              this.showMessage('Open Zimma on the phone', 'Waiting for Zimma…');
               this.scheduleReconnect(3000);
             }
           }

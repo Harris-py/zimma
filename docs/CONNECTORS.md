@@ -51,7 +51,7 @@ We found no public technical connection for these systems, so each one needs an 
 }
 ```
 
-Reply: `{ "emergency_id": "...", "status": "open" }`
+Reply: `{ "zimma_id": "...", "code": "...", "status": "open" }`
 
 ### We tell them what changed
 
@@ -71,7 +71,7 @@ Event types: `emergency.opened`, `unit.accepted`, `unit.arrived`, `hospital.acce
 
 ### They answer
 
-`POST /v1/emergencies/{id}/reply` with `accept`, `decline` or `arrived`. Only the first ambulance to accept gets the patient.
+`POST /v1/emergencies/{id}/respond` with `unit_external_id`, `yes` (true or false) and `at`. Then `POST /v1/emergencies/{id}/status` with `arrived` or `done`. Only the first ambulance to accept gets the patient.
 
 ## Safety rules
 
