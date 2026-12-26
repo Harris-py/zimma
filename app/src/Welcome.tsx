@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useRef,useState} from 'react'
 import {View,Alert,BackHandler} from 'react-native'
 import {useEffect} from 'react'
 import {permissions} from './device'
@@ -24,7 +24,9 @@ export default function Welcome({finish}:{finish:()=>void}){
  const [p,setP]=useState(owner),[age,setAge]=useState(owner.age?.toString()??'')
  const patch=(change:Partial<Profile>)=>setP(p=>({...p,...change}))
  const save=(change:Partial<Profile>)=>s.setProfile(put(owner,undefined,tidy({...owner,...change,checkedAt:new Date().toISOString()})))
- const item=asks[step],next=()=>set(step+1)
+ const item=asks[step],moved=useRef(0)
+ // The buttons of two pages sit in the same place, so a double tap must not answer the next page too.
+ const next=()=>{if(Date.now()-moved.current<400)return;moved.current=Date.now();set(step+1)}
  useEffect(()=>{
   if(step<0)return
   const back=BackHandler.addEventListener('hardwareBackPress',()=>{set(step-1);return true})
@@ -52,7 +54,7 @@ export default function Welcome({finish}:{finish:()=>void}){
  }
  // Nobody is locked out of the Help button for not filling a form, but they are told what it costs.
  const skipHealth=()=>Alert.alert(t('Skip your health details?'),t('The crew will not know your allergies, illnesses or blood group.'),[{text:t('Fill it in'),style:'cancel'},{text:t('Skip'),onPress:next}])
- function hospital(){if(p.myHospital?.name.trim())save({myHospital:p.myHospital});next()}
+ function hospital(){const h=p.myHospital?.name.trim()?p.myHospital:undefined;if(h||owner.myHospital)save({myHospital:h});next()}
  if(step<0)return <Page footer={<>
  <Button big label="English" fill={c.ink} onPress={()=>{s.speak('en');next()}}/>
  <Button big label="اردو" fill={c.ink} onPress={()=>{s.speak('ur');next()}}/></>}>

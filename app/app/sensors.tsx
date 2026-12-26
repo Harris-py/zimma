@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {Alert,View} from 'react-native'
 import Svg,{Polyline,Line} from 'react-native-svg'
-import {useApp} from '../src/runtime'
+import {useApp,useReadings} from '../src/runtime'
 import {statusLine} from '../src/signals'
 import {guard} from '../src/guard'
 import {allowNear} from '../src/device'
@@ -44,7 +44,8 @@ function Near(){
  </View>
 }
 export default function Sensors(){
- const {s,t,graph,motion,armed,watch,arm,mode,choose,location}=useApp()
+ const {s,t,armed,watch,arm,mode,choose,location}=useApp()
+ const {graph,motion}=useReadings()
  const [tools,show]=useState(mode==='drop')
  const last=graph.at(-1),status=statusLine({base:s.data.base,loading:s.loading,online:s.online,networkOn:s.state?.networkOn,watch,location})
  const line=(label:string,value:string)=><View style={st.row}><T color={c.muted} style={st.grow}>{label}</T><T medium>{value}</T></View>

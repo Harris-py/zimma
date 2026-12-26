@@ -34,7 +34,7 @@ export default function Other(){
   for(const uri of shots){const u:Upload={clientId:randomUUID(),kind:'photo'};try{await keep(uri,u);uploads.push(u)}catch{discard(uri)}}
   s.start({...report,...(uploads.length?{uploads}:{})})
  }
- async function locate(){try{const {granted}=await permissions[0].ask();s.allow(0,granted);if(!granted)await Linking.openSettings();recheck()}catch{Alert.alert(t('Location unavailable.'))}}
+ async function locate(){try{const {granted}=await permissions[0].ask();s.allow(0,true);if(!granted)await Linking.openSettings();recheck()}catch{Alert.alert(t('Location unavailable.'))}}
  async function shoot(){try{const {granted}=await Camera.requestCameraPermissionsAsync();if(granted)open(true);else Alert.alert(t('Allow access in phone settings.'))}catch{Alert.alert(t('Unavailable on this phone.'))}}
  const step=(icon:'minus'|'plus',label:string,by:number)=><Pressable accessibilityRole="button" accessibilityLabel={label} disabled={people+by<1||people+by>99} onPress={()=>count(people+by)} style={{width:56,height:56,borderRadius:28,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',opacity:people+by<1?.4:1}}><Icon name={icon}/></Pressable>
  return <Page title={t('Help someone else')} footer={<Button big label={t(sending?'Sending now.':'Send for help')} disabled={sending} fill={c.red} onPress={send}/>}>

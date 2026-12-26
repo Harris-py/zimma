@@ -31,7 +31,8 @@ object Store {
   // An emergency is open in the app. That can never switch protection off for longer than two hours.
   fun quiet(c: Context): Boolean {
     val now = System.currentTimeMillis(); val s = settings(c)
-    return asking(c) != null || box(c).getLong("rest", 0) in (now + 1)..(now + 60_000) ||
+    // An old question nobody opened must not keep protection off for ever.
+    return asking(c)?.let { now - it.optLong("created") in 0..7_200_000 } == true || box(c).getLong("rest", 0) in (now + 1)..(now + 60_000) ||
       s.optBoolean("busy") && now - s.optLong("busyAt") in 0..7_200_000
   }
 }

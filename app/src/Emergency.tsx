@@ -1,5 +1,5 @@
 import {Connect} from './Connect'
-import type {Relayed} from './guard'
+import {guard,type Relayed} from './guard'
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react'
 import {Alert,Animated,BackHandler,Share,ScrollView,StyleSheet,View,useWindowDimensions} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
@@ -56,9 +56,10 @@ function RingScreen({until}:{until:string}){
  <T size={15} color={c.dim}>{t('Not safe to make noise? Tap Stay silent. The crew will be told.')}</T>
  </View></ScrollView></SafeAreaView></View>
 }
-function Place(){
+type Text=[string,(v:string)=>void]
+// The words live in the screen above, so a question from control never wipes a half-written place.
+function Place({draft:[landmark,name],storey:[floor,level]}:{draft:Text;storey:Text}){
  const {s,t}=useApp(),p=s.data.pending!,home=s.data.home
- const [landmark,name]=useState(''),[floor,level]=useState('')
  const value=place(landmark,floor)
  return <View style={{gap:12}}>
  <Hint>{t('The crew can see this.')}</Hint>
@@ -100,6 +101,7 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  const unknown=unknownPlace(p,e)
  const quiet=silent(p,e),ring=quiet?undefined:ringing(e,Date.now(),s.offset),ringNow=ring&&p.ringDone!==ring.until?ring.until:undefined
  const card=nextCard(p,e),question=card||status==='on_scene'||status==='to_hospital'?undefined:nextQuestion(p,e)
+ const draft=useState(''),storey=useState('')
  const shut=useCallback(()=>find(false),[])
  const away=finding&&!card&&!ringNow&&!unknown
  useAloud(spoken(p,e),wantsVoice(s.data)&&active&&!quiet&&!ringNow&&!away&&!recording,lang)
@@ -165,10 +167,10 @@ function Live({e,sound}:{e:Emergency;sound:ReactNode}){
  </View>}
  {/* Under a question the photos go below it, so Yes and No do not move when they finish. Same place in the tree: moving it would stop a recording. */}
  <View style={{gap:16,flexGrow:1,flexDirection:!more&&(card||question)?'column-reverse':'column',justifyContent:!more&&(card||question)?'flex-end':'flex-start'}}>
- <Evidence id={e.id} other={other} again={more} full={more||(!card&&!question&&status!=='to_hospital')} paused={!!ringNow||away||helper} quiet={quiet}/>
+ <Evidence id={e.id} other={other} again={more} full={more||(!card&&!question&&status!=='to_hospital')} paused={!!ringNow||away||helper} ringing={!!ringNow} quiet={quiet}/>
  {more?<View>
  {mine&&<Row icon="card" label={t('Show this to a helper')} detail={t('Medical card. No signal needed.')} onPress={()=>show(true)}/>}
- {row('place','Describe the place','home',<Place/>,e.landmark)}
+ {row('place','Describe the place','home',<Place draft={draft} storey={storey}/>,e.landmark)}
  {row('where','Where','pin',unknown?<Hint color={c.amber}>{t('Location unknown. Lahore centre shown to control.')}</Hint>:<View style={{gap:4}}><Where at={e} place={e.place} pinned={other}/><Hint>{t('Reported at {time}',{time:time(e.locationAt)})}</Hint></View>,unknown?undefined:name)}
  {row('state','Condition','ill',<Condition e={e}/>)}
  {row('log','Updates','clock',<View style={{gap:10}}><Hint>{t('Report {code}',{code:e.code})}</Hint>{hospital?<><T medium>{demoName(hospital.name)}</T><Hint>{t('Confirmed by {name}',{name:hospital.confirmedBy})}</Hint></>:<Hint>{t('No hospital confirmed yet')}</Hint>}
@@ -236,6 +238,8 @@ function Unsent({now,sound}:{now:number;sound:ReactNode}){
  const [more,open]=useState(false),[way,setWay]=useState<Relayed>('off'),brought=way==='delivered'
  const [settled,settle]=useState(false);useEffect(()=>{const id=setTimeout(()=>settle(true),4000);return()=>clearTimeout(id)},[])
  const [show,openCard]=useState(false),mine=helperCard(s.data.profile,p.body)
+ // After a cancel, a sealed copy kept for a phone nearby must not go out later.
+ useEffect(()=>{if(p.action==='ok')try{guard?.unrelay(p.body.clientId)}catch{/* older app */}},[p.action,p.body.clientId])
  const ok=p.action==='ok',late=now-p.created>=smsWait&&!ok
  const call=<Button icon="phone" style={st.grow} label={t('Call 1122')} onPress={()=>dial('1122',t)}/>
  const cancel=()=>Alert.alert(t('Cancel this request?'),t(p.attempted?'It may already have reached the server. Zimma will check, and tell you if help was asked for.':'It has not been sent.'),[{text:t('Keep trying'),style:'cancel'},{text:t('Cancel this request'),style:'destructive',onPress:()=>s.decide('ok')}])
@@ -252,7 +256,7 @@ function Unsent({now,sound}:{now:number;sound:ReactNode}){
  {!ok&&now-p.created>3000&&<Connect told={setWay}/>}
  {late&&!brought&&(number?<Hint>{t('Tap Send in Messages. The app will keep retrying.')}</Hint>:<Hint color={c.amber}>{t('No SMS number saved from the server.')}</Hint>)}
  </View>
- {more&&<>{mine&&<Row icon="card" label={t('Show this to a helper')} onPress={()=>openCard(true)}/>}<Language/><Button label={t('Retry now')} onPress={()=>s.flush()}/>{!ok&&<Button label={t('Cancel this request')} onPress={cancel}/>}</>}
+ {more&&<>{mine&&<Row icon="card" label={t('Show this to a helper')} onPress={()=>openCard(true)}/>}<Language/><Button label={t('Retry now')} onPress={()=>{s.error='';s.emit();s.flush()}}/>{!ok&&<Button label={t('Cancel this request')} onPress={cancel}/>}</>}
  {(more||!s.data.base)&&<ServerForm/>}
  </Page>
 }
@@ -313,7 +317,7 @@ export default function EmergencyScreen(){
  :s.missing&&e?<Page footer={<>{sound}<Button big label={t('Send again')} fill={c.red} onPress={()=>s.resend()}/><Button icon="phone" label={t('Call 1122')} onPress={()=>dial('1122',t)}/><Button quiet label={t('Clear it from this phone')} onPress={()=>s.abandon()}/></>}>
  <View style={{flex:1,justifyContent:'center',gap:14}}><T bold size={38} accessibilityLiveRegion="assertive">{t('The server no longer has this report.')}</T><T color={c.muted}>{t('Its data may have been reset. No one is working on it now.')}</T></View></Page>
  :!e?<Unsent now={now} sound={sound}/>
- :e.status==='checking'?<Page footer={<>{sound}<Button label={t('Check again')} onPress={()=>{s.flush();s.refresh()}}/><Button icon="phone" label={t('Call 1122')} onPress={()=>dial('1122',t)}/></>}>
+ :e.status==='checking'?<Page footer={<>{sound}<Button label={t('Check again')} onPress={()=>{s.error='';s.emit();s.flush();s.refresh()}}/><Button icon="phone" label={t('Call 1122')} onPress={()=>dial('1122',t)}/></>}>
  <View style={{flex:1,justifyContent:'center',gap:14}}><T bold size={44} accessibilityLiveRegion="polite">{t(p.action==='ok'?'Sending your answer':'Asking for help')}</T>
  <T color={c.muted}>{t('Received by the Zimma server. Waiting for confirmation. The server may send help until it receives your answer.')}</T>
  {!!s.error&&<Hint color={c.amber}>{known(t,s.error)}</Hint>}</View></Page>

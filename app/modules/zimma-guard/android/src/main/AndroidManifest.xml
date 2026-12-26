@@ -24,7 +24,7 @@
     <service android:name=".GuardService" android:exported="false" android:foregroundServiceType="specialUse|location">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Watches the motion sensor for a hard fall or crash and asks the person if they are OK. Carries sealed emergency alerts from phones nearby that have no internet."/>
     </service>
-    <activity android:name=".AlarmActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity=""
+    <activity android:name=".AlarmActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity="" android:enableOnBackInvokedCallback="false"
       android:showWhenLocked="true" android:turnScreenOn="true" android:screenOrientation="portrait" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"/>
     <receiver android:name=".BootReceiver" android:exported="false">
       <intent-filter>

@@ -7,7 +7,7 @@ import * as Secure from 'expo-secure-store'
 import {Session,type Saved} from '../src/session'
 import {Context,useRuntime} from '../src/runtime'
 import {disk,locationKey,track} from '../src/device'
-import {blank,invited} from '../src/domain'
+import {blank,closed,invited} from '../src/domain'
 import {testServer} from '../src/api'
 import {configure} from '../src/guard'
 import {Button,T} from '../src/ui'
@@ -85,7 +85,7 @@ function Root({s,erase}:{s:Session;erase:()=>Promise<void>}){
    if(router.canDismiss())router.dismissAll()
    router.replace('/')
   }
-  const back=BackHandler.addEventListener('hardwareBackPress',()=>true)
+  const back=BackHandler.addEventListener('hardwareBackPress',()=>{if(s.data.last&&closed(s.data.last))s.finish();return true})
   return ()=>back.remove()
  },[pending])
  const cover=pending?<EmergencyScreen/>:s.data.welcomed?null:

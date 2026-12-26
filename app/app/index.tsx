@@ -36,7 +36,7 @@ export default function Home(){
  // One tap must never send an ambulance by accident.
  const ill=()=>Alert.alert(t('Send help now?'),t("I'm ill"),[{text:t('Cancel'),style:'cancel'},{text:t('Send help'),onPress:()=>send('ill')}])
  const missing=gaps({profile:s.data.profile,location}),gap=missing[0]
- const mend=(g:Gap)=>{if(g==='location')permissions[0].ask().then(r=>{s.allow(0,r.granted);if(!r.granted)return Linking.openSettings()}).then(()=>app.recheck()).catch(()=>{});else router.push(g==='share'?'/medical':{pathname:'/medical',params:{part:g}})}
+ const mend=(g:Gap)=>{if(g==='location')permissions[0].ask().then(r=>{s.allow(0,true);if(!r.granted)return Linking.openSettings()}).then(()=>app.recheck()).catch(()=>{});else router.push(g==='share'?'/medical':{pathname:'/medical',params:{part:g}})}
  const status=statusLine({base:s.data.base,loading:s.loading,online:s.online,networkOn:s.state?.networkOn,watch,location})
  const tall=fontScale>1.35
  const choice=(label:Key,icon:IconName,onPress:()=>void)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress}

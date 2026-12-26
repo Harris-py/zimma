@@ -6,7 +6,7 @@ import {randomUUID} from 'expo-crypto'
 import {Accelerometer,Gyroscope} from 'expo-sensors'
 import {activateKeepAwakeAsync,deactivateKeepAwake} from 'expo-keep-awake'
 import {fetch as streamFetch} from 'expo/fetch'
-import {createReport,fromGuard,validFix,type Fix,closed} from './domain'
+import {createReport,distance,fromGuard,validFix,type Fix,closed} from './domain'
 import {fixOf,locationKey,notify} from './device'
 import {detect,motionAllowed,type Motion,type Mode,type Sample} from './motion'
 import type {Session} from './session'
@@ -14,6 +14,14 @@ import {battery} from './signals'
 import {configure,guard,take} from './guard'
 import {say,type Lang} from './words'
 import {getBatteryLevelAsync} from 'expo-battery'
+
+// Sensor readings change many times a second. Only the screen that draws them listens, so the rest of the app stays fast.
+type Live={graph:Sample[];motion:Motion}
+let live:Live={graph:[],motion:{}}
+const listeners=new Set<()=>void>()
+const listen=(f:()=>void)=>{listeners.add(f);return ()=>{listeners.delete(f)}}
+const put=(v:Live)=>{live=v;listeners.forEach(f=>f())}
+export const useReadings=()=>useSyncExternalStore(listen,()=>live)
 
 function useConnection(s:Session,active:boolean){
  const token=s.api.token,base=s.data.base
@@ -25,7 +33,13 @@ function useConnection(s:Session,active:boolean){
  },[active,s,base])
  useEffect(()=>{
   if(!token||!active)return
-  let done=false,retry:ReturnType<typeof setTimeout>,controller:AbortController
+  let done=false,retry:ReturnType<typeof setTimeout>,controller:AbortController,due:ReturnType<typeof setTimeout>|undefined
+  // The server tells every phone about every change. With an open emergency, read only that one. Otherwise every 5 seconds is enough.
+  const changed=()=>{
+   if(s.data.pending?.id)s.poll()
+   else if(s.data.pending)s.refresh()
+   else due??=setTimeout(()=>{due=undefined;s.refresh()},5000)
+  }
   async function connect(){
    controller=new AbortController()
    let buffer=''
@@ -39,12 +53,12 @@ function useConnection(s:Session,active:boolean){
      buffer+=decoder.decode(chunk.value,{stream:true})
      const lines=buffer.split('\n')
      buffer=lines.pop()??''
-     if(lines.some(l=>l.startsWith('data:')))s.refresh()
+     if(lines.some(l=>l.startsWith('data:')))changed()
     }
    }catch{/* polling continues */}finally{if(!done)retry=setTimeout(connect,3500)}
   }
   connect()
-  return ()=>{done=true;controller.abort();clearTimeout(retry)}
+  return ()=>{done=true;controller.abort();clearTimeout(retry);clearTimeout(due)}
  },[token,base,s,active])
  // Rings and question cards must show within seconds, so ask more often while help is on its way.
  const id=s.data.pending?.id,over=!!s.data.last&&closed(s.data.last)
@@ -74,8 +88,6 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
  const armed=!!s.data.protect,arm=(on:boolean)=>{s.save({protect:on})},idle=s.idle
  const [recording,record]=useState(false)
  const [watch,setWatch]=useState('Off')
- const [graph,setGraph]=useState<Sample[]>([])
- const [motion,setMotion]=useState<Motion>({})
  const latest=useRef<{fix?:Fix;speed?:number}>({})
  const p=s.data.pending,{base,deviceId}=s.data
  useConnection(s,active)
@@ -85,7 +97,7 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
  },[])
  useEffect(()=>{
   if(!active)return
-  let dead=false,sub:Location.LocationSubscription|undefined,stored=0
+  let dead=false,sub:Location.LocationSubscription|undefined,stored=0,shown:Fix|undefined,shownAt=0,again:ReturnType<typeof setInterval>|undefined
   async function locate(){
    if(!s.data.access?.[0]||!(await Location.getForegroundPermissionsAsync()).granted){
     if(!dead){setLocation('Location off');setFix(undefined);latest.current={}}
@@ -100,7 +112,9 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
     if(!point)return
     const speed=value.coords.speed
     latest.current={fix:point,speed:speed!=null&&speed>=0?speed*3.6:undefined}
-    setLocation('Location on');setFix(point)
+    setLocation('Location on')
+    // Updates to control use the newest reading. The screens follow only a real move, or every 5 seconds.
+    if(!shown||Date.now()-shownAt>5000||distance(shown,point)>.003){shown=point;shownAt=Date.now();setFix(point)}
     if(Date.now()-stored>5000){
       stored=Date.now()
       Secure.setItemAsync(locationKey,JSON.stringify(point)).catch(()=>setLocation('Location not saved'))
@@ -112,8 +126,13 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
    sub=await Location.watchPositionAsync({accuracy:Location.Accuracy.High,timeInterval:1000,distanceInterval:0},receive,()=>setLocation('No GPS signal'))
    if(dead)sub.remove()
   }
-  locate().catch(()=>{if(!dead)setLocation('No GPS signal')})
-  return ()=>{dead=true;sub?.remove()}
+  locate().catch(()=>{
+   if(dead)return
+   setLocation('No GPS signal')
+   // GPS may be switched on later from the phone's own menu.
+   again=setInterval(()=>{Location.hasServicesEnabledAsync().then(on=>{if(on&&!dead){clearInterval(again);recheck(x=>x+1)}}).catch(()=>{})},5000)
+  })
+  return ()=>{dead=true;clearInterval(again);sub?.remove()}
  },[active,cycle,s.data.access?.[0]])
  const id=p?.id
  useEffect(()=>{
@@ -156,7 +175,7 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
   let dead=false,m:Motion={},spin=0,last=0,lastSample=0
   const subs:{remove():void}[]=[]
   const rest=s.guard()??0
-  setWatch(rest?'Paused':'Starting');setGraph([]);setMotion({})
+  setWatch(rest?'Paused':'Starting');put({graph:[],motion:{}})
   async function start(){
    if(!await motionAllowed(Accelerometer))throw Error()
    let gyro=false
@@ -179,7 +198,7 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
      s.start(createReport(randomUUID(),m.event.kind,point,{sensor:m.event.sensor}))
     }
     if(lastSample-last>=85||m.event){
-     setMotion(m);setGraph(g=>[...g.slice(-89),sample]);last=lastSample
+     put({motion:m,graph:[...live.graph.slice(-89),sample]});last=lastSample
      setWatch(mode==='vehicle'&&sample.speed===undefined?'Waiting for speed':gyro?'On':'On, no gyroscope')
     }
    }))
@@ -194,7 +213,7 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
  },[armed,active,mode,idle,s])
  const lang:Lang=s.data.lang??'en'
  const t=useMemo(()=>say(lang),[lang])
- return {s,t,lang,active,fix,location,mode,choose,armed,arm,watch,graph,motion,recording,record,erase,recheck:()=>recheck(x=>x+1)}
+ return {s,t,lang,active,fix,location,mode,choose,armed,arm,watch,recording,record,erase,recheck:()=>recheck(x=>x+1)}
 }
 export const Context=createContext<ReturnType<typeof useRuntime>|null>(null)
 export const useApp=()=>useContext(Context)!

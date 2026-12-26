@@ -117,7 +117,7 @@ class GuardService : Service(), SensorEventListener, LocationListener {
     val on = s.optBoolean("on")
     if (on != watchingFalls) {
       watchingFalls = on
-      if (on) listen() else { sensors.unregisterListener(this); try { places.removeUpdates(this) } catch (_: Exception) { }; steady?.let { if (it.isHeld) it.release() }; lastReading = 0 }
+      if (on) listen() else { work.removeCallbacks(calm); fast = false; placing = false; sensors.unregisterListener(this); try { places.removeUpdates(this) } catch (_: Exception) { }; steady?.let { if (it.isHeld) it.release() }; lastReading = 0 }
     }
     else if (on && !placing) track(false)
     Relay.of(this).carry(s.optBoolean("near"))

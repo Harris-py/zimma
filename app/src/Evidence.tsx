@@ -106,7 +106,7 @@ function Voice10({uri,note,quiet}:{uri:string;note:string;quiet:boolean}){
 }
 // Stays mounted while help is on its way, so uploads never stop. `full` also shows the files, and the buttons until
 // something is sent. `again` keeps the buttons, for one more photo.
-export default function Evidence({id,other,full,again,paused,quiet}:{id:string;other:boolean;full:boolean;again:boolean;paused:boolean;quiet:boolean}){
+export default function Evidence({id,other,full,again,paused,ringing,quiet}:{id:string;other:boolean;full:boolean;again:boolean;paused:boolean;ringing:boolean;quiet:boolean}){
  const {s,active,t}=useApp()
  const [jobs,queue]=useState<Kind[]>([]),[plan,setPlan]=useState<Kind[]>([]),[missed,miss]=useState<Kind[]>([])
  const [wait,setWait]=useState(0),[auto,setAuto]=useState(false)
@@ -122,7 +122,7 @@ export default function Evidence({id,other,full,again,paused,quiet}:{id:string;o
  },[])
  useEffect(()=>{
   if(!paused)return
-  if(jobs.length){queue([]);setWait(0);show(t('Stopped because the phone was ringing.'))}
+  if(jobs.length){queue([]);setWait(0);if(ringing)show(t('Stopped because the phone was ringing.'))}
   enlarge(undefined)
  },[paused])
  useEffect(()=>{
@@ -206,6 +206,13 @@ export default function Evidence({id,other,full,again,paused,quiet}:{id:string;o
  const tiles=[...older.map(m=>({key:m.id,kind:m.kind,uri:link(m.id),note:t('Received'),progress:undefined,fresh:false})),
   ...files.map(f=>({key:f.clientId,kind:f.kind,uri:f.media?link(f.media):f.uri,note:f.error?t(f.error):f.media?t('Received'):f.progress+'%',progress:f.media?undefined:f.progress,fresh:!!f.fresh}))]
  const failed=files.filter(f=>f.error)
+ // A lost connection is tried again by itself. The person has other things to do.
+ const lost=failed.filter(f=>f.error==='Upload interrupted.'||f.error==='Cannot upload. Check connection.')
+ useEffect(()=>{
+  if(!active||!s.online||!lost.length)return
+  const timer=setTimeout(()=>lost.forEach(upload),8000)
+  return ()=>clearTimeout(timer)
+ },[active,s.online,lost.map(f=>f.clientId).join()])
  const action=(kind:Kind,icon:IconName)=><Pressable key={kind} accessibilityRole="button" accessibilityLabel={t(kind==='voice'?'Record 10 s':names[kind])} onPress={()=>manual(kind)} style={({pressed})=>({flex:1,minWidth:96,minHeight:84,borderRadius:20,backgroundColor:c.soft,alignItems:'center',justifyContent:'center',gap:8,padding:8,opacity:pressed?.6:1})}>
   <Icon name={icon} size={28}/><T medium center size={14}>{t(kind==='voice'?'Record 10 s':names[kind])}</T></Pressable>
  if(!full&&!job)return null

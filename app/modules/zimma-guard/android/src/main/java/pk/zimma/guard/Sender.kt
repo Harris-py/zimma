@@ -41,7 +41,11 @@ class Sender(private val c: Context, private val clientId: String, private val d
           catch (e: Web.Refused) {
             if (e.code !in 400..499 || e.code == 401 || e.code == 429) throw e
             // "I'm OK" came too late. The person must see that help was asked for.
-            if (act == "ok") { finish("late"); return@thread }
+            if (act == "ok") {
+              // Or the first "I'm OK" did arrive and only the reply was lost. The same clientId gives the same emergency back.
+              val now = Web.post(base, "emergencies", token, q.getJSONObject("body")).optString("status")
+              finish(if (now == "false_alarm" || now == "closed") "ok" else "late"); return@thread
+            }
           }
           if (Store.asking(c)?.optString("choice") == "ok" && act != "ok") continue
           finish(if (act == "ok") "ok" else "sent"); return@thread

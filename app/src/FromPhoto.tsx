@@ -8,11 +8,12 @@ import {read,type Reading,type Suggestion} from './report'
 import {Button,Field,Hint,T,c,st} from './ui'
 const names={allergies:'Allergies',conditions:'Illnesses',medicines:'Medicines',hospitalFileNo:'File number'} as const
 // The person answers every line. Nothing is ticked for them, and the picture is thrown away afterwards.
-export default function FromPhoto({current,patch,blood,form}:{current:Profile;patch:(p:Partial<Profile>)=>void;blood:ReactNode;form:ReactNode}){
+export default function FromPhoto({current,patch,blood,form,waiting}:{waiting:{current:boolean};current:Profile;patch:(p:Partial<Profile>)=>void;blood:ReactNode;form:ReactNode}){
  const {t}=useApp()
  const [uri,pick]=useState<string>(),[result,set]=useState<Reading>(),[busy,wait]=useState(false),[ratio,shape]=useState(1),[edit,change]=useState<string>()
  const [left,keep]=useState<Suggestion[]>([])
  const photo=useRef<string|undefined>(undefined)
+ useEffect(()=>{waiting.current=busy||left.length>0;return ()=>{waiting.current=false}},[busy,left,waiting])
  useEffect(()=>()=>{if(photo.current)forget(photo.current);photo.current='closed'},[])
  async function choose(camera:boolean){
   try{

@@ -174,6 +174,8 @@ export const ur={
  'A phone nearby brought your request to the control room.':'قریب کے فون نے آپ کی درخواست کنٹرول روم تک پہنچا دی۔','A phone nearby has your request. It sends it as soon as it has internet.':'آپ کی درخواست قریب کے فون کے پاس ہے۔ انٹرنیٹ ملتے ہی وہ بھیج دے گا۔','Nobody can read it on that phone.':'اس فون پر اسے کوئی نہیں پڑھ سکتا۔',
  'Help phones near you':'قریبی فون کی مدد کریں','Carry calls for help':'مدد کی پکار پہنچائیں','If somebody close to you needs help and has no internet, your phone takes their sealed request over Bluetooth and sends it. You cannot read it.':'اگر آپ کے قریب کسی کو مدد چاہیے اور اس کے پاس انٹرنیٹ نہیں، تو آپ کا فون اس کی بند درخواست بلوٹوتھ سے لے کر بھیج دیتا ہے۔ آپ اسے پڑھ نہیں سکتے۔',
  'Bluetooth is not allowed':'بلوٹوتھ کی اجازت نہیں','Allow “Nearby devices” in phone settings.':'فون کی سیٹنگز میں “قریبی آلات” کی اجازت دیں۔','Carrying {n} now. Connect to the internet to send it.':'ابھی {n} درخواست آپ کے پاس ہے۔ بھیجنے کے لیے انٹرنیٹ سے جڑیں۔',
+ 'Please reconnect.':'دوبارہ کنیکٹ کریں۔','Please try again.':'دوبارہ کوشش کریں۔','That action is not allowed.':'یہ ابھی نہیں ہو سکتا۔','Check the required fields.':'ضروری خانے دیکھیں۔',
+ 'Could not complete the request.':'یہ کام مکمل نہیں ہو سکا۔','No confirmation received.':'تصدیق نہیں ملی۔','Check the information and try again.':'معلومات دیکھ کر دوبارہ کوشش کریں۔','Answer each line first.':'پہلے ہر سطر کا جواب دیں۔',
  'Other numbers':'دوسرے نمبر','Ambulance 1122':'ایمبولینس 1122','Police 15':'پولیس 15','Fire 16':'فائر 16','Motorway 130':'موٹروے 130'
 } as const
 export type Key=keyof typeof ur

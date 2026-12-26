@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {Alert,BackHandler,View} from 'react-native'
 import type {Profile} from '../../shared/types'
 import {useApp} from './runtime'
@@ -19,7 +19,7 @@ export default function Card({start}:{start?:string}){
  const saved=person(owner,who)
  const [p,set]=useState(saved),[part,show]=useState<Part|undefined>(()=>parts.find(x=>x[0]===start)?.[0])
  const [age,setAge]=useState(p.age?.toString()??''),[changed,mark]=useState(false)
- const [open,expand]=useState(false)
+ const [open,expand]=useState(false),waiting=useRef(false)
  const patch=(change:Partial<Profile>)=>{set(p=>({...p,...change}));mark(true)}
  function load(next:Profile){set(next);setAge(next.age?.toString()??'');mark(false);show(undefined);expand(false)}
  function pick(k?:number){choose(k);load(person(s.data.profile,k))}
@@ -35,6 +35,7 @@ export default function Card({start}:{start?:string}){
   return ()=>back.remove()
  })
  function save(){
+  if(part==='photo'&&waiting.current)return Alert.alert(t('Answer each line first.'))
   if(age&&(!/^\d{1,3}$/.test(age)||+age>130))return Alert.alert(t('Check the age.'))
   if(p.contacts.length>10||lists.some(([k])=>p[k].length>50))return Alert.alert(t('Too many entries'),t('Use up to 10 contacts and 50 entries per medical list.'))
   if(p.contacts.some(v=>!recipient(v.phone)||!v.name.trim()))return Alert.alert(t('Check the contact'),t('Add each contact’s name and a valid non-emergency phone number.'))
@@ -60,7 +61,7 @@ export default function Card({start}:{start?:string}){
   </Page>
  }
  return <Page key={part} title={t(parts.find(x=>x[0]===part)![1])} back={leave} footer={<Button big label={t('Save')} fill={c.ink} onPress={save}/>}>
- {part==='photo'&&<FromPhoto current={p} patch={patch} blood={<BloodPick p={p} patch={patch} from="report"/>} form={<Lists p={p} patch={patch}/>}/>}
+ {part==='photo'&&<FromPhoto current={p} patch={patch} blood={<BloodPick p={p} patch={patch} from="report"/>} form={<Lists p={p} patch={patch}/>} waiting={waiting}/>}
  {part==='me'&&<>
  {who!==undefined&&<Field label={t('Relation')} placeholder={t('Mother')} maxLength={60} value={p.relation??''} onChangeText={relation=>patch({relation})}/>}
  <Field label={t('Name')} value={p.name} onChangeText={name=>patch({name})}/>
