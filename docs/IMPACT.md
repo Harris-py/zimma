@@ -30,6 +30,19 @@ The server already records the timestamps and event counts for each of these met
 5. **False alarms per phone per week:** how often the fall check asks when nothing is wrong.
 6. **Emergencies joined as duplicates:** how many nearby reports are merged into one incident instead of sending extra vehicles.
 
+### How we would know it helped
+
+First we measure the hospital's present way, by phone calls, for four weeks. Then the same team uses Zimma. These are **our own proposed targets, not results, and nobody has agreed to them yet.**
+
+| Question | Target |
+|---|---|
+| Did a person see the alert quickly? | 95 of 100 seen within 1 minute |
+| Did the hospital know before the patient came? | 80 of 100 |
+| Is it faster than phone calls? | Ambulance yes to hospital yes takes half the time measured in the first four weeks |
+| Does it disturb people? | Less than 1 false question per phone per week |
+
+We stop the trial at once if a patient is delayed because of Zimma, or if a hospital's private numbers are seen by anyone else.
+
 ## Path to adoption
 
 1. **Step 1: One hospital with its own ambulances.** One team, one decision maker, no outside sign-off. Run a small supervised trial to measure real response times and fix workflow friction.
@@ -46,7 +59,7 @@ The server already records the timestamps and event counts for each of these met
 
 - **Database:** the demo uses PGlite on a laptop; the same PostgreSQL schema and row locks move directly to hosted Postgres for a city, or Postgres with PostGIS, standby copy and Redis for several cities (see [`ARCHITECTURE.md`](ARCHITECTURE.md)).
 - **One record across services:** new ambulance fleets or hospitals plug into the same emergency record via connectors.
-- **Other cities:** load hospital and clinic locations from OpenStreetMap, the same way this demo loads 136 Lahore places.
+- **Other cities:** load hospital and clinic locations from OpenStreetMap, the same way this demo loads 130 Lahore places.
 
 ## Responsible use
 
@@ -66,6 +79,6 @@ Other teams can reuse three parts of Zimma on their own:
 
 - **No trial has happened and nobody has agreed to join.**
 - Zimma is not connected to 1122, any hospital, any ambulance service or any government body. All patients, ambulances and hospital figures in the demo are invented.
-- Never tested with real patients, real falls, real crashes or real crews.
+- Never tested with real patients, real injuries, real crashes or real crews.
 - Voice notes have not been tested on real callers, sirens, Punjabi or Pashto, and Urdu text has not been checked by a native reader.
-- Background fall watch and Bluetooth relay are Android only; the iPhone app has not been tested on a real iPhone; SMS has not been tested with a real SIM.
+- Background fall watch and Bluetooth relay are Android only; the iPhone app was tried only once on a real iPhone, with the app open; SMS was tried only once with a real SIM, and the distance Bluetooth can carry an alert has not been measured.

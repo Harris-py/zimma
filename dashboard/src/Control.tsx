@@ -1,7 +1,7 @@
 import {memo,Suspense,useEffect,useRef,useState} from 'react'
 import {Ambulance,ArrowLeft,Check,CircleX,Headset,Link2,ListOrdered,Map as MapIcon,MapPinned,MessageSquareText,Phone,Plus,Search,SlidersHorizontal,UserPlus,Volume2,VolumeX,X,MapPin,StickyNote,ListFilter,Timer} from 'lucide-react'
 import type {Emergency,Point,Sim,Sms,Stats} from '../../shared/types'
-import {age,attention,done,duration,estimate,hm,kinds,km,placeName,queue,since,statuses,words} from './model'
+import {age,attention,done,duration,estimate,hm,kinds,km,noPlace,placeName,queue,since,statuses,words} from './model'
 import {danger} from './visual'
 import {again} from './again'
 import {t,lang} from './strings'
@@ -109,7 +109,14 @@ function Actions({e}:{e:Emergency}){
   const near=units.slice(0,3),path='/emergencies/'+e.id+'/',chosen=units.find(u=>u.id===choice)
   // The nearest free unit is ready to send, so it takes one press. If it is taken meanwhile, a person picks again: the button never changes under a finger.
   const nearest=units[0]?.id
-  useEffect(()=>{if(e.status==='open')set(old=>old||(nearest??''))},[e.status,!nearest])
+  // When the place itself changes, minutes and order change too, so the nearest is chosen again.
+  const lost=noPlace(e),from=useRef(e)
+  useEffect(()=>{
+    if(e.status!=='open'||lost)return
+    const moved=km(from.current,e)>1
+    if(moved)from.current=e
+    set(old=>!moved&&old||(nearest??''))
+  },[e.status,!nearest,e.lat,e.lng,lost])
   const canReplace=(e.status==='assigned'||e.status==='on_scene')&&has('replace')
   if(done(e))return null
   const more=([['locate','Location',MapPinned,has('locate-link')&&['open','assigned','on_scene'].includes(e.status)],['note','Note',StickyNote,true],['add-patient','Add patient',UserPlus,e.status!=='checking'],
@@ -131,12 +138,13 @@ function Actions({e}:{e:Emergency}){
     </form>:<>
     {e.saysSafe&&<button className="go big" onClick={()=>act('safe')}><Phone/>{t('Confirm safe')}</button>}
     {e.status==='open'&&(units.length?<div className="stack tight">
-      <div className="near-units" role="group" aria-label={t('Nearest units')}>{near.map(u=>{const d=km(e,u);return <button key={u.id} aria-pressed={choice===u.id} title={unitText(u)} onClick={()=>set(choice===u.id?'':u.id)}><b>{t('{n} min',{n:estimate(d)})}</b><small dir="auto"><UnitIcon kind={u.kind}/>{u.label.replace(' (demo)','')}</small></button>})}</div>
+      {lost&&<p className="notice warn"><MapPinned/>{t('Place not known yet. Ask the caller.')}</p>}
+      <div className="near-units" role="group" aria-label={t('Nearest units')}>{near.map(u=>{const d=km(e,u);return <button key={u.id} aria-pressed={choice===u.id} title={unitText(u)} onClick={()=>set(choice===u.id?'':u.id)}><b>{lost?'?':t('{n} min',{n:estimate(d)})}</b><small dir="auto"><UnitIcon kind={u.kind}/>{u.label.replace(' (demo)','')}</small></button>})}</div>
       {units.length>3&&<select aria-label={t('Other units')} value={near.some(u=>u.id===choice)?'':choice} onChange={ev=>set(ev.target.value)}>
         <option value="">{t('Other units')} ({units.length-3})</option>
-        {units.slice(3).map(u=><option key={u.id} value={u.id}>{u.label} · {unitText(u)} · {t('{n} km',{n:km(e,u).toFixed(1)})}</option>)}
+        {units.slice(3).map(u=><option key={u.id} value={u.id}>{u.label} · {unitText(u)}{lost?'':' · '+t('{n} km',{n:km(e,u).toFixed(1)})}</option>)}
       </select>}
-      <button className="primary big" disabled={busy||!chosen} onClick={()=>send(path+'assign',{unitId:choice})}><Ambulance/>{chosen?t('Send {x}',{x:chosen.label.replace(' (demo)','')})+' · '+t('{n} min',{n:estimate(km(e,chosen))}):t('Choose who goes')}</button>
+      <button className="primary big" disabled={busy||!chosen} onClick={()=>send(path+'assign',{unitId:choice})}><Ambulance/>{chosen?t('Send {x}',{x:chosen.label.replace(' (demo)','')})+(lost?'':' · '+t('{n} min',{n:estimate(km(e,chosen))})):t('Choose who goes')}</button>
     </div>:<p className="notice warn"><Ambulance/>{t('No units free.')}</p>)}
     {canReplace&&<button type="button" className="quiet big" disabled={busy} onClick={()=>act('replace')}><Ambulance/>{t('Send another ambulance')}</button>}
     </>}

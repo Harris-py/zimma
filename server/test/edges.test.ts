@@ -181,6 +181,7 @@ test('edge cases of one emergency',async t=>{
   assert.equal((await db.query('select 1 from offers where incident_id=$1',[one.id])).length,0)
   const path='emergencies/'+one.id+'/location'
   assert.equal((await call(path,p,{lat:31.5,lng:74.3,at:iso()})).lat,31.5)
+  assert.equal((await find(c,one.id))!.note,'Blue gate')   // the place is known now, so the record stops saying it is not
   assert.ok((await db.query('select 1 from offers where incident_id=$1',[one.id])).length)
   const kept=await call(path,p,{lat:0,lng:0,at:iso(),landmark:'Red door',battery:9})
   assert.deepEqual([kept.lat,kept.landmark,kept.battery],[31.5,'Red door',9])

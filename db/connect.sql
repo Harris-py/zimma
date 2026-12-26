@@ -149,7 +149,9 @@ create constraint trigger feed_incident after insert or update on incidents defe
   for each row execute function feed_incident();
 create function feed_request() returns trigger language plpgsql as $$
 declare i uuid; begin
-  if new.status=old.status or new.status not in ('accepted','departed') or not exists(select 1 from connections) then return null; end if;
+  -- A hospital that takes back its yes is news too, or the others would still show it.
+  if new.status=old.status or not exists(select 1 from connections) or new.status not in ('accepted','departed')
+    and not (old.status='accepted' and new.status in ('open','escalated')) then return null; end if;
   select id into i from incidents where request_id=new.id;
   if i is not null then
     begin perform emit(case when new.status='accepted' then 'hospital.accepted' else 'emergency.updated' end,cause(),i);

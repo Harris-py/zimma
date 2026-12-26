@@ -21,7 +21,8 @@ function Track({b}:{b:BloodRequest}){
 }
 function One({b,own}:{b:BloodRequest;own:Own}){
   const {soft,busy}=useDesk()
-  const stock=own.blood.find(x=>x.group===b.group)?.bags??0
+  // Only red cells are counted here, so the count must not block plasma or platelets.
+  const stock=b.component==='red_cells'?own.blood.find(x=>x.group===b.group)?.bags??0:b.left
   const [bags,set]=useState(Math.max(1,Math.min(b.left,stock)))
   const path='/blood-requests/'+b.id+'/'
   const mine=b.mine
@@ -30,7 +31,7 @@ function One({b,own}:{b:BloodRequest;own:Own}){
       <small><Clock size={12}/> {t('Needed by')} {hm(b.neededBy)} · <span dir="auto">{b.direction==='in'?demoName(b.from):b.code}</span></small>
       <Track b={b}/>
       {b.state!=='cancelled'&&b.targets?.map(x=><div key={x.id} className="row between wrap"><span dir="auto">{demoName(x.name)}</span><span className={'badge '+(x.reply==='yes'?'safe':x.reply==='no'?'help':'warn')}>{x.reply==='yes'?<Check/>:x.reply==='no'?<X/>:x.reply==='phone'?<Phone/>:<Hourglass/>}{x.reply==='phone'?t('Phone them'):words(x.step??x.reply)}{x.bags!=null&&' · '+x.bags}</span>{x.step==='sent'&&<button className="primary" disabled={busy} onClick={()=>soft(path+'received',{from:x.id})}><PackageCheck/>{t('Blood has arrived')}</button>}</div>)}
-      {waits(b)&&<div className="row wrap"><Step label={t('bags')} value={bags} min={1} max={Math.max(1,Math.min(b.left,stock))} save={set}/><button className="primary" disabled={busy||!stock} onClick={()=>soft(path+'answer',{yes:true,bags})}><Check/>{t('Yes, we can give {n}',{n:bags})}</button><button disabled={busy} onClick={()=>soft(path+'answer',{yes:false})}><X/>{t('No')}</button></div>}
+      {waits(b)&&<div className="row wrap"><Step label={t('bags')} value={bags} min={1} max={Math.max(1,Math.min(b.left,stock))} save={set}/><button className="primary" disabled={busy||!stock} onClick={()=>soft(path+'answer',{yes:true,bags})}><Check/>{t('Yes, we can give {n}',{n:bags})}</button><button disabled={busy} onClick={()=>soft(path+'answer',{yes:false,reason:'Cannot give it now'})}><X/>{t('No')}</button></div>}
       {b.direction==='in'&&mine?.step==='promised'&&<button className="primary" disabled={busy} onClick={()=>soft(path+'sent')}><Truck/>{t('Blood has left')}</button>}
       {b.direction==='out'&&['open','promised'].includes(b.state)&&<button disabled={busy} onClick={()=>soft(path+'cancel')}>{t('Cancel')}</button>}
     </div></article>

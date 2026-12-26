@@ -11,7 +11,7 @@ One shared emergency record so the person, control room, ambulances, hospitals a
 > [!WARNING]
 > **This is a hackathon demo, not an emergency service.** In a real emergency in Pakistan, call **1122**. Zimma is NOT connected to 1122, any ambulance service, any hospital or any government body. All hospital data, patients and ambulance numbers in the demo are made up. Zimma has never been tried with real patients. "ZIMMA saves lives." is our goal and is not proven.
 
-*Zimma means "responsibility" in Urdu. The demo loads 136 Lahore hospitals and clinics from OpenStreetMap: places are real, all figures are invented.*
+*Zimma means "responsibility" in Urdu. The demo loads 130 Lahore hospitals and clinics from OpenStreetMap: places are real, all figures are invented.*
 
 ## Quick start
 
@@ -73,13 +73,14 @@ flowchart LR
 |---|---|---|---|---|
 | A person falls | Decides to ask "Are you OK?" | 120 small decision trees (XGBoost), 64 KB | The phone, offline | 94% of 1,798 acted falls found, 4 false alarms in 2,707 daily activities |
 | Voice note | Writes down Urdu and shows danger words as questions | Whisper large v3 turbo. Google Gemini first, if you add a key | Our own computer (Gemini: Google) | Whisper: 23% of words wrong on 299 Urdu recordings, so a person confirms every suggestion |
+| Place in a voice note | Finds a Lahore place name and offers it as a pin when the phone has no location | Fixed rules and map names, no model | Our own computer | Right place offered for 17 of 20 sentences, in a computer voice. Not tried with real callers |
 | Medical report photo | Reads printed English text to fill in the card | Google ML Kit and our fixed rules | The phone, offline | The person checks every line. ML Kit's own score is not known |
 | Hearing "help" or "مدد" | Sends help during the question | The phone's own speech reader | The phone | Not proven. The buttons and the countdown work without it |
 
 The falls were acted onto mats with a sensor at the waist. No real fall has been tried. Full numbers and limits: [`docs/AI.md`](docs/AI.md). **Left out of AI on purpose:** which ambulance goes, which hospital is asked, the hospital summary and offline rules.
 
 **See the AI work:**
-- **AI page on the control screen:** runs the real fall model on recordings and writes down your voice.
+- **AI page on the control screen:** runs the real fall model on invented movement and writes down your voice.
 - **`Settings > Protection` on the phone:** turn fall and crash checks on and try a drop test.
 - **`Medical card > Fill from a report`:** photograph a printed English report to fill in card lines for your review.
 
@@ -95,8 +96,21 @@ From [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md):
 
 ## What runs today and what is only a demo
 
-- **Runs today:** server, Postgres rules, 5 bilingual staff screens (control, ambulance, hospital, oversight, signals), protected reserves, 136 Lahore OpenStreetMap places (invented figures), two-way connectors with `partner-demo/`, local voice notes on a laptop, and Android app on a real phone (Samsung Galaxy A07, Android 17) with background motion/location and lock-screen alarm. Virtual-only so far: Bluetooth relay, report scan, Twilio SMS/call simulation, and iPhone app on a virtual iPhone 17.
-- **Not yet proven:** no real patients, falls, crashes or crews; signal desk is a simulation; Android still needs a real drop, outdoor walk, full-day battery and two-phone Bluetooth test; iPhone not tried on a real phone (background watch and Bluetooth relay are Android only); SMS not tested with a real SIM; accessibility not tried with disabled users; voice notes not tested with real callers, sirens, Punjabi or Pashto.
+- **Runs today:** server, Postgres rules, 5 bilingual staff screens (control, ambulance, hospital, oversight, signals), protected reserves, 130 Lahore OpenStreetMap places (invented figures), two-way connectors with `partner-demo/`, local voice notes on a laptop, and Android app on a real phone (Samsung Galaxy A07, Android 17) with background motion/location and lock-screen alarm. Between two real Android phones: one with no internet (Wi-Fi and data off, then airplane mode) had its alert carried by the other over Bluetooth, and control had it in 4 to 5 seconds. The phones were side by side. One family text went out through a real SIM. Virtual-only so far: report scan, Twilio SMS/call simulation, and iPhone app on a virtual iPhone 17.
+- **Not yet proven:** no real patients, injuries, crashes or crews; signal desk is a simulation; Android still needs many repeated drops, an outdoor walk, full-day battery and a Bluetooth distance test; iPhone tried only through Expo Go with the app open (background watch and Bluetooth relay are Android only); SMS tried only once with a real SIM; accessibility not tried with disabled users; voice notes not tested with real callers, sirens, Punjabi or Pashto.
+
+## Tried on real phones
+
+On 25 December 2026, in one room, with invented patients. Each was done once or twice, so these show that it works, not how often.
+
+| What we did | What happened |
+|---|---|
+| Dropped a Pixel with Zimma closed | The fall model noticed it, control saw it in about 3 seconds, and "I'm OK" ended it |
+| Dropped a Pixel with Zimma open, nobody answered | It asked for help by itself |
+| Samsung with no internet, a Pixel beside it | The Pixel carried the alert by Bluetooth. Control had it in 4 to 5 seconds, and in 14 seconds with the Pixel locked |
+| Whole rescue, from alert to closed | 91 seconds, with no real driving |
+| Family text through the phone's own SIM | Arrived within 11 seconds |
+| iPhone, with the app open | Drop, no answer, help asked, photos and voice note reached control |
 
 ## Tests
 

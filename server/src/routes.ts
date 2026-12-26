@@ -19,6 +19,7 @@ import {going,legKey,roadMinutes,setSignal,signalRuns} from './junctions.ts'
 import type {Roads} from './roads.ts'
 import type {Ears} from './ai/hear.ts'
 import {signs} from './ai/signs.ts'
+import {places} from './ai/where.ts'
 
 async function voiceReady(ears?:Ears){
  if(!ears)return false
@@ -334,6 +335,12 @@ export function routes(app:FastifyInstance,db:DB,bus:Bus,g:Gateway,limit:(key:st
    catch{throw new Problem('The voice AI is not running.',503)}
    return {text:text||null,signs:signs(text),ms:Date.now()-started}
   }finally{trying=false}
+ })
+ const findPlace=z.object({text:z.string().overwrite(t=>t.replace(/\p{Cs}/gu,'\ufffd')).trim().regex(/^[^\0]*$/u).max(4000)})
+ // Pure lookup: no transaction stays open, nothing is logged, written or broadcast.
+ app.post('/api/place/find',async req=>{
+  await run(req,['control'],async()=>{})
+  return {places:places(findPlace.parse(req.body??{}).text)}
  })
  return Object.assign(route,{run})
 }

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { startApp } from '../src/app.ts';
 import { drive, jobDone, jobs, newJob, sendVehicle, onScene, vehicles } from '../src/desk.ts';
 import { verifySignature } from '../src/sync.ts';
-import { type Change, emergencyBody, jobFieldsFromChange, toComplaint, toJobState, toKind, unitBody } from '../src/translate.ts';
+import { type Change, emergencyBody, jobFieldsFromChange, patientFromChange, toComplaint, toJobState, toKind, unitBody } from '../src/translate.ts';
 
 const KEY = 'zk_FAKE_test', SECRET = 'FAKE_test_secret';
 
@@ -200,6 +200,22 @@ test('after acceptance the exact place and patient details are used', async () =
   assert.deepEqual([j.grid_lat, j.grid_lon, j.grid_exact, j.patient_info], [31.5123, 74.3456, 1, 'Blood B+. Allergies: penicillin']);
   drive(app.db, 1_000_000);
   assert.deepEqual([vehicles(app.db)[0]!.grid_lat, vehicles(app.db)[0]!.grid_lon], [31.5123, 74.3456]);
+  await app.close(); await z.close();
+});
+
+test('an empty allergy list is not the same as no allergies', () => {
+  const says = (allergies_state: 'none_known' | 'not_filled') => patientFromChange(opened(1, 'z1', { patient: { blood: 'B+', allergies: [], allergies_state } }) as never);
+  assert.equal(says('none_known'), 'Blood B+. Allergies: none known');
+  assert.equal(says('not_filled'), 'Blood B+. Allergies: NOT FILLED IN. Ask.');
+});
+
+test('an emergency that lost its ambulance is a new job again', async () => {
+  const { z, app } = await setup();
+  await hook(app.url, opened(1, 'z1'));
+  await hook(app.url, opened(2, 'z1', { status: 'assigned' }, 'unit.accepted'));
+  assert.notEqual(jobs(app.db)[0]!.job_state, 'NEW');
+  await hook(app.url, opened(3, 'z1', { status: 'open' }, 'emergency.opened'));
+  assert.equal(jobs(app.db)[0]!.job_state, 'NEW');
   await app.close(); await z.close();
 });
 

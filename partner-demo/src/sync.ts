@@ -288,7 +288,7 @@ export class Connector {
     else if (job_state !== 'DONE' && !j.vehicle_code) {
       // Someone else's ambulance has it, or (on an explicit update) it has been opened again.
       if (state !== 'NEW') job_state = state;
-      else if (c.type === 'emergency.updated' && d.status === 'open') { job_state = 'NEW'; taken = 0; }
+      else if (['emergency.updated', 'emergency.opened'].includes(c.type) && d.status === 'open') { job_state = 'NEW'; taken = 0; }
     }
     // A rounded place never replaces an exact one.
     const keepPlace = j.grid_exact === 1 && f.grid_exact !== 1 && (j.origin === 'DESK' || !!j.vehicle_code);

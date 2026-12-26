@@ -189,7 +189,9 @@ test('partner connections',async t=>{
   await api.tick()
   const everything=await db.query<{data:object;connection_id:string}>('select connection_id,data from changes')
   const json=JSON.stringify(everything)+JSON.stringify(await Promise.all([a,b].map(messages)))
-  assert.doesNotMatch(json,/SECRET|89241|77731|8920|79991|"(reserve|occupied|held|usable|bags|beds|note|profile|media|phone|reason)":/)
+  // Random record ids and codes can hold "8920" by chance. They are not a leak.
+  const read=json.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|\b[0-9A-F]{8}\b/g,'')
+  assert.doesNotMatch(read,/SECRET|89241|77731|8920|79991|"(reserve|occupied|held|usable|bags|beds|note|profile|media|phone|reason)":/)
   // Exact places and patients only where that partner's unit had accepted.
   for(const x of everything){
    const d=x.data as {exact?:boolean;patient?:object;lat?:number}

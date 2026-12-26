@@ -42,6 +42,7 @@ const past=(at?:string)=>at&&Date.parse(at)<Date.now()?at:iso()
 export async function relocate(tx:Tx,id:string,p:{lat:number;lng:number;accuracyM?:number;at:string;battery?:number;landmark?:string}){
  check(!nowhere(p),'This place is not right. Choose it again.',400)
  const [changed]=await tx.query(`update incidents set lat=$2,lng=$3,accuracy_m=$4,location_at=$5,unknown_location=false,
+   note=nullif(regexp_replace(note,'^(Location unknown\\. Phone the sender\\. ?)+',''),''),
    landmark=case when $6::text is not null and (text_landmark_at is null or text_landmark_at<$5) then nullif($6,'') else landmark end
    where id=$1 and (location_at<=$5 or unknown_location) returning status`,[id,p.lat,p.lng,p.accuracyM??null,past(p.at),p.landmark??null])
  if(changed&&p.battery!==undefined)await battery(tx,id,p.battery,p.at)
@@ -114,7 +115,7 @@ export async function replace(tx:Tx,me:Me,id:string,reason:string,unit?:string){
  await tx.query("delete from offers where incident_id=$1 and state in ('withdrawn','missed')",[id])
  await tx.query('update units set on_duty=false where id=$1',[i.unit_id])
  await tx.query('delete from signal_runs where incident_id=$1',[id])
- await tx.query("update incidents set status='open',unit_id=null,accepted_at=null,on_scene_at=null,needs_human=false where id=$1",[id])
+ await tx.query("update incidents set status='open',unit_id=null,accepted_at=null,on_scene_at=null,needs_human=(safe_at is not null) where id=$1",[id])
  await log(tx,id,'The ambulance cannot continue. Finding another.')
  await log(tx,id,reason,me.label,true)
  if(unit)await assign(tx,me,id,unit)

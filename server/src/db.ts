@@ -183,12 +183,14 @@ async function seedRound3(tx:Tx){
 }
 
 // Every other named hospital in Lahore from OpenStreetMap, so the map is complete. Places are real, all figures are invented.
+// Cancer, TB and mother care centres and basic health units do not take emergencies, so no crew may be offered them.
+const notEmergency=/cancer|\bTB\b|mother care|basic health unit/i
 // Runs at each start of the demo and adds only what is missing.
 export async function addAllHospitals(db:DB){
  const file=JSON.parse(readFileSync(root+'data/lahore-more.json','utf8')) as {hospitals:{name:string;lat:number;lng:number}[]}
  return db.transaction(async tx=>{
   const q=tx.query,have=new Set((await q<{name:string}>('select name from facilities')).map(f=>f.name))
-  const missing=file.hospitals.map((h,i)=>({...h,i,name:h.name+' (demo)'})).filter(h=>!have.has(h.name))
+  const missing=file.hospitals.map((h,i)=>({...h,i,name:h.name+' (demo)'})).filter(h=>!have.has(h.name)&&!notEmergency.test(h.name))
   const items=['ct','mri','xray','ultrasound','cath_lab','lab_24h','blood_bank','burns_unit','neonatal','dialysis','oxygen']
   for(const {i,name,lat,lng} of missing){
    const id=randomUUID(),user=await addStaff(tx,null,'hospital',name)

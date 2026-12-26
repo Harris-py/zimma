@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | **A person falls** | Decides to ask "Are you OK?" | 120 small decision trees (XGBoost), 64 KB | The phone, offline | The person taps "I'm OK" within 30 seconds. A missed fall can still be reported by hand |
 | **Voice note** | Writes down Urdu and shows danger words as questions | Whisper large v3 turbo, 574 MB. Google Gemini first, if a key is added | Our own computer (Gemini: Google) | The control room does not tap it, and can play the note |
+| **Place in a voice note** | Finds a Lahore place name in the text and offers it as a pin | No model: fixed rules and 1,500 map names | Our own computer | Control asks the caller first, then taps. A pin that already has a location is never replaced |
 | **Medical report photo** | Reads printed English text | Google ML Kit, inside the app | The phone, offline | The person checks every line, and picks the blood group by hand |
 | **Hearing "help" or "مدد"** | Sends help during the question | The phone's own speech reader | The phone | **Not proven.** The buttons and the 30 seconds work without it |
 
@@ -34,7 +35,7 @@ We compared both on [SisFall](https://pmc.ncbi.nlm.nih.gov/articles/PMC5298771/)
 
 **What this does not prove.** The falls were acted, mostly by young people, onto mats. The sensor was fixed at the waist, not loose in a pocket or bag. Nobody wore it for whole days, so we do not know how many false questions a normal day brings. It has not been tried with a real fall on a real phone.
 
-The app uses the trees and the first rule together. On a moving vehicle only the crash rule asks.
+**When it runs.** The trees run in the Android background service: the app is closed or the phone is locked, which is how a phone is carried. While Zimma is open on the screen, and on iPhone, only the simple drop and crash rules run. In the background the app uses the trees and the first rule together. On a moving vehicle only the crash rule asks.
 
 ## Speech in Urdu
 
@@ -50,6 +51,18 @@ The app uses the trees and the first rule together. On a moving vehicle only the
 These people read calmly in quiet rooms. Real callers will be harder. About one word in five is still wrong, which is why a person must confirm every suggestion.
 
 **We kept the original model.** On 34 invented crew notes, the trained one gave a different suggestion in 5, and it was worse each time. It lost the commas that separate two facts, and once wrote "He is not breeding" for "He is not breathing". A better average is not always safer. The next step is to train on real, consented emergency calls, with commas and English mixed in.
+
+### Finding the place
+
+When a phone has no location, the control room sees no minutes and no ready ambulance, only "Place not known yet. Ask the caller." If the voice note names a place, Zimma offers it. A person taps, and the pin, the map and the nearest ambulance change together.
+
+| Test | Result |
+|---|---|
+| 20 Urdu sentences with a Lahore place, spoken by a **computer voice**, written down by Whisper | The right place was offered in **17**. In 1 of those a wrong place was listed above it. In 3 nothing was offered |
+| 10 Urdu sentences with no place | One wrong place at first ("گھر پر", at home). We fixed that rule |
+| 1,053 lines of ordinary Urdu, mostly from our own screens | 14 wrong places at first. After we fixed the rules, none. We used these lines to fix them, so this is not a fresh test |
+
+**Not tested:** real callers, crying, noise, or the names missing from our map, such as Lakshmi Chowk and Data Darbar.
 
 ## Hearing "madad" on the phone
 

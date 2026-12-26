@@ -154,7 +154,7 @@ export function Join(){
         {data?.apk?<a className="button huge" href="/zimma.apk" download><Download/><Both en={'1. Get Zimma ('+Math.round(data.apk/1e6)+' MB)'} ur="1۔ ذمہ ڈاؤن لوڈ کریں"/></a>:data&&<p className="notice warn"><Both en="The app file is not on this computer. Ask the team." ur="ایپ کی فائل اس کمپیوٹر پر نہیں ہے۔ ٹیم سے پوچھیں۔"/></p>}
         <p><Both en="Open the file and allow the install. Android warns you because it is not from the Play Store." ur="فائل کھولیں اور انسٹال کی اجازت دیں۔ یہ Play Store سے نہیں، اس لیے اینڈرائیڈ خبردار کرتا ہے۔"/></p>
         <a className="button primary huge" href={link}><Link2/><Both en="2. Connect this phone" ur="2۔ یہ فون جوڑیں"/></a></>
-      :iphone?<p className="notice"><Smartphone/><Both en="The iPhone app cannot be installed from here yet. Ask the team to show it in Expo Go." ur="آئی فون ایپ ابھی یہاں سے انسٹال نہیں ہوتی۔ ٹیم سے کہیں کہ Expo Go میں دکھائے۔"/></p>
+      :iphone?<p className="notice"><Smartphone/><Both en="The iPhone app cannot be installed from here yet. Ask the team to show it on their phone." ur="آئی فون ایپ ابھی یہاں سے انسٹال نہیں ہوتی۔ ٹیم سے کہیں کہ اپنے فون پر دکھائے۔"/></p>
       :data&&(data.url?<><div className="join-code"><Qr text={data.url+'/?join'}/></div>
         <p><Both en="Put the phone on the same Wi-Fi or hotspot as this computer. Then scan this with its camera." ur="فون کو اسی وائی فائی یا ہاٹ سپاٹ پر لائیں۔ پھر کیمرے سے یہ کوڈ سکین کریں۔"/></p><small dir="ltr">{data.url}/?join</small></>
         :<p className="notice warn"><WifiOff/><Both en="This computer is not on Wi-Fi. Join a Wi-Fi or a phone hotspot first." ur="یہ کمپیوٹر وائی فائی پر نہیں ہے۔ پہلے وائی فائی یا ہاٹ سپاٹ سے جوڑیں۔"/></p>)}

@@ -2,6 +2,8 @@ import {danger} from './visual'
 import {t,lang} from './strings'
 import type { Emergency, Kind, Need, Blood, Bed, Point, Hospital, State, Role, Referral } from '../../shared/types'
 
+/** The phone could not say where it is. The pin is only the middle of Lahore, so no minutes or distances are real. */
+export const noPlace=(e:{note?:string})=>!!e.note?.startsWith('Location unknown.')
 export const kinds: Record<Kind,string> = {ill:'Feeling ill', hurt:'Injury', crash:'Crash', fall:'Fall', other_person:'Someone needs help'}
 export const statuses = {checking:'Checking', open:'Waiting', assigned:'Unit on the way', on_scene:'At scene', to_hospital:'To hospital', closed:'Closed', false_alarm:'False alarm'}
 export const needs: Need[] = ['general','trauma','neurosurgery','cardiac','icu','ventilator','burns','children','maternity','orthopaedic']

@@ -134,6 +134,8 @@ function Lahore(props:Props){
   // Panels float over the map. The middle of the map is the middle of the part you can see.
   const padding={left:padLeft,right:padRight,top:0,bottom:0}
   useEffect(()=>{if(map&&(padLeft||padRight||map.getPadding().left||map.getPadding().right))map.easeTo({padding,duration:zoomTime()})},[map,padLeft,padRight])
+  // Follow the pin when the place itself changes, not on every small GPS step.
+  const placeKey=selected&&selected.lat.toFixed(2)+','+selected.lng.toFixed(2)
   useEffect(()=>{
     if(!map||!selected)return
     if(!focus){map.easeTo({center:coords(selected),zoom:Math.max(map.getZoom(),13),padding,duration:zoomTime()});return}
@@ -144,7 +146,7 @@ function Lahore(props:Props){
     route?.line.forEach(p=>box.extend(p))
     const small=map.getContainer().clientWidth<500
     map.fitBounds(box,{padding:small?{top:60,bottom:84,left:70,right:70}:{top:80,bottom:80,left:90,right:90},maxZoom:15.5,duration:zoomTime(700)})
-  },[map,focusId,focus,hospitalId,status,!!route])
+  },[map,focusId,focus,hospitalId,status,!!route,placeKey])
   useEffect(()=>{
     if(!map||!junctions.length&&!lines?.length)return
     const box=new maplibregl.LngLatBounds();lines?.flat().forEach(p=>box.extend(p));junctions.forEach(j=>box.extend(coords(j)))

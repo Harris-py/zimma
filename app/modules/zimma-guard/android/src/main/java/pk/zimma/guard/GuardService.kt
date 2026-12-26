@@ -214,7 +214,7 @@ class GuardService : Service(), SensorEventListener, LocationListener {
     if (s.optString("base").isEmpty() || s.optString("deviceId").isEmpty()) return
     val now = System.currentTimeMillis(); val id = UUID.randomUUID().toString()
     val at = fix ?: try { if (checkSelfPermission(ACCESS_FINE_LOCATION) == PERMISSION_GRANTED) places.allProviders.mapNotNull { places.getLastKnownLocation(it) }.maxByOrNull { it.time } else null } catch (_: Exception) { null }
-    val body = JSONObject().put("clientId", id).put("kind", hit.kind).put("demo", false)
+    val body = JSONObject().put("clientId", id).put("kind", hit.kind).put("demo", test)  // a test must never text the family
       .put("lat", at?.latitude ?: s.optDouble("lat")).put("lng", at?.longitude ?: s.optDouble("lng"))
       .put("locationAt", Instant.ofEpochMilli(at?.time ?: now).toString())
       .put("sensor", JSONObject().put("peakG", hit.peakG).put("freeFallMs", hit.freeFallMs).put("spin", 0).apply { hit.speedKmh?.let { put("speedKmh", it) } })

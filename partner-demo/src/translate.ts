@@ -19,7 +19,7 @@ export interface Change {
     exact?: boolean; people?: number; sim?: boolean;
     unit?: { external_id?: string; label: string; service: string; lat: number; lng: number; eta_min: number };
     hospital?: { id: string; name: string };
-    patient?: { blood?: string; allergies?: string[] };
+    patient?: { blood?: string; allergies?: string[]; allergies_state?: 'none_known' | 'not_filled' };
   };
 }
 
@@ -57,7 +57,7 @@ export const doneBody = (vehicle_code: string, at: string) => ({ unit_external_i
 export function patientFromChange(c: Change): string | undefined {
   const p = c.data.patient;
   if (!p) return undefined;
-  return [p.blood && `Blood ${p.blood}`, p.allergies && `Allergies: ${p.allergies.join(', ') || 'none listed'}`].filter(Boolean).join('. ');
+  return [p.blood && `Blood ${p.blood}`, p.allergies && `Allergies: ${p.allergies.join(', ') || (p.allergies_state === 'none_known' ? 'none known' : 'NOT FILLED IN. Ask.')}`].filter(Boolean).join('. ');
 }
 export function jobFieldsFromChange(c: Change) {
   const d = c.data;

@@ -280,7 +280,8 @@ end $$;
 create constraint trigger feed_target after insert or update on targets deferrable initially deferred for each row execute function feed_target();
 create function feed_addressed() returns trigger language plpgsql as $$
 declare t record; begin
-  if new.status=old.status or new.status in ('open','escalated') then return null; end if;
+  -- Back to open after a yes was taken back: hospitals still asked must hear that it is open again.
+  if new.status=old.status or new.status in ('open','escalated') and old.status<>'accepted' then return null; end if;
   for t in select x.facility_id f,h.connection_id c,x.reply from targets x join facilities h on h.id=x.facility_id
     where x.request_id=new.id and h.connection_id is not null order by h.connection_id loop
     -- The hospital that just said yes already heard it from feed_target.

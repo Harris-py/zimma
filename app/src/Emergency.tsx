@@ -294,7 +294,8 @@ export default function EmergencyScreen(){
  if(ended)return <Ended e={e}/>
  const sound=alarm&&<Button label={t('Stop sound')} icon="mute" fill={c.ink} onPress={()=>s.update({muted:true})}/>
  const second=say(lang==='ur'?'en':'ur')
- const total=seconds(p.body.kind)*1000
+ // A fall caught in the background gets 30 seconds, not 10. The bar must show the real time left.
+ const total=Math.max(seconds(p.body.kind)*1000,(p.deadline??0)-p.created)
  return <View style={st.grow}>
  {alarm&&active&&!recording&&!called&&<Alarm ask={!!countdown}/>}
  {countdown?<Page dark footer={<>

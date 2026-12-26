@@ -127,5 +127,12 @@ export const ur:Record<string,string>={
   "We can't take this patient now":'ہم اب یہ مریض نہیں لے سکتے', 'No bed now':'ابھی بیڈ نہیں ہے', 'Specialist not available':'اسپیشلسٹ موجود نہیں',
   'WhatsApp':'واٹس ایپ', 'You press send':'بھیجیں آپ دبائیں',
   'The ambulance cannot continue. Finding another.':'ایمبولینس آگے نہیں جا سکتی۔ دوسری ڈھونڈ رہے ہیں۔',
-  'The hospital cannot take the patient now. Choose another hospital.':'ہسپتال اب مریض نہیں لے سکتا۔ دوسرا ہسپتال چنیں۔'
+  'The hospital cannot take the patient now. Choose another hospital.':'ہسپتال اب مریض نہیں لے سکتا۔ دوسرا ہسپتال چنیں۔',
+  // place finder in voice notes
+  'Place heard: {name}?':'آواز میں سنی جگہ: {name}؟',
+  'Place not known yet. Ask the caller.':'جگہ ابھی معلوم نہیں۔ فون کرنے والے سے پوچھیں۔',
+  'Place changed by the control room.':'کنٹرول روم نے جگہ بدلی۔',
+  'Use this place':'یہ جگہ لگائیں',
+  '{n} km from the pin':'پن سے {n} کلومیٹر دور',
+  'Found in the voice note. It can be wrong. Ask the caller.':'یہ وائس نوٹ میں ملی ہے۔ غلط ہو سکتی ہے۔ فون کرنے والے سے پوچھیں۔'
 }

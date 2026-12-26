@@ -1,10 +1,10 @@
 import {useEffect,useRef,useState} from 'react'
-import {ChevronLeft,ChevronRight,Play,Pause,X,ImageOff,Camera,Check,Plus,Mic,Square} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Play,Pause,X,ImageOff,Camera,Check,Plus,Mic,Square,MapPin} from 'lucide-react'
 import type {Emergency,Sign} from '../../shared/types'
 import type {Photo} from './next'
 import {api,errorText,mediaUrl} from './api'
 import {toldOf} from './brief'
-import {hm,since,words} from './model'
+import {hm,km,noPlace,since,words} from './model'
 import {peaks} from './visual'
 import {useDesk} from './ui'
 import {canRecord,LONGEST,toWav} from './wav'
@@ -81,20 +81,51 @@ const isDanger=(k:Sign['k']):k is 'crash'|'fire'|'trapped'|'electric'=>['crash',
 const worst=(k:Sign['k'])=>k==='bleeding'?'yes' as const:'no' as const
 const goodNames={awake:'Awake',breathing:'Breathing normally',bleeding:'No heavy bleeding'}
 const nameOf=({k,v}:Sign)=>isDanger(k)||!v||v===worst(k)?signNames[k]:goodNames[k]
+type FoundPlace={name:string;ur?:string;lat:number;lng:number;said:string}
+const placeCache=new Map<string,FoundPlace[]>()
 // What the computer thinks it heard. Nothing changes in the emergency until a person taps.
 export function Heard({m,e,change}:{m:Photo;e:Emergency;change:boolean}){
-  const {soft,busy}=useDesk(),h=m.heard
+  const {s,token,soft,busy}=useDesk(),h=m.heard
+  const ask=change&&s.me.role==='control'&&h?.state==='done'?h.text?.trim().slice(0,4000)||'':''
+  const [found,setFound]=useState<FoundPlace[]>(()=>ask?placeCache.get(ask)??[]:[])
+  useEffect(()=>{
+    if(!ask){setFound([]);return}
+    const cached=placeCache.get(ask)
+    if(cached){setFound(cached);return}
+    let on=true
+    void api.call<{places?:FoundPlace[]}>('/place/find',token,{text:ask}).then(r=>{
+      const list=Array.isArray(r.places)?r.places:[]
+      if(placeCache.size>200)placeCache.clear()
+      placeCache.set(ask,list)
+      if(on)setFound(list)
+    },()=>{if(on)setFound([])})
+    return ()=>{on=false}
+  },[ask,token])
   if(!h)return null
   if(h.state!=='done')return <p className="heard-wait" role="status">{h.state==='waiting'?t('AI is writing down the voice note…'):h.state==='unclear'?t('No clear words found. Listen to it.'):t('Could not write it down. Listen to it.')}</p>
   const known=({k,v}:Sign)=>isDanger(k)?!!e.dangers?.includes(k):e.answers?.[k]===(v??worst(k))
   // The answer is as old as the recording. Somebody may have looked again since.
   const newer=({k}:Sign)=>{const f=isDanger(k)?undefined:toldOf(e.answers,k);return !!f&&Date.parse(f.at)>Date.parse(m.at)}
   const accept=({k,v}:Sign)=>void(isDanger(k)?soft('/emergencies/'+e.id+'/dangers',{tags:[...new Set([...e.dangers??[],k])]}):soft('/emergencies/'+e.id+'/answers',{[k]:v??worst(k),at:new Date(m.at).toISOString()}))
+  // Never overwrite a GPS pin with a vague landmark; only offer the button when the pin is unknown.
+  const noPin=noPlace(e)
   return <div className="heard">
     <p dir="auto">{h.text}</p>
     <small>{t('AI wrote this from the voice note. It can be wrong. Listen to check.')}</small>
     {change&&!!h.signs?.length&&<ul aria-label={t('Is this right? Tap to add it.')}><li>{t('Is this right? Tap to add it.')}</li>{h.signs.map(x=><li key={x.k}>
       <button type="button" disabled={busy||known(x)||newer(x)} aria-pressed={known(x)} onClick={()=>accept(x)}>{known(x)?<Check/>:<Plus/>}{t(nameOf(x))}</button>{!known(x)&&newer(x)?<small>{t('There is a newer answer.')}</small>:<q dir="auto">{x.said}</q>}</li>)}</ul>}
+    {ask&&!!found.length&&<ul aria-label={t('Found in the voice note. It can be wrong. Ask the caller.')}>
+      <li><small>{t('Found in the voice note. It can be wrong. Ask the caller.')}</small></li>
+      {found.map(p=>{
+        const mark=p.name.slice(0,120),used=km(e,p)<.05
+        return <li key={`${p.name}:${p.lat}:${p.lng}`} className="wrap">
+          <span dir="auto">{t('Place heard: {name}?',{name:lang()==='ur'&&p.ur||p.name})}</span>
+          <q dir="auto">{p.said}</q>
+          {noPin?<button type="button" disabled={busy||used} aria-pressed={used} onClick={()=>void soft('/emergencies/'+e.id+'/location',{lat:p.lat,lng:p.lng,at:new Date().toISOString(),landmark:mark})}>{used?<Check/>:<MapPin/>}{t('Use this place')}</button>
+            :<small>{used?<Check/>:t('{n} km from the pin',{n:km(e,p).toFixed(1)})}</small>}
+        </li>
+      })}
+    </ul>}
   </div>
 }
 
