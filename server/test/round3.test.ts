@@ -40,7 +40,7 @@ test('features F1 to F6, cards, dangers, times',async t=>{
   out.feed=JSON.stringify(await db.query('select data from changes'))+JSON.stringify(await x.v1(partner,'GET','hospitals/'+k.me.hospitalId+'/nearby'))+JSON.stringify(await x.v1(partner,'GET','hospitals/'+k.me.hospitalId+'/requests'))
   return out
  }
- const none=(all:Record<string,string>,what:RegExp)=>{for(const [who,json] of Object.entries(all))assert.doesNotMatch(json,what,who)}
+ const none=(all:Record<string,string>,what:RegExp)=>{for(const [who,json] of Object.entries(all))assert.doesNotMatch(json.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,''),what,who) /* random ids can hold any number */}
 
  await t.test('F1 seen: only after a tap, once, and never by a unit that was not asked',async()=>{
   const e=await create(person),path='emergencies/'+e.id
@@ -291,7 +291,7 @@ test('hospital view, photos, signals, blood, oversight',async t=>{
  const outside=async(owner?:Login)=>Object.fromEntries(await Promise.all([...Object.entries({person,c:c.token,crew:crew.token,other:other.token,h:h.token,j:j.token,k:k.token,desk:desk.token,gov:gov.token})
   .filter(([,token])=>token!==owner?.token).map(async([n,token])=>[n,JSON.stringify(await state(token))]),(async()=>['share',JSON.stringify(await call('share/'+share))])(),
   (async()=>['feed',JSON.stringify(await db.query('select data from changes'))])()])) as Record<string,string>
- const none=(all:Record<string,string>,what:RegExp)=>{for(const [who,json] of Object.entries(all))assert.doesNotMatch(json,what,who)}
+ const none=(all:Record<string,string>,what:RegExp)=>{for(const [who,json] of Object.entries(all))assert.doesNotMatch(json.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,''),what,who) /* random ids can hold any number */}
  const seen=async(who:Login,of:Login)=>(await state(who.token)).hospitals.find(f=>f.id===of.me.hospitalId)!
  const p=await x.partner(c.token,'Hospital software',{scopes:['referrals','signals','hospitals']})
  const v1=(m:'GET'|'POST'|'PUT',path:string,b?:object)=>x.v1(p,m,'hospitals/'+k.me.hospitalId+'/'+path,b)
