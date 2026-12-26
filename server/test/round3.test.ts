@@ -637,7 +637,8 @@ test('hospital view, photos, signals, blood, oversight',async t=>{
   assert.equal((await v1('PUT','services/flying',{take:'yes',at:iso()})).http,404)
   assert.equal((await v1('PUT','beds',{bed:'icu',total:4321,occupied:4000,reserve:1234,at:iso()})).result,'ok')
   assert.equal((await own(k)).beds.find(b=>b.bed==='icu')!.total,4321)
-  const log=JSON.stringify(await call('connections/'+p.id+'/messages',c.token))
+  // Random record ids can hold "4321" by chance. They are not a leak.
+  const log=JSON.stringify(await call('connections/'+p.id+'/messages',c.token)).replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,'')
   assert.doesNotMatch(log,/4321|1234|CLINICALNOTE|not_now/)
   assert.equal((await x.v1(p,'GET','hospitals/'+h.me.hospitalId+'/requests')).http,403)
   const q=await x.partner(c.token,'No referrals',{scopes:['emergencies']})

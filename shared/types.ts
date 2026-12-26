@@ -52,7 +52,10 @@ export interface Sim { running: boolean; perMinute: number; speed: number; auto:
 export interface Stats { live: number; checking: number; waiting: number; onTheWay: number; atScene: number; toHospital: number; closedToday: number; falseAlarms: number;
   medianAcceptSec: number | null; medianHospitalSec: number | null; unitsFree: number; unitsBusy: number; needsHuman: number }
 export interface Me { id: string; role: Role; label: string; unitId?: string; hospitalId?: string }
-export interface State { v: number; me: Me; now: string; demoMode: boolean; networkOn: boolean; emergencies: Emergency[]; units: Unit[]; hospitals: Hospital[];
+// An emergency of somebody who has this phone's number in their family contacts. Place and phone only if both have each other.
+export interface Loved { id: string; code: string; kind: Emergency['kind']; status: 'open' | 'assigned' | 'on_scene' | 'to_hospital' | 'closed'; at: string; demo: boolean; name: string;
+  unit?: { label: string; etaMin: number }; hospital?: string; phone?: string; place?: Emergency['place'] }
+export interface State { family?: Loved[]; v: number; me: Me; now: string; demoMode: boolean; networkOn: boolean; emergencies: Emergency[]; units: Unit[]; hospitals: Hospital[];
   stats?: Stats; sim?: Sim; sms?: Sms[]; own?: { beds: OwnBeds[]; blood: OwnBlood[]; services: Need[]; dutyDoctor: string; roster: { team: Team; name: string; onDuty: boolean }[];
     rules?: OwnRule[]; kit?: Kit[]; flow?: Flow; onCall?: OnCall; disaster?: Disaster; reserveLimit?: number }; referrals?: Referral[];
   nearby?: Nearby[]; bloodRequests?: BloodRequest[]; signalRuns?: SignalRun[]; oversight?: Oversight }   // hospital, hospital, signals, overseer

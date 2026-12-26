@@ -176,6 +176,10 @@ export const ur={
  'Bluetooth is not allowed':'بلوٹوتھ کی اجازت نہیں','Allow “Nearby devices” in phone settings.':'فون کی سیٹنگز میں “قریبی آلات” کی اجازت دیں۔','Carrying {n} now. Connect to the internet to send it.':'ابھی {n} درخواست آپ کے پاس ہے۔ بھیجنے کے لیے انٹرنیٹ سے جڑیں۔',
  'Please reconnect.':'دوبارہ کنیکٹ کریں۔','Please try again.':'دوبارہ کوشش کریں۔','That action is not allowed.':'یہ ابھی نہیں ہو سکتا۔','Check the required fields.':'ضروری خانے دیکھیں۔',
  'Could not complete the request.':'یہ کام مکمل نہیں ہو سکا۔','No confirmation received.':'تصدیق نہیں ملی۔','Check the information and try again.':'معلومات دیکھ کر دوبارہ کوشش کریں۔','Answer each line first.':'پہلے ہر سطر کا جواب دیں۔',
+ '{name} needs help':'{name} کو مدد چاہیے','{name} asked for help':'{name} نے مدد مانگی تھی','Someone in your family':'آپ کے گھر کے کسی فرد','Call {name}':'{name} کو فون کریں',
+ 'Help was asked for. Control is finding an ambulance.':'مدد مانگ لی گئی ہے۔ کنٹرول روم ایمبولینس ڈھونڈ رہا ہے۔','An ambulance is coming, about {n} min.':'ایمبولینس آ رہی ہے، تقریباً {n} منٹ۔','The ambulance crew is with them.':'ایمبولینس کا عملہ ان کے پاس ہے۔',
+ 'They are being taken to hospital.':'انہیں ہسپتال لے جایا جا رہا ہے۔','The report is closed. Please call them to check.':'رپورٹ بند ہو گئی ہے۔ فون کر کے پوچھ لیں۔',
+ 'If family have this number on their card, you see their emergency in the app.':'گھر والوں کے کارڈ پر یہ نمبر ہو تو ان کی ایمرجنسی آپ کو ایپ میں نظر آئے گی۔',
  'Other numbers':'دوسرے نمبر','Ambulance 1122':'ایمبولینس 1122','Police 15':'پولیس 15','Fire 16':'فائر 16','Motorway 130':'موٹروے 130'
 } as const
 export type Key=keyof typeof ur

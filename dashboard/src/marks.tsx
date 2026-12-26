@@ -92,7 +92,7 @@ export function whatsapp(phone:string,e:Pick<Emergency,'code'|'lat'|'lng'|'place
   const d=phone.replace(/[^\d+]/g,'').replace(/^(?:\+|00)/,''),to=/^03\d{9}$/.test(d)?'92'+d.slice(1):d
   if(!/^[1-9]\d{10,14}$/.test(to))return null
   const place=e.place?`Location: https://maps.google.com/?q=${e.lat},${e.lng}`:'We do not know where they are.'
-  return `https://wa.me/${to}?text=${encodeURIComponent(`Zimma demo: ${name||'Your contact'} asked for help. ${e.code}. ${place} Please phone them.`)}`
+  return `https://wa.me/${to}?text=${encodeURIComponent(`Zimma demo: ${name||'Your contact'} needs help and may be hurt. Please call them now. ${place} Code ${e.code}.`)}`
 }
 // The order is fixed so staff always look in the same place.
 export function MedicalCard({p,e}:{p?:Profile;e?:Emergency}){

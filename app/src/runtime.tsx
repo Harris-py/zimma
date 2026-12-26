@@ -1,5 +1,5 @@
 import {createContext,useContext,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
-import {AppState,Alert} from 'react-native'
+import {AppState,Alert,Vibration} from 'react-native'
 import * as Location from 'expo-location'
 import * as Secure from 'expo-secure-store'
 import {randomUUID} from 'expo-crypto'
@@ -77,6 +77,15 @@ function useConnection(s:Session,active:boolean){
  },[status])
 }
 
+// A new emergency in the family: a buzz and a note, once, whatever screen is open.
+function useFamily(s:Session){
+ const told=useRef(new Set<string>()),open=(s.state?.family??[]).filter(e=>e.status!=='closed'),key=open.map(e=>e.id).join()
+ useEffect(()=>{for(const e of open)if(!told.current.has(e.id)){
+  told.current.add(e.id);Vibration.vibrate([0,500,200,500])
+  const t=say(s.data.lang);notify(t('{name} needs help',{name:e.name||t('Someone in your family')})).catch(()=>{})
+ }},[key])
+}
+
 export function useRuntime(s:Session,erase:()=>Promise<void>){
  useSyncExternalStore(s.subscribe,s.snapshot)
  const [active,setActive]=useState(AppState.currentState==='active')
@@ -91,6 +100,7 @@ export function useRuntime(s:Session,erase:()=>Promise<void>){
  const latest=useRef<{fix?:Fix;speed?:number}>({})
  const p=s.data.pending,{base,deviceId}=s.data
  useConnection(s,active)
+ useFamily(s)
  useEffect(()=>{
   const sub=AppState.addEventListener('change',v=>setActive(v==='active'))
   return ()=>sub.remove()

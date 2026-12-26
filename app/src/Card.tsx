@@ -65,7 +65,7 @@ export default function Card({start}:{start?:string}){
  {part==='me'&&<>
  {who!==undefined&&<Field label={t('Relation')} placeholder={t('Mother')} maxLength={60} value={p.relation??''} onChangeText={relation=>patch({relation})}/>}
  <Field label={t('Name')} value={p.name} onChangeText={name=>patch({name})}/>
- <Field plain label={t('Phone')} maxLength={64} keyboardType="phone-pad" value={p.phone} onChangeText={phone=>patch({phone})}/>
+ <Field plain label={t('Phone')} maxLength={64} keyboardType="phone-pad" value={p.phone} onChangeText={phone=>patch({phone})}/>{who===undefined&&<Hint>{t('If family have this number on their card, you see their emergency in the app.')}</Hint>}
  <Field plain label={t('Age in years')} keyboardType="number-pad" maxLength={3} value={age} onChangeText={v=>{setAge(v);mark(true)}}/></>}
  {part==='health'&&<>
  <Lists p={p} patch={patch}/>

@@ -44,9 +44,9 @@ export async function notifyContacts(tx:Tx,g:Gateway,id:string){
     join profiles p on p.owner_id=r.reporter where i.id=$1 and not i.sim and (not i.demo or $2) and not r.for_other
     and p.data->>'share'='true' and not r.notified and i.status in ('open','assigned','on_scene') for update of r`,[id,!!g.dropTests],'contacts')
  for(const r of rows)for(const c of r.data.contacts){
-   const who=r.data.name.slice(0,80)||'Your contact',where=r.unknown?'We do not know where they are.':`Location: ${r.lat},${r.lng}.`
-   await queue(tx,g,c.phone,`Zimma demo: ${who} asked for help. ${r.code}. ${where} Please phone them.`,id)
-   if(g.twilio?.call&&!whatsapp(g.twilio))await queue(tx,g,c.phone,`${CALL}This is a Zimma demo. ${who} asked for help. Please phone them now.${r.unknown?'':' Their place is in your text messages.'}`,id)
+   const who=r.data.name.slice(0,80)||'Your contact',where=r.unknown?'We do not know where they are.':`Location: https://maps.google.com/?q=${r.lat},${r.lng} .`
+   await queue(tx,g,c.phone,`Zimma demo: ${who} needs help and may be hurt. Please call them now. ${where} Control has the report. Code ${r.code}.`,id)
+   if(g.twilio?.call&&!whatsapp(g.twilio))await queue(tx,g,c.phone,`${CALL}This is a Zimma demo. ${who} needs help and may be hurt. Please call them now.${r.unknown?'':' Their place is in your text messages.'}`,id)
  }
  await tx.query(`update incident_reports set notified=true where incident_id=$1 and not notified
     and exists(select from incidents where id=$1 and status in ('open','assigned','on_scene'))`,[id],'told')

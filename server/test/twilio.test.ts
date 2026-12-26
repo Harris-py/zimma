@@ -28,8 +28,8 @@ test('family gets a text and a call through Twilio, an emergency number gets nei
  assert.deepEqual(got.map(g=>g.path).sort(),['/2010-04-01/Accounts/ACfake/Calls.json','/2010-04-01/Accounts/ACfake/Messages.json'])
  for(const g of got){assert.equal(g.form.get('To'),'+923005556677');assert.equal(g.auth,'Basic '+Buffer.from('ACfake:fake').toString('base64'))}
  const say=got.find(g=>g.path.includes('Calls'))!.form.get('Twiml')!
- assert.match(say,/A &#60;b&#62; asked for help/);assert.doesNotMatch(say,/<b>/)
- assert.match(got.find(g=>g.path.includes('Messages'))!.form.get('Body')!,/asked for help.*Location/)
+ assert.match(say,/A &#60;b&#62; needs help/);assert.doesNotMatch(say,/<b>/)
+ assert.match(got.find(g=>g.path.includes('Messages'))!.form.get('Body')!,/needs help.*Location/)
 })
 test('family gets a WhatsApp message through Twilio with no voice call, blocked numbers are refused',async t=>{
  const got:{path:string;auth?:string;form:URLSearchParams}[]=[]
@@ -46,5 +46,5 @@ test('family gets a WhatsApp message through Twilio with no voice call, blocked 
  assert.equal(got[0].form.get('From'),'whatsapp:+14155238886')
  assert.equal(got[0].form.get('To'),'whatsapp:+923005556677')
  assert.equal(got[0].auth,'Basic '+Buffer.from('ACfake:fake').toString('base64'))
- assert.match(got[0].form.get('Body')!,/asked for help.*Location/)
+ assert.match(got[0].form.get('Body')!,/needs help.*Location/)
 })

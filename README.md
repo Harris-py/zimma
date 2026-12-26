@@ -53,7 +53,7 @@ flowchart LR
 3. **One shared record.** Control, ambulances and hospitals see the same emergency. Two phones in the same crash make one emergency, not two.
 4. **One ambulance takes it.** The 3 nearest free ambulances are asked. The database locks the first "yes", so two ambulances never take the same patient.
 5. **One hospital holds a bed.** The crew asks 1 to 5 hospitals. The first "yes" holds a bed in the same step, and the crew can leave for a safety-net hospital at any time.
-6. **Family follows, arrival closes it.** Family sees live status on a shared link. Arrival at the hospital closes the record for everyone.
+6. **Family follows, arrival closes it.** Family contacts get a text. If they use Zimma too, an emergency card opens in their own app, also when the alert came over Bluetooth from a phone without internet. Anyone else can follow on a shared link. Arrival at the hospital closes the record for everyone.
 
 ![Phone: Help, protection and medical card](docs/screens/phone.jpg)
 

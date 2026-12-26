@@ -4,6 +4,7 @@ import {router} from 'expo-router'
 import {randomUUID} from 'expo-crypto'
 import {useApp} from '../src/runtime'
 import {Page,T,Icon,c,Button,Hint,Row,st,useStill,type IconName} from '../src/ui'
+import Family from '../src/Family'
 import {createReport} from '../src/domain'
 import {permissions} from '../src/device'
 import {gaps,gapText,statusLine,type Gap} from '../src/signals'
@@ -46,6 +47,7 @@ export default function Home(){
  <Button quiet style={st.grow} icon="card" label={t('Medical card')} onPress={()=>router.push('/medical')}/>
  <Button quiet style={st.grow} icon="settings" label={t('Settings')} onPress={()=>router.push('/settings')}/></View>}>
  <T size={13} center color={c.muted}>{t('Demo. No emergency service is connected.')}</T>
+ <Family/>
  <View style={{flex:1,justifyContent:'center',gap:height<640?10:18}}>
  <Hold send={()=>send('hurt')}/>
  <Pressable accessibilityRole="switch" accessibilityState={{checked:armed}} accessibilityLabel={status.parts.map(k=>t(k)).join(' ')} onPress={()=>arm(!armed)}

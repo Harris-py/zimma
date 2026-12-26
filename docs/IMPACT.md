@@ -81,4 +81,5 @@ Other teams can reuse three parts of Zimma on their own:
 - Zimma is not connected to 1122, any hospital, any ambulance service or any government body. All patients, ambulances and hospital figures in the demo are invented.
 - Never tested with real patients, real injuries, real crashes or real crews.
 - Voice notes have not been tested on real callers, sirens, Punjabi or Pashto, and Urdu text has not been checked by a native reader.
+- The family card in the app matches phone numbers that people typed in; Zimma does not check yet that a number is really theirs. So the place and the call button show only when both people have each other on their card. The card shows while Zimma is open; when it is closed, the text message is what reaches them.
 - Background fall watch and Bluetooth relay are Android only; the iPhone app was tried only once on a real iPhone, with the app open; SMS was tried only once with a real SIM, and the distance Bluetooth can carry an alert has not been measured.

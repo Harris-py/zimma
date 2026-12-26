@@ -3,6 +3,7 @@ import {center, type Tx} from './db.ts'
 import {placeName} from './place.ts'
 import {junction} from './junctions.ts'
 import * as ward from './ward.ts'
+import {loved} from './family.ts'
 import {bloodRequests} from './blood.ts'
 import {oversight} from './oversight.ts'
 
@@ -213,7 +214,7 @@ async function control(tx:Tx,s:State):Promise<State>{
  return {...s,units:fleet,stats:await stats(tx,s.emergencies,fleet),sim:await simulation(tx),
   sms:await tx.query<Sms>(`select id,at,direction,number,regexp_replace(body,'locate=[A-Za-z0-9_-]+','locate=(hidden)') "text",status,incident_id "emergencyId" from sms_log order by at desc limit 150`)}
 }
-async function person(_tx:Tx,s:State):Promise<State>{return s}
+async function person(tx:Tx,s:State):Promise<State>{return {...s,family:await loved(tx,s.me)}}
 async function ambulance(tx:Tx,s:State):Promise<State>{
  const fleet=await units(tx,s.me.unitId)
  return {...s,units:fleet,referrals:await referrals(tx,s.me),hospitals:s.hospitals.map(h=>({...h,km:estimate(h,fleet[0]).km}))}
